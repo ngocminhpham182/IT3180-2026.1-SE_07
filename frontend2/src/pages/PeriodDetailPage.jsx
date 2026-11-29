@@ -428,6 +428,11 @@ function Detail({ id }) {
                 {busy ? "Đang xử lý..." : "Lập danh sách"}
               </button>
             )}
+            {period.generated && (
+              <Link className="btn btn-secondary" to={`/cong-no?ky=${id}`}>
+                Theo dõi công nợ
+              </Link>
+            )}
             {hasRole("BQT") && period.generated && (
               <button
                 className="btn btn-secondary"

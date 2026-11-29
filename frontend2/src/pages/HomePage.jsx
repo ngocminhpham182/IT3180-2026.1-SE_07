@@ -9,6 +9,12 @@ import {
   Search,
   Receipt,
   CalendarDays,
+  ChartPie,
+  FileSearch,
+  HandCoins,
+  HandHeart,
+  ReceiptText,
+  Wallet,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { PageHeader, Panel } from "../components/UI";
@@ -29,6 +35,28 @@ export default function HomePage() {
             title: "Đề nghị của tôi",
             desc: "Theo dõi kết quả duyệt và rút lại đề nghị đang chờ.",
             icon: Receipt,
+          },
+          {
+            to: "/cong-no-cua-toi",
+            title: "Công nợ & nộp phí",
+            desc: "Xem khoản phải thu, số còn nợ và lịch sử nộp phí của hộ.",
+            icon: Wallet,
+          },
+          {
+            to: "/van-dong",
+            title: "Đợt vận động",
+            desc: "Xem các đợt quyên góp tự nguyện của chung cư.",
+            icon: HandHeart,
+          },
+        ]
+      : []),
+    ...(hasRole("AUTHORITY")
+      ? [
+          {
+            to: "/tra-cuu-cu-tru",
+            title: "Tra cứu cư trú",
+            desc: "Xác thực thông tin cư trú của công dân và hộ gia đình.",
+            icon: FileSearch,
           },
         ]
       : []),
@@ -74,6 +102,30 @@ export default function HomePage() {
             desc: "Lập và kiểm tra danh sách khoản phải thu đầu kỳ.",
             icon: CalendarDays,
           },
+          {
+            to: "/thu-tien",
+            title: "Thu tiền mặt",
+            desc: "Ghi nhận cư dân nộp tiền tại quầy và lập phiếu thu.",
+            icon: HandCoins,
+          },
+          {
+            to: "/phieu-thu",
+            title: "Phiếu thu",
+            desc: "Tra cứu và in lại các phiếu thu đã lập.",
+            icon: ReceiptText,
+          },
+          {
+            to: "/cong-no",
+            title: "Theo dõi công nợ",
+            desc: "Hộ đã nộp, chưa nộp và nợ quá hạn theo từng kỳ.",
+            icon: ChartPie,
+          },
+          {
+            to: "/van-dong",
+            title: "Đợt vận động",
+            desc: "Quản lý quyên góp tự nguyện và ghi nhận đóng góp.",
+            icon: HandHeart,
+          },
         ]
       : []),
     ...(hasRole("BQT")
@@ -92,7 +144,9 @@ export default function HomePage() {
       desc: "Cập nhật thông tin và đổi mật khẩu.",
       icon: CircleUserRound,
     },
-  ];
+  ].filter(
+    (item, index, all) => all.findIndex((x) => x.to === item.to) === index,
+  );
   return (
     <>
       <PageHeader title={`Xin chào, ${user?.fullName || user?.username}!`} />

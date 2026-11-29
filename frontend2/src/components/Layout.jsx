@@ -20,6 +20,12 @@ import {
   Search,
   Receipt,
   CalendarDays,
+  ChartPie,
+  FileSearch,
+  HandCoins,
+  HandHeart,
+  ReceiptText,
+  Wallet,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { firstRoleName } from "../utils/format";
@@ -64,7 +70,12 @@ export default function Layout() {
       ? [
           { to: "/ho-cua-toi", label: "Hộ của tôi", icon: House },
           { to: "/de-nghi", label: "Đề nghị của tôi", icon: Receipt },
+          { to: "/cong-no-cua-toi", label: "Công nợ & nộp phí", icon: Wallet },
+          { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
         ]
+      : []),
+    ...(hasRole("AUTHORITY")
+      ? [{ to: "/tra-cuu-cu-tru", label: "Tra cứu cư trú", icon: FileSearch }]
       : []),
     ...(isManager
       ? [
@@ -83,6 +94,10 @@ export default function Layout() {
           { to: "/tim-kiem", label: "Tìm kiếm nhanh", icon: Search },
           { to: "/khoan-thu", label: "Danh mục khoản thu", icon: Receipt },
           { to: "/ky-thu", label: "Kỳ thu", icon: CalendarDays },
+          { to: "/thu-tien", label: "Thu tiền mặt", icon: HandCoins },
+          { to: "/phieu-thu", label: "Phiếu thu", icon: ReceiptText },
+          { to: "/cong-no", label: "Theo dõi công nợ", icon: ChartPie },
+          { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
         ]
       : []),
     ...(hasRole("BQT")
@@ -95,7 +110,10 @@ export default function Layout() {
         ]
       : []),
     { to: "/ho-so", label: "Hồ sơ cá nhân", icon: UserRound },
-  ];
+  ].filter(
+    // Tài khoản nhiều vai trò có thể nhận cùng một mục (vd. Đợt vận động).
+    (item, index, all) => all.findIndex((x) => x.to === item.to) === index,
+  );
   const logout = () => {
     signOut();
     navigate("/dang-nhap", { replace: true });

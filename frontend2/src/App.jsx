@@ -17,6 +17,16 @@ import PeriodDetailPage from "./pages/PeriodDetailPage";
 import MyHouseholdPage from "./pages/MyHouseholdPage";
 import ResidentRequestsPage from "./pages/ResidentRequestsPage";
 import ResidentRequestDetailPage from "./pages/ResidentRequestDetailPage";
+import AuthorityLookupPage from "./pages/AuthorityLookupPage";
+import AuthorityHouseholdPage from "./pages/AuthorityHouseholdPage";
+import AuthorityResidentPage from "./pages/AuthorityResidentPage";
+import CashPaymentPage from "./pages/CashPaymentPage";
+import ReceiptsPage from "./pages/ReceiptsPage";
+import ReceiptDetailPage from "./pages/ReceiptDetailPage";
+import DebtTrackingPage from "./pages/DebtTrackingPage";
+import MyFinancePage from "./pages/MyFinancePage";
+import DonationCampaignsPage from "./pages/DonationCampaignsPage";
+import DonationCampaignDetailPage from "./pages/DonationCampaignDetailPage";
 function Protected({ roles, children }) {
   const { token, user, loading } = useAuth();
   const location = useLocation();
@@ -166,6 +176,87 @@ export default function App() {
           element={
             <Protected roles={["BQT"]}>
               <UsersPage />
+            </Protected>
+          }
+        />
+        {/* Sprint 2: US-07, US-15, US-16, US-17, US-18 */}
+        <Route
+          path="cong-no-cua-toi"
+          element={
+            <Protected roles={["RESIDENT"]}>
+              <MyFinancePage />
+            </Protected>
+          }
+        />
+        <Route
+          path="tra-cuu-cu-tru"
+          element={
+            <Protected roles={["AUTHORITY"]}>
+              <AuthorityLookupPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="tra-cuu-cu-tru/ho/:id"
+          element={
+            <Protected roles={["AUTHORITY"]}>
+              <AuthorityHouseholdPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="tra-cuu-cu-tru/nhan-khau/:id"
+          element={
+            <Protected roles={["AUTHORITY"]}>
+              <AuthorityResidentPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="thu-tien"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <CashPaymentPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="phieu-thu"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <ReceiptsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="phieu-thu/:id"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <ReceiptDetailPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="cong-no"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <DebtTrackingPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="van-dong"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT", "RESIDENT"]}>
+              <DonationCampaignsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="van-dong/:id"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT", "RESIDENT"]}>
+              <DonationCampaignDetailPage />
             </Protected>
           }
         />

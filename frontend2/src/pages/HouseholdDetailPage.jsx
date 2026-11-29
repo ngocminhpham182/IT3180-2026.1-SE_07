@@ -12,6 +12,7 @@ import { householdApi } from "../api/services";
 import { useAuth } from "../auth/AuthContext";
 import HouseholdForm from "../components/HouseholdForm";
 import ResidentForm from "../components/ResidentForm";
+import { HouseholdDebtPanel } from "../components/Finance";
 import {
   Alert,
   Confirm,
@@ -113,20 +114,19 @@ export default function HouseholdDetailPage() {
     }
   };
   const eligible = residents.filter(
-    (r) => (r.residencyStatus ?? r.status) === "RESIDING" && !(r.isHead ?? r.head),
+    (r) =>
+      (r.residencyStatus ?? r.status) === "RESIDING" && !(r.isHead ?? r.head),
   );
   const currentHead = house?.head || residents.find((r) => r.isHead ?? r.head);
   const residentCount =
     house?.residentCount ??
     residents.filter(
-      (r) =>
-        !["MOVED_OUT", "DECEASED"].includes(r.residencyStatus ?? r.status),
+      (r) => !["MOVED_OUT", "DECEASED"].includes(r.residencyStatus ?? r.status),
     ).length;
   const presentCount =
     house?.presentCount ??
-    residents.filter(
-      (r) => (r.residencyStatus ?? r.status) === "RESIDING",
-    ).length;
+    residents.filter((r) => (r.residencyStatus ?? r.status) === "RESIDING")
+      .length;
   const change = async () => {
     if (!headId || busy) return;
     setBusy(true);
@@ -205,9 +205,7 @@ export default function HouseholdDetailPage() {
               {currentHead?.fullName || "Chưa có chủ hộ"}
             </DataLine>
             <DataLine label="Số người thuộc hộ">{residentCount}</DataLine>
-            <DataLine label="Số người thực tế đang ở">
-              {presentCount}
-            </DataLine>
+            <DataLine label="Số người thực tế đang ở">{presentCount}</DataLine>
           </dl>
           <div className="panel-bottom">
             {canEdit && (
@@ -298,6 +296,13 @@ export default function HouseholdDetailPage() {
           </div>
         )}
       </section>
+      <Panel title="Công nợ của hộ">
+        <HouseholdDebtPanel
+          householdId={id}
+          canCollect
+          householdActive={house.status === "ACTIVE"}
+        />
+      </Panel>
       {canEdit && (
         <section className="panel danger-panel">
           <div>

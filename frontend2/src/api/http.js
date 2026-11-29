@@ -28,8 +28,14 @@ const messages = {
     "Chưa có khoản thu bắt buộc nào đang hiệu lực. Hãy tạo khoản thu trước.",
   NOTHING_TO_GENERATE:
     "Không có khoản phải thu nào được tạo. Hãy kiểm tra dữ liệu các hộ.",
-  PERIOD_CLOSED: "Kỳ đã đóng sổ.",
-  PERIOD_NOT_GENERATED: "Kỳ chưa lập danh sách nên chưa thể đóng sổ.",
+  PERIOD_CLOSED: "Kỳ thu đã đóng sổ, không thể ghi nhận thêm.",
+  PERIOD_NOT_GENERATED: "Kỳ thu chưa được lập danh sách khoản phải thu.",
+  VERSION_CONFLICT:
+    "Dữ liệu khoản thu vừa được người khác cập nhật. Đã tải lại số liệu mới nhất, vui lòng kiểm tra rồi thu lại.",
+  RECEIVABLE_ALREADY_PAID: "Khoản này đã được nộp đủ trước đó.",
+  INVALID_PAYMENT_AMOUNT: "Số tiền thu lớn hơn dư nợ còn lại của khoản thu.",
+  CAMPAIGN_CLOSED:
+    "Đợt vận động đã kết thúc, không thể tiếp nhận thêm đóng góp.",
   PERIOD_OVERLAP: "Khoảng ngày chồng lấn với một kỳ thu khác.",
   MISSING_AREA: "Hộ chưa có diện tích.",
   FEE_INACTIVE: "Khoản thu đã ngừng sử dụng.",

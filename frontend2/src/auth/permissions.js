@@ -3,12 +3,21 @@ export const canReadResidents = (roles = []) =>
   roles.some((r) => ["BQT", "ACCOUNTANT"].includes(r));
 export const canManage = (roles = []) => roles.includes("BQT");
 export const isResident = (roles = []) => roles.includes("RESIDENT");
+export const isAuthority = (roles = []) => roles.includes("AUTHORITY");
+// US-15/16: thu tiền, xem công nợ và ghi nhận đóng góp do BQT hoặc Kế toán.
+export const canCollectPayment = canReadResidents;
+// US-18: chỉ Ban quản trị tạo, sửa, đóng/mở đợt vận động.
+export const canManageCampaigns = canManage;
+export const canViewCampaigns = (roles = []) =>
+  roles.some((r) => ["BQT", "ACCOUNTANT", "RESIDENT"].includes(r));
 export const homeForRoles = (roles = []) =>
   canReadResidents(roles)
     ? "/ho-gia-dinh"
     : isResident(roles)
       ? "/ho-cua-toi"
-      : "/ho-so";
+      : isAuthority(roles)
+        ? "/tra-cuu-cu-tru"
+        : "/ho-so";
 export const isSelf = (current, target) =>
   String(current?.id) === String(target?.id);
 export const canAssignRoles = (current, target, roles) =>

@@ -7,6 +7,8 @@ export default function HouseholdPicker({
   error,
   excludeId,
   name = "householdId",
+  label = "Hộ đích / hộ tính phí",
+  required = true,
 }) {
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
@@ -67,12 +69,17 @@ export default function HouseholdPicker({
           </button>
         </Alert>
       )}
-      <Field name={name} label="Hộ đích / hộ tính phí" error={error} required>
+      <Field name={name} label={label} error={error} required={required}>
         <SelectInput
           name={name}
           value={value}
           disabled={loading || !!failure}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) =>
+            onChange(
+              e.target.value,
+              data?.content?.find((h) => String(h.id) === e.target.value),
+            )
+          }
         >
           <option value="">
             {loading ? "Đang tải hộ..." : "Chọn hộ gia đình"}

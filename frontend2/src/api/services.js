@@ -81,3 +81,43 @@ export const userApi = {
   resetPassword: (id, data) =>
     api.post(`/users/${id}/password-reset`, data || {}),
 };
+// Sprint 2 – US-07/15/16/17/18 theo API_CONTRACT_SPRINT2.
+export const authorityApi = {
+  verify: (params, opts) =>
+    api.get("/authority/residence/verify", params, opts),
+  household: (id, opts) =>
+    api.get(`/authority/households/${id}`, undefined, opts),
+  resident: (id, opts) =>
+    api.get(`/authority/residents/${id}`, undefined, opts),
+};
+export const paymentApi = {
+  payCash: (data) => api.post("/payments/cash", data),
+  receipts: (params, opts) => api.get("/payments/receipts", params, opts),
+  receipt: (id, opts) => api.get(`/payments/receipts/${id}`, undefined, opts),
+};
+export const debtApi = {
+  householdDebts: (periodId, params, opts) =>
+    api.get(`/billing-periods/${periodId}/household-debts`, params, opts),
+  summary: (periodId, opts) =>
+    api.get(`/billing-periods/${periodId}/debt-summary`, undefined, opts),
+  householdDetails: (householdId, params, opts) =>
+    api.get(`/households/${householdId}/debt-details`, params, opts),
+};
+export const meFinanceApi = {
+  receivables: (params, opts) => api.get("/me/receivables", params, opts),
+  summary: (opts) => api.get("/me/receivables/summary", undefined, opts),
+  payments: (params, opts) => api.get("/me/payments", params, opts),
+  payment: (id, opts) => api.get(`/me/payments/${id}`, undefined, opts),
+  donations: (params, opts) => api.get("/me/donations", params, opts),
+};
+export const donationApi = {
+  list: (params, opts) => api.get("/donation-campaigns", params, opts),
+  get: (id, opts) => api.get(`/donation-campaigns/${id}`, undefined, opts),
+  create: (data) => api.post("/donation-campaigns", data),
+  update: (id, data) => api.put(`/donation-campaigns/${id}`, data),
+  updateStatus: (id, status) =>
+    api.patch(`/donation-campaigns/${id}/status`, { status }),
+  record: (id, data) => api.post(`/donation-campaigns/${id}/donations`, data),
+  donations: (id, params, opts) =>
+    api.get(`/donation-campaigns/${id}/donations`, params, opts),
+};

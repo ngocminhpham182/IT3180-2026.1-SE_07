@@ -121,7 +121,12 @@ it.each(["RESIDENT", "AUTHORITY"])(
     app("/dang-nhap", false);
     login();
     await screen.findByRole("heading", {
-      name: role === "RESIDENT" ? "Hộ của tôi" : "Hồ sơ cá nhân",
+      name:
+        role === "RESIDENT"
+          ? "Hộ của tôi"
+          : role === "AUTHORITY"
+            ? "Tra cứu & xác thực cư trú"
+            : "Hồ sơ cá nhân",
     });
     expect(
       screen.queryByRole("link", { name: "Hộ gia đình" }),

@@ -83,6 +83,15 @@ export function server(handler = () => undefined, user = account) {
     if (path === "/households") return ok(page([house]));
     if (path === "/households/1") return ok(house);
     if (path === "/households/1/residents") return ok([resident]);
+    if (path === "/households/1/debt-details")
+      return ok({
+        householdId: 1,
+        householdCode: "H001",
+        apartmentNo: "A101",
+        headFullName: "Nguyễn An",
+        totalOutstanding: 0,
+        items: [],
+      });
     if (path === "/residents") return ok(page([resident]));
     if (path === "/residents/2") return ok(resident);
     if (path === "/residents/2/movements") return ok([]);

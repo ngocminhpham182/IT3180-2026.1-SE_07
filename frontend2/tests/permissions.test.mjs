@@ -19,7 +19,9 @@ for (const role of ["BQT", "ACCOUNTANT", "RESIDENT", "AUTHORITY"])
         ? "/ho-gia-dinh"
         : role === "RESIDENT"
           ? "/ho-cua-toi"
-          : "/ho-so",
+          : role === "AUTHORITY"
+            ? "/tra-cuu-cu-tru"
+            : "/ho-so",
     );
   });
 test("self-lockout, invalid roles and missing resident link are rejected", () => {
