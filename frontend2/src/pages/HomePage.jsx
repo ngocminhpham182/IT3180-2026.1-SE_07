@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
+  Bell,
   Building2,
   CircleUserRound,
   ShieldCheck,
@@ -13,6 +14,8 @@ import {
   FileSearch,
   HandCoins,
   HandHeart,
+  Megaphone,
+  QrCode,
   ReceiptText,
   Wallet,
 } from "lucide-react";
@@ -35,6 +38,18 @@ export default function HomePage() {
             title: "Đề nghị của tôi",
             desc: "Theo dõi kết quả duyệt và rút lại đề nghị đang chờ.",
             icon: Receipt,
+          },
+          {
+            to: "/thong-bao",
+            title: "Thông báo",
+            desc: "Xem thông báo phí, nhắc nợ và thông báo của Ban quản trị.",
+            icon: Bell,
+          },
+          {
+            to: "/chuyen-khoan",
+            title: "Chuyển khoản & mã QR",
+            desc: "Tài khoản nhận tiền, mã QR và cú pháp chuyển khoản của hộ.",
+            icon: QrCode,
           },
           {
             to: "/cong-no-cua-toi",
@@ -101,6 +116,12 @@ export default function HomePage() {
             title: "Kỳ thu",
             desc: "Lập và kiểm tra danh sách khoản phải thu đầu kỳ.",
             icon: CalendarDays,
+          },
+          {
+            to: "/thong-bao-da-gui",
+            title: "Thông báo đã gửi",
+            desc: "Phát thông báo phí, nhắc nợ và thông báo chung tới cư dân.",
+            icon: Megaphone,
           },
           {
             to: "/thu-tien",

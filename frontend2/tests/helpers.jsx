@@ -79,6 +79,9 @@ export function server(handler = () => undefined, user = account) {
         pendingRequests: [],
       });
     if (path === "/resident-requests") return ok(page([]));
+    // US-27/US-24: số thông báo chưa đọc ở thanh điều hướng, lịch sử thông báo của kỳ.
+    if (path === "/me/notifications") return ok(page([]));
+    if (path === "/notifications/batches") return ok(page([]));
     if (path === "/roles") return ok(roles);
     if (path === "/households") return ok(page([house]));
     if (path === "/households/1") return ok(house);

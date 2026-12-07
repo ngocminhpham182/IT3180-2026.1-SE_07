@@ -30,6 +30,10 @@ const messages = {
     "Không có khoản phải thu nào được tạo. Hãy kiểm tra dữ liệu các hộ.",
   PERIOD_CLOSED: "Kỳ thu đã đóng sổ, không thể ghi nhận thêm.",
   PERIOD_NOT_GENERATED: "Kỳ thu chưa được lập danh sách khoản phải thu.",
+  ALREADY_NOTIFIED: "Kỳ thu này đã được phát thông báo trước đó.",
+  NO_OVERDUE_HOUSEHOLDS: "Không có hộ nào quá hạn hoặc còn nợ phí cần nhắc.",
+  NO_TARGET_HOUSEHOLDS:
+    "Không có hộ gia đình hợp lệ nào thuộc đối tượng đã chọn.",
   VERSION_CONFLICT:
     "Dữ liệu khoản thu vừa được người khác cập nhật. Đã tải lại số liệu mới nhất, vui lòng kiểm tra rồi thu lại.",
   RECEIVABLE_ALREADY_PAID: "Khoản này đã được nộp đủ trước đó.",

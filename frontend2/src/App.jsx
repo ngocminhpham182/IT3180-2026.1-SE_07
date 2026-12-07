@@ -27,6 +27,11 @@ import DebtTrackingPage from "./pages/DebtTrackingPage";
 import MyFinancePage from "./pages/MyFinancePage";
 import DonationCampaignsPage from "./pages/DonationCampaignsPage";
 import DonationCampaignDetailPage from "./pages/DonationCampaignDetailPage";
+import MyNotificationsPage from "./pages/MyNotificationsPage";
+import PaymentInfoPage from "./pages/PaymentInfoPage";
+import NotificationsPage from "./pages/NotificationsPage";
+import NotificationBatchDetailPage from "./pages/NotificationBatchDetailPage";
+import BankConfigPage from "./pages/BankConfigPage";
 function Protected({ roles, children }) {
   const { token, user, loading } = useAuth();
   const location = useLocation();
@@ -257,6 +262,47 @@ export default function App() {
           element={
             <Protected roles={["BQT", "ACCOUNTANT", "RESIDENT"]}>
               <DonationCampaignDetailPage />
+            </Protected>
+          }
+        />
+        {/* US-21, US-24, US-25, US-26, US-27 */}
+        <Route
+          path="thong-bao"
+          element={
+            <Protected roles={["RESIDENT"]}>
+              <MyNotificationsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="chuyen-khoan"
+          element={
+            <Protected roles={["RESIDENT"]}>
+              <PaymentInfoPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="thong-bao-da-gui"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <NotificationsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="thong-bao-da-gui/:id"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <NotificationBatchDetailPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="tai-khoan-ngan-hang"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <BankConfigPage />
             </Protected>
           }
         />

@@ -10,6 +10,11 @@ export const canCollectPayment = canReadResidents;
 export const canManageCampaigns = canManage;
 export const canViewCampaigns = (roles = []) =>
   roles.some((r) => ["BQT", "ACCOUNTANT", "RESIDENT"].includes(r));
+// US-24/25: Kế toán hoặc BQT phát thông báo thu phí, nhắc nợ và xem lịch sử gửi.
+export const canSendBillingNotifications = canReadResidents;
+// US-26: chỉ Ban quản trị soạn thông báo chung; US-21: chỉ BQT sửa tài khoản nhận tiền.
+export const canBroadcast = canManage;
+export const canEditBankConfig = canManage;
 export const homeForRoles = (roles = []) =>
   canReadResidents(roles)
     ? "/ho-gia-dinh"

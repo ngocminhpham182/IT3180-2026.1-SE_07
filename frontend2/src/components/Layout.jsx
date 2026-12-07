@@ -7,12 +7,16 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  Bell,
   Building2,
   DoorOpen,
   House,
   KeyRound,
+  Landmark,
   LayoutDashboard,
+  Megaphone,
   Menu,
+  QrCode,
   ShieldCheck,
   UserRound,
   UsersRound,
@@ -29,7 +33,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { firstRoleName } from "../utils/format";
-import { requestApi } from "../api/services";
+import { meNotificationApi, requestApi } from "../api/services";
 export default function Layout() {
   const { user, signOut, hasRole } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -63,6 +67,39 @@ export default function Layout() {
       window.removeEventListener("bluemoon:requests-changed", refresh);
     };
   }, [isManager, user?.id, location.pathname]);
+  // US-27: số thông báo chưa đọc của hộ cư dân.
+  const [unreadCount, setUnreadCount] = useState(null);
+  const isResidentUser = hasRole("RESIDENT");
+  useEffect(() => {
+    if (!isResidentUser) {
+      setUnreadCount(null);
+      return;
+    }
+    let controller;
+    const refresh = () => {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      meNotificationApi
+        .list(
+          { unreadOnly: true, importantOnly: false, size: 1 },
+          { signal: current.signal },
+        )
+        .then((result) => {
+          if (!current.signal.aborted)
+            setUnreadCount(result.totalElements || null);
+        })
+        .catch(() => {
+          if (!current.signal.aborted) setUnreadCount(null);
+        });
+    };
+    refresh();
+    window.addEventListener("bluemoon:notifications-changed", refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("bluemoon:notifications-changed", refresh);
+    };
+  }, [isResidentUser, user?.id, location.pathname]);
   const managed = hasRole("BQT") || hasRole("ACCOUNTANT");
   const items = [
     { to: "/", label: "Trang chủ", icon: LayoutDashboard },
@@ -70,7 +107,15 @@ export default function Layout() {
       ? [
           { to: "/ho-cua-toi", label: "Hộ của tôi", icon: House },
           { to: "/de-nghi", label: "Đề nghị của tôi", icon: Receipt },
+          {
+            to: "/thong-bao",
+            label: "Thông báo",
+            icon: Bell,
+            count: unreadCount,
+            countLabel: "thông báo chưa đọc",
+          },
           { to: "/cong-no-cua-toi", label: "Công nợ & nộp phí", icon: Wallet },
+          { to: "/chuyen-khoan", label: "Chuyển khoản & mã QR", icon: QrCode },
           { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
         ]
       : []),
@@ -84,6 +129,7 @@ export default function Layout() {
             label: "Duyệt đề nghị",
             icon: ShieldCheck,
             count: pendingCount,
+            countLabel: "đề nghị chờ duyệt",
           },
         ]
       : []),
@@ -97,6 +143,16 @@ export default function Layout() {
           { to: "/thu-tien", label: "Thu tiền mặt", icon: HandCoins },
           { to: "/phieu-thu", label: "Phiếu thu", icon: ReceiptText },
           { to: "/cong-no", label: "Theo dõi công nợ", icon: ChartPie },
+          {
+            to: "/thong-bao-da-gui",
+            label: "Thông báo đã gửi",
+            icon: Megaphone,
+          },
+          {
+            to: "/tai-khoan-ngan-hang",
+            label: "Tài khoản ngân hàng",
+            icon: Landmark,
+          },
           { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
         ]
       : []),
@@ -139,7 +195,7 @@ export default function Layout() {
         </div>
         <div className="side-group-label">KHÔNG GIAN LÀM VIỆC</div>
         <nav aria-label="Điều hướng chính">
-          {items.map(({ to, label, icon: Icon, count }) => (
+          {items.map(({ to, label, icon: Icon, count, countLabel }) => (
             <NavLink
               key={to}
               to={to}
@@ -154,7 +210,7 @@ export default function Layout() {
               {count != null && (
                 <span
                   className="badge badge-amber"
-                  aria-label={`${count} đề nghị chờ duyệt`}
+                  aria-label={`${count} ${countLabel}`}
                 >
                   {count}
                 </span>

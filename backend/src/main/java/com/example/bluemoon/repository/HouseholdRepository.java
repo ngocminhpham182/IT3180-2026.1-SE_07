@@ -9,8 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface HouseholdRepository extends JpaRepository<Household, Long> {
 
@@ -125,4 +127,38 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
             nativeQuery = true
     )
     long countQuickSearchHouseholds(@Param("keyword") String keyword);
+
+    // ----- US-24/25/26: xác định hộ nhận thông báo -----
+
+    List<Household> findByStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(String status);
+
+    List<Household> findByIdInAndDeletedAtIsNull(Collection<Long> ids);
+
+    List<Household> findByFloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
+            Collection<Short> floors,
+            String status
+    );
+
+    /** Hộ có ít nhất một tài khoản cư dân đang hoạt động (nhận được thông báo trong ứng dụng). */
+    @Query("""
+            SELECT DISTINCT r.household.id
+            FROM AppUser u
+            JOIN u.roles role
+            JOIN Resident r ON r.id = u.residentId
+            WHERE u.active = TRUE
+              AND role.code = 'RESIDENT'
+              AND r.deletedAt IS NULL
+            """)
+    Set<Long> findHouseholdIdsWithActiveResidentAccount();
+
+    /** Hộ mà chủ hộ có số điện thoại liên hệ. */
+    @Query("""
+            SELECT DISTINCT r.household.id
+            FROM Resident r
+            WHERE r.head = TRUE
+              AND r.deletedAt IS NULL
+              AND r.phone IS NOT NULL
+              AND TRIM(r.phone) <> ''
+            """)
+    Set<Long> findHouseholdIdsWithHeadPhone();
 }

@@ -15,6 +15,7 @@ import {
   StatusBadge,
 } from "../components/UI";
 import PeriodForm from "../components/PeriodForm";
+import PeriodNotifications from "../components/PeriodNotifications";
 import { formatDate, formatDateTime } from "../utils/format";
 import { money } from "../utils/supplement";
 function Skipped({ items = [] }) {
@@ -503,6 +504,7 @@ function Detail({ id }) {
           <GenerationSummary value={result} />
         </Panel>
       )}
+      {period.generated && <PeriodNotifications periodId={id} />}
       {period.generated ? (
         <Receivables id={id} revision={revision} />
       ) : (

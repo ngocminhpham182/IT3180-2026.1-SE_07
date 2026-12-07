@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
@@ -287,7 +288,11 @@ public class GlobalExceptionHandler {
                 .body(new ApiErrorResponse(
                         false,
                         "HOUSEHOLD_INACTIVE",
-                        ex.getMessage()
+                        ex.getMessage(),
+                        null,
+                        ex.getHouseholdId() != null
+                                ? Map.of("householdId", ex.getHouseholdId())
+                                : null
                 ));
     }
 
@@ -521,7 +526,11 @@ public class GlobalExceptionHandler {
                 new ApiErrorResponse(
                         false,
                         "PERIOD_NOT_GENERATED",
-                        ex.getMessage()
+                        ex.getMessage(),
+                        null,
+                        ex.getBillingPeriodId() != null
+                                ? Map.of("billingPeriodId", ex.getBillingPeriodId())
+                                : null
                 )
         );
     }
@@ -582,6 +591,78 @@ public class GlobalExceptionHandler {
                 new ApiErrorResponse(
                         false,
                         "NO_CHANGES",
+                        ex.getMessage()
+                )
+        );
+    }
+
+    // ----- US-21, US-24..US-27 -----
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex
+    ) {
+        return ResponseEntity.badRequest().body(
+                new ApiErrorResponse(
+                        false,
+                        "VALIDATION_ERROR",
+                        "Tham số không hợp lệ",
+                        Map.of(ex.getName(), "Giá trị không hợp lệ"),
+                        null
+                )
+        );
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiErrorResponse> handleForbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                new ApiErrorResponse(false, "FORBIDDEN", ex.getMessage())
+        );
+    }
+
+    @ExceptionHandler(AlreadyNotifiedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAlreadyNotified(
+            AlreadyNotifiedException ex
+    ) {
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("billingPeriodId", ex.getBillingPeriodId());
+        details.put("batchId", ex.getBatchId());
+        details.put("sentAt", ex.getSentAt());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(
+                        false,
+                        "ALREADY_NOTIFIED",
+                        ex.getMessage(),
+                        null,
+                        details
+                )
+        );
+    }
+
+    @ExceptionHandler(NoOverdueHouseholdsException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoOverdueHouseholds(
+            NoOverdueHouseholdsException ex
+    ) {
+        return ResponseEntity.unprocessableEntity().body(
+                new ApiErrorResponse(
+                        false,
+                        "NO_OVERDUE_HOUSEHOLDS",
+                        ex.getMessage(),
+                        null,
+                        Map.of("billingPeriodId", ex.getBillingPeriodId())
+                )
+        );
+    }
+
+    @ExceptionHandler(NoTargetHouseholdsException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoTargetHouseholds(
+            NoTargetHouseholdsException ex
+    ) {
+        return ResponseEntity.unprocessableEntity().body(
+                new ApiErrorResponse(
+                        false,
+                        "NO_TARGET_HOUSEHOLDS",
                         ex.getMessage()
                 )
         );

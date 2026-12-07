@@ -242,7 +242,13 @@ it.each(["/tim-kiem", "/khoan-thu", "/ky-thu", "/ky-thu/10"])(
     const f = server(undefined, { ...account, roles: ["RESIDENT"] });
     app(path);
     await screen.findByText("Không có quyền truy cập");
-    expect(f.mock.calls).toHaveLength(1);
+    // Trang bị chặn không tải dữ liệu: chỉ có phiên đăng nhập và bộ đếm
+    // thông báo chưa đọc của cư dân trên thanh điều hướng (US-27).
+    expect(
+      f.mock.calls
+        .map(([u]) => new URL(u).pathname.replace("/api/v1", ""))
+        .filter((p) => p !== "/me/notifications"),
+    ).toEqual(["/me"]);
   },
 );
 it("US12 creates a voluntary category without fee, due day or debt fields", async () => {

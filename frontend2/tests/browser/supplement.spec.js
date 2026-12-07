@@ -158,6 +158,8 @@ test("supplement: search, movement, fees and billing work at desktop/mobile size
         summary: { totalDue: 420000 },
       };
     else if (p === "/resident-requests") data = paged([]);
+    // US-24: lịch sử thông báo thu phí của kỳ trên trang chi tiết kỳ thu.
+    else if (p === "/notifications/batches") data = paged([]);
     else throw Error("Unhandled request " + p);
     await route.fulfill({ json: { success: true, data } });
   });

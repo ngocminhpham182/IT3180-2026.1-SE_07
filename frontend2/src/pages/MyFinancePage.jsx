@@ -385,9 +385,14 @@ export default function MyFinancePage() {
             : "Các khoản phải thu, đã nộp và còn nợ của hộ bạn."
         }
         actions={
-          <Link className="btn btn-secondary" to="/ho-cua-toi">
-            Hộ của tôi
-          </Link>
+          <div className="action-row">
+            <Link className="btn btn-primary" to="/chuyen-khoan">
+              Chuyển khoản & mã QR
+            </Link>
+            <Link className="btn btn-secondary" to="/ho-cua-toi">
+              Hộ của tôi
+            </Link>
+          </div>
         }
       />
       {error ? (

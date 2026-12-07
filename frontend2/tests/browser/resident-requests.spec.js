@@ -80,6 +80,9 @@ test("US05 resident submits and cancels a request on desktop/mobile", async ({
       };
       data = request;
     } else if (path === "/me/resident-requests/31") data = request;
+    // US-27: bộ đếm thông báo chưa đọc trên thanh điều hướng của cư dân.
+    else if (path === "/me/notifications")
+      data = { content: [], page: 1, size: 1, totalElements: 0, totalPages: 0 };
     else throw new Error(`Unexpected request: ${path}`);
     await route.fulfill({ json: { success: true, data } });
   });

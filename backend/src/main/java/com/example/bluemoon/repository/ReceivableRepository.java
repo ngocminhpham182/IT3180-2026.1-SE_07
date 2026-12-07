@@ -2,7 +2,9 @@ package com.example.bluemoon.repository;
 
 import com.example.bluemoon.dto.BillingPeriodSummaryResponse;
 import com.example.bluemoon.dto.FeeGenerationAggregate;
+import com.example.bluemoon.dto.ReceivableDueRow;
 import com.example.bluemoon.dto.SkippedReceivableProjection;
+import com.example.bluemoon.model.BillingPeriod;
 import com.example.bluemoon.model.Receivable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -306,5 +308,60 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
             @Param("householdId") Long householdId,
             @Param("feeCategoryId") Long feeCategoryId,
             @Param("keyword") String keyword
+    );
+
+    /*
+     * US-21/24/25: các khoản bắt buộc dùng để tổng hợp số phải đóng và dư nợ theo hộ.
+     * Khoản tự nguyện (VOLUNTARY) không bao giờ được tính vào công nợ.
+     */
+    @Query("""
+            SELECT h.id AS householdId,
+                   h.householdCode AS householdCode,
+                   h.apartmentNo AS apartmentNo,
+                   r.amountDue AS amountDue,
+                   r.dueDate AS dueDate
+            FROM Receivable r
+            JOIN r.household h
+            JOIN r.feeCategory f
+            WHERE r.billingPeriod.id = :billingPeriodId
+              AND f.feeKind = com.example.bluemoon.model.enums.FeeKind.MANDATORY
+              AND h.status = 'ACTIVE'
+              AND h.deletedAt IS NULL
+            ORDER BY h.householdCode ASC, h.id ASC
+            """)
+    List<ReceivableDueRow> findMandatoryDueRowsOfActiveHouseholds(
+            @Param("billingPeriodId") Long billingPeriodId
+    );
+
+    @Query("""
+            SELECT h.id AS householdId,
+                   h.householdCode AS householdCode,
+                   h.apartmentNo AS apartmentNo,
+                   r.amountDue AS amountDue,
+                   r.dueDate AS dueDate
+            FROM Receivable r
+            JOIN r.household h
+            JOIN r.feeCategory f
+            WHERE r.billingPeriod.id = :billingPeriodId
+              AND h.id = :householdId
+              AND f.feeKind = com.example.bluemoon.model.enums.FeeKind.MANDATORY
+            """)
+    List<ReceivableDueRow> findMandatoryDueRowsOfHousehold(
+            @Param("billingPeriodId") Long billingPeriodId,
+            @Param("householdId") Long householdId
+    );
+
+    /** Các kỳ thu mà hộ có khoản bắt buộc, kỳ mới nhất đứng trước. */
+    @Query("""
+            SELECT DISTINCT bp
+            FROM Receivable r
+            JOIN r.billingPeriod bp
+            JOIN r.feeCategory f
+            WHERE r.household.id = :householdId
+              AND f.feeKind = com.example.bluemoon.model.enums.FeeKind.MANDATORY
+            ORDER BY bp.startDate DESC
+            """)
+    List<BillingPeriod> findBillingPeriodsOfHousehold(
+            @Param("householdId") Long householdId
     );
 }

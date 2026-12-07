@@ -121,3 +121,39 @@ export const donationApi = {
   donations: (id, params, opts) =>
     api.get(`/donation-campaigns/${id}/donations`, params, opts),
 };
+// US-21/24/25/26/27 theo API_CONTRACT_US21_24_25_26_27.
+export const paymentConfigApi = {
+  getBankTransfer: (opts) =>
+    api.get("/payment-settings/bank-transfer", undefined, opts),
+  updateBankTransfer: (data) =>
+    api.put("/payment-settings/bank-transfer", data),
+};
+export const mePaymentApi = {
+  getPaymentInfo: (params, opts) => api.get("/me/payment-info", params, opts),
+};
+export const notificationApi = {
+  sendFeeNotices: (periodId, data) =>
+    api.post(
+      `/billing-periods/${periodId}/notifications/fee-notices`,
+      data || {},
+    ),
+  sendDebtReminders: (periodId, data) =>
+    api.post(
+      `/billing-periods/${periodId}/notifications/debt-reminders`,
+      data || {},
+    ),
+  broadcast: (data) => api.post("/notifications/broadcast", data),
+  listBatches: (params, opts) =>
+    api.get("/notifications/batches", params, opts),
+  getBatch: (batchId, opts) =>
+    api.get(`/notifications/batches/${batchId}`, undefined, opts),
+  getBatchDeliveries: (batchId, params, opts) =>
+    api.get(`/notifications/batches/${batchId}/deliveries`, params, opts),
+  retryBatch: (batchId) => api.post(`/notifications/batches/${batchId}/retry`),
+};
+export const meNotificationApi = {
+  list: (params, opts) => api.get("/me/notifications", params, opts),
+  get: (id, opts) => api.get(`/me/notifications/${id}`, undefined, opts),
+  markRead: (id) => api.patch(`/me/notifications/${id}/read`),
+  markAllRead: () => api.patch("/me/notifications/read-all"),
+};

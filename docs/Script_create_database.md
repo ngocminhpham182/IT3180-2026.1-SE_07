@@ -175,3 +175,74 @@ CREATE TABLE resident_request (
 );
 
 ```
+
+## Bổ sung cho US-21, US-24, US-25, US-26, US-27 (thông báo & chuyển khoản)
+
+Theo `docs/API_CONTRACT_US21_24_25_26_27.md` mục 3. Khi backend chạy với `ddl-auto=update`, Hibernate tự tạo 3 bảng này; hai partial index (`uq_notif_batch_fee_period`, `idx_hn_household_unread`) được `NotificationSchemaInitializer` tạo lúc khởi động (`IF NOT EXISTS`). Chạy script dưới đây khi cần tạo schema thủ công.
+
+```sql
+-- 1. Cấu hình tài khoản ngân hàng & mã QR tĩnh của Ban quản trị (US-21)
+CREATE TABLE bank_payment_config (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    bank_code       VARCHAR(30)  NOT NULL,
+    bank_name       VARCHAR(150) NOT NULL,
+    account_number  VARCHAR(50)  NOT NULL,
+    account_holder  VARCHAR(150) NOT NULL,
+    qr_image_url    TEXT         NOT NULL,
+    syntax_template VARCHAR(100) NOT NULL DEFAULT '{APARTMENT_NO} {PERIOD_CODE}',
+    is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
+    updated_by      BIGINT       REFERENCES app_user (id) ON DELETE RESTRICT,
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Đợt phát hành thông báo (lưu lịch sử gửi của BQT/Kế toán - US-24, 25, 26)
+CREATE TABLE notification_batch (
+    id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    type              VARCHAR(30)  NOT NULL
+                      CHECK (type IN ('FEE_NOTICE', 'DEBT_REMINDER', 'MAINTENANCE', 'UTILITY', 'SECURITY', 'GENERAL')),
+    priority          VARCHAR(20)  NOT NULL DEFAULT 'IMPORTANT'
+                      CHECK (priority IN ('IMPORTANT', 'NORMAL')),
+    title             VARCHAR(200) NOT NULL,
+    content           TEXT         NOT NULL,
+    target_type       VARCHAR(30)  NOT NULL
+                      CHECK (target_type IN ('SINGLE_HOUSEHOLD', 'HOUSEHOLD_GROUP', 'BY_FLOOR', 'ALL_HOUSEHOLDS')),
+    billing_period_id BIGINT       REFERENCES billing_period (id) ON DELETE RESTRICT,
+    status            VARCHAR(20)  NOT NULL DEFAULT 'COMPLETED'
+                      CHECK (status IN ('COMPLETED', 'PARTIAL_FAILURE', 'FAILED')),
+    total_targets     INTEGER      NOT NULL DEFAULT 0,
+    sent_count        INTEGER      NOT NULL DEFAULT 0,
+    failed_count      INTEGER      NOT NULL DEFAULT 0,
+    skipped_count     INTEGER      NOT NULL DEFAULT 0,
+    created_by        BIGINT       NOT NULL REFERENCES app_user (id) ON DELETE RESTRICT,
+    created_at        TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tránh gửi trùng thông báo thu phí hàng tháng cho cùng 1 kỳ (US-24 AC4)
+CREATE UNIQUE INDEX uq_notif_batch_fee_period
+    ON notification_batch (billing_period_id)
+    WHERE type = 'FEE_NOTICE' AND billing_period_id IS NOT NULL;
+
+-- 3. Chi tiết thông báo gửi tới từng hộ gia đình (US-24, 25, 26, 27)
+CREATE TABLE household_notification (
+    id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    batch_id          BIGINT       NOT NULL REFERENCES notification_batch (id) ON DELETE CASCADE,
+    household_id      BIGINT       NOT NULL REFERENCES household (id) ON DELETE RESTRICT,
+    type              VARCHAR(30)  NOT NULL,
+    priority          VARCHAR(20)  NOT NULL DEFAULT 'IMPORTANT',
+    title             VARCHAR(200) NOT NULL,
+    content           TEXT         NOT NULL,
+    amount_due        NUMERIC(14, 2),
+    due_date          DATE,
+    delivery_status   VARCHAR(20)  NOT NULL DEFAULT 'SENT'
+                      CHECK (delivery_status IN ('SENT', 'FAILED', 'SKIPPED')),
+    failure_reason    VARCHAR(255),
+    is_read           BOOLEAN      NOT NULL DEFAULT FALSE,
+    read_at           TIMESTAMPTZ,
+    sent_at           TIMESTAMPTZ,
+    created_at        TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_batch_household UNIQUE (batch_id, household_id)
+);
+
+CREATE INDEX idx_hn_household_created ON household_notification (household_id, created_at DESC);
+CREATE INDEX idx_hn_household_unread  ON household_notification (household_id, is_read) WHERE delivery_status = 'SENT';
+```

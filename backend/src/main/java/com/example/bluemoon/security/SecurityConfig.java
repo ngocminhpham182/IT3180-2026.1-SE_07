@@ -144,6 +144,34 @@ public class SecurityConfig {
                         .requestMatchers("/me/resident-requests", "/me/resident-requests/**").hasRole("RESIDENT")
                         .requestMatchers("/resident-requests", "/resident-requests/**").hasRole("BQT")
 
+                        // US-21: thông tin chuyển khoản & mã QR tĩnh
+                        .requestMatchers(HttpMethod.GET, "/me/payment-info").hasRole("RESIDENT")
+                        .requestMatchers(HttpMethod.GET, "/payment-settings/bank-transfer")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.PUT, "/payment-settings/bank-transfer")
+                        .hasRole("BQT")
+                        .requestMatchers("/payment-settings", "/payment-settings/**").denyAll()
+
+                        // US-24, US-25: thông báo thu phí và nhắc nợ theo kỳ
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/billing-periods/*/notifications/fee-notices",
+                                "/billing-periods/*/notifications/debt-reminders"
+                        ).hasAnyRole("ACCOUNTANT", "BQT")
+
+                        // US-26: chỉ Ban quản trị gửi thông báo chung
+                        .requestMatchers(HttpMethod.POST, "/notifications/broadcast").hasRole("BQT")
+
+                        // US-24/25/26: lịch sử đợt gửi và gửi lại
+                        .requestMatchers(HttpMethod.GET, "/notifications/batches", "/notifications/batches/**")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.POST, "/notifications/batches/*/retry")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers("/notifications", "/notifications/**").denyAll()
+
+                        // US-27: cư dân xem thông báo của hộ mình
+                        .requestMatchers("/me/notifications", "/me/notifications/**").hasRole("RESIDENT")
+
                         .anyRequest().authenticated()
                 )
 
