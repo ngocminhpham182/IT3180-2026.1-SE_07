@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth, homeForRoles } from "./auth/AuthContext";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
@@ -44,7 +44,7 @@ function Protected({ roles, children }) {
       <div className="forbidden">
         <h1>Không có quyền truy cập</h1>
         <p>Tài khoản của bạn không có quyền sử dụng chức năng này.</p>
-        <a href="/">Quay về trang chủ</a>
+        <Link to="/">Quay về trang chủ</Link>
       </div>
     );
   return children;

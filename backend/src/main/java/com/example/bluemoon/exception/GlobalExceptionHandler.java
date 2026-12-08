@@ -6,6 +6,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -664,6 +665,69 @@ public class GlobalExceptionHandler {
                         false,
                         "NO_TARGET_HOUSEHOLDS",
                         ex.getMessage()
+                )
+        );
+    }
+
+    @ExceptionHandler(VersionConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleVersionConflict(VersionConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(
+                        false,
+                        "VERSION_CONFLICT",
+                        ex.getMessage(),
+                        null,
+                        ex.toDetails()
+                )
+        );
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiErrorResponse> handleOptimisticLocking(ObjectOptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(
+                        false,
+                        "VERSION_CONFLICT",
+                        "Dữ liệu khoản thu đã bị thay đổi bởi người khác. Vui lòng tải lại trang."
+                )
+        );
+    }
+
+    @ExceptionHandler(ReceivableAlreadyPaidException.class)
+    public ResponseEntity<ApiErrorResponse> handleReceivableAlreadyPaid(ReceivableAlreadyPaidException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(
+                        false,
+                        "RECEIVABLE_ALREADY_PAID",
+                        ex.getMessage(),
+                        null,
+                        ex.toDetails()
+                )
+        );
+    }
+
+    @ExceptionHandler(InvalidPaymentAmountException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPaymentAmount(InvalidPaymentAmountException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(
+                new ApiErrorResponse(
+                        false,
+                        "INVALID_PAYMENT_AMOUNT",
+                        ex.getMessage(),
+                        null,
+                        ex.toDetails()
+                )
+        );
+    }
+
+    @ExceptionHandler(CampaignClosedException.class)
+    public ResponseEntity<ApiErrorResponse> handleCampaignClosed(CampaignClosedException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(
+                new ApiErrorResponse(
+                        false,
+                        "CAMPAIGN_CLOSED",
+                        ex.getMessage(),
+                        null,
+                        ex.toDetails()
                 )
         );
     }

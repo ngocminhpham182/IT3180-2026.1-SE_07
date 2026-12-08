@@ -9,6 +9,7 @@ import {
   PageHeader,
   Pagination,
 } from "../components/UI";
+import DatePicker from "../components/DatePicker";
 import { formatDate, formatDateTime } from "../utils/format";
 import { money } from "../utils/supplement";
 import { paymentMethodLabel } from "../utils/finance";
@@ -56,8 +57,8 @@ export default function ReceiptsPage() {
           />
           <label className="checkline">
             Từ ngày
-            <input
-              type="date"
+            <DatePicker
+              name="receipt-from-date"
               aria-label="Từ ngày"
               value={filters.fromDate}
               onChange={(e) => filter("fromDate", e.target.value)}
@@ -65,8 +66,8 @@ export default function ReceiptsPage() {
           </label>
           <label className="checkline">
             Đến ngày
-            <input
-              type="date"
+            <DatePicker
+              name="receipt-to-date"
               aria-label="Đến ngày"
               value={filters.toDate}
               min={filters.fromDate || undefined}

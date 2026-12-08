@@ -45,4 +45,6 @@ public interface BillingPeriodRepository
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    Optional<BillingPeriod> findFirstByGeneratedAtIsNotNullOrderByStartDateDescIdDesc();
 }
