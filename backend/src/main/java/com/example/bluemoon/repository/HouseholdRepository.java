@@ -161,4 +161,39 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
               AND TRIM(r.phone) <> ''
             """)
     Set<Long> findHouseholdIdsWithHeadPhone();
+
+    // ----- US-07: tra cứu hộ gia đình cho cơ quan chức năng -----
+
+    @Query("""
+            SELECT DISTINCT h
+            FROM Household h
+            LEFT JOIN FETCH h.residents r
+            WHERE h.deletedAt IS NULL
+              AND LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
+            ORDER BY h.householdCode ASC
+            """)
+    List<Household> searchAuthorityByHouseholdCode(@Param("keyword") String keyword);
+
+    @Query("""
+            SELECT DISTINCT h
+            FROM Household h
+            LEFT JOIN FETCH h.residents r
+            WHERE h.deletedAt IS NULL
+              AND LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+            ORDER BY h.householdCode ASC
+            """)
+    List<Household> searchAuthorityByApartmentNo(@Param("keyword") String keyword);
+
+    @Query("""
+            SELECT DISTINCT h
+            FROM Household h
+            LEFT JOIN FETCH h.residents r
+            WHERE h.deletedAt IS NULL
+              AND (
+                  LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
+                  OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+              )
+            ORDER BY h.householdCode ASC
+            """)
+    List<Household> searchAuthorityHouseholdsAuto(@Param("keyword") String keyword);
 }

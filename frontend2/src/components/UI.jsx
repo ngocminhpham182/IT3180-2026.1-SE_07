@@ -9,6 +9,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import DatePicker from "./DatePicker";
 export function Field({
   label,
   name,
@@ -42,6 +43,9 @@ export function Field({
   );
 }
 export function TextInput({ name, error, ...props }) {
+  if (props.type === "date" || props.type === "month") {
+    return <DatePicker name={name} error={error} {...props} />;
+  }
   return (
     <input
       id={name}

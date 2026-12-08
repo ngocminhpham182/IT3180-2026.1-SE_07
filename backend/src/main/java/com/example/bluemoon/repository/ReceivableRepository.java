@@ -6,9 +6,11 @@ import com.example.bluemoon.dto.ReceivableDueRow;
 import com.example.bluemoon.dto.SkippedReceivableProjection;
 import com.example.bluemoon.model.BillingPeriod;
 import com.example.bluemoon.model.Receivable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -363,5 +365,37 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
             """)
     List<BillingPeriod> findBillingPeriodsOfHousehold(
             @Param("householdId") Long householdId
+    );
+
+    // ----- US-15/16/17: thu tiền mặt, theo dõi công nợ và tự tra cứu công nợ -----
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Receivable r JOIN FETCH r.billingPeriod JOIN FETCH r.feeCategory JOIN FETCH r.household WHERE r.id = :id")
+    Optional<Receivable> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("""
+            SELECT r
+            FROM Receivable r
+            JOIN FETCH r.household h
+            JOIN FETCH r.feeCategory f
+            WHERE r.billingPeriod.id = :billingPeriodId
+              AND f.feeKind = com.example.bluemoon.model.enums.FeeKind.MANDATORY
+            ORDER BY h.householdCode ASC, r.dueDate ASC, r.id ASC
+            """)
+    List<Receivable> findMandatoryByBillingPeriodId(@Param("billingPeriodId") Long billingPeriodId);
+
+    @Query("""
+            SELECT r
+            FROM Receivable r
+            JOIN FETCH r.billingPeriod bp
+            JOIN FETCH r.feeCategory f
+            WHERE r.household.id = :householdId
+              AND f.feeKind = com.example.bluemoon.model.enums.FeeKind.MANDATORY
+              AND (:billingPeriodId IS NULL OR bp.id = :billingPeriodId)
+            ORDER BY r.dueDate ASC, r.id ASC
+            """)
+    List<Receivable> findMandatoryByHouseholdId(
+            @Param("householdId") Long householdId,
+            @Param("billingPeriodId") Long billingPeriodId
     );
 }

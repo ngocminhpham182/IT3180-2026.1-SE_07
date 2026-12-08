@@ -791,26 +791,28 @@ class ReportingApiIntegrationTest {
                          long receivableId) {
         jdbc.update("""
                 INSERT INTO payment_receipt (receipt_code, household_id, total_amount, payment_method,
-                                             payment_date, created_by)
-                VALUES (?, ?, ?, ?, ?, ?)
+                                             payment_date, created_by, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, code, householdId, amount, method, date, userId);
         jdbc.update("""
-                INSERT INTO payment_receipt_detail (receipt_id, receivable_id, amount_paid)
-                SELECT id, ?, ? FROM payment_receipt WHERE receipt_code = ?
+                INSERT INTO payment_receipt_detail (receipt_id, receivable_id, amount_paid, created_at)
+                SELECT id, ?, ?, CURRENT_TIMESTAMP FROM payment_receipt WHERE receipt_code = ?
                 """, receivableId, amount, code);
     }
 
     private void campaign(String code, String title, LocalDate start, LocalDate end, long userId) {
         jdbc.update("""
-                INSERT INTO donation_campaign (code, title, target_amount, start_date, end_date, status, created_by)
-                VALUES (?, ?, 5000000, ?, ?, 'OPEN', ?)
+                INSERT INTO donation_campaign (code, title, target_amount, start_date, end_date, status, created_by,
+                                               created_at, updated_at)
+                VALUES (?, ?, 5000000, ?, ?, 'OPEN', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 """, code, title, start, end, userId);
     }
 
     private void donation(long campaignId, Long householdId, String donor, long amount, LocalDate date, long userId) {
         jdbc.update("""
-                INSERT INTO donation_record (campaign_id, household_id, donor_name, amount, donation_date, recorded_by)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO donation_record (campaign_id, household_id, donor_name, amount, donation_date, recorded_by,
+                                             recorded_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, campaignId, householdId, donor, amount, date, userId);
     }
 }

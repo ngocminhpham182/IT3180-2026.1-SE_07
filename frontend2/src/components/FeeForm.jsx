@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { feeApi } from "../api/services";
 import { Alert, Field, Modal, SaveButton, SelectInput, TextInput } from "./UI";
+import { DayOfMonthPicker } from "./DatePicker";
 import { feeBody, validateFee } from "../utils/supplement";
 export default function FeeForm({ value, onClose, onSaved }) {
   const [f, setF] = useState({
@@ -130,7 +131,23 @@ export default function FeeForm({ value, onClose, onSaved }) {
                   ],
                   value?.inUse,
                 )}
-                {input("dueDay", "Hạn nộp (ngày trong tháng)", "number")}
+                <Field
+                  name="dueDay"
+                  label="Hạn nộp (ngày trong tháng)"
+                  required
+                  error={errors.dueDay}
+                >
+                  <DayOfMonthPicker
+                    name="dueDay"
+                    value={f.dueDay ?? ""}
+                    error={errors.dueDay}
+                    required
+                    aria-describedby={
+                      errors.dueDay ? "dueDay-error" : undefined
+                    }
+                    onChange={(e) => set("dueDay", e.target.value)}
+                  />
+                </Field>
               </>
             ) : (
               <p className="info-inline">

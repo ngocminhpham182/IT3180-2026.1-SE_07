@@ -208,6 +208,30 @@ public class SecurityConfig {
 
                         // US-27: cư dân xem thông báo của hộ mình
                         .requestMatchers("/me/notifications", "/me/notifications/**").hasRole("RESIDENT")
+                        // US-07: Authority residence lookup (read-only)
+                        .requestMatchers(HttpMethod.GET, "/authority/**").hasRole("AUTHORITY")
+
+                        // US-15: Cash payments & receipts
+                        .requestMatchers(HttpMethod.POST, "/payments/cash").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/payments/receipts", "/payments/receipts/**").hasAnyRole("BQT", "ACCOUNTANT")
+
+                        // US-16: Debt tracking
+                        .requestMatchers(HttpMethod.GET, "/billing-periods/*/household-debts").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/billing-periods/*/debt-summary").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/households/*/debt-details").hasAnyRole("BQT", "ACCOUNTANT")
+
+                        // US-17: Resident self-service finance
+                        .requestMatchers(HttpMethod.GET, "/me/receivables", "/me/receivables/**").hasRole("RESIDENT")
+                        .requestMatchers(HttpMethod.GET, "/me/payments", "/me/payments/**").hasRole("RESIDENT")
+
+                        // US-18: Donation campaigns & records
+                        .requestMatchers(HttpMethod.POST, "/donation-campaigns").hasRole("BQT")
+                        .requestMatchers(HttpMethod.PUT, "/donation-campaigns/*").hasRole("BQT")
+                        .requestMatchers(HttpMethod.PATCH, "/donation-campaigns/*/status").hasRole("BQT")
+                        .requestMatchers(HttpMethod.POST, "/donation-campaigns/*/donations").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/donation-campaigns/*/donations").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/donation-campaigns", "/donation-campaigns/*").hasAnyRole("BQT", "ACCOUNTANT", "RESIDENT")
+                        .requestMatchers(HttpMethod.GET, "/me/donations").hasRole("RESIDENT")
 
                         .anyRequest().authenticated()
                 )

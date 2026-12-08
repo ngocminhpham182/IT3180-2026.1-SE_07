@@ -1,6 +1,7 @@
 
 package com.example.bluemoon.model;
 
+import com.example.bluemoon.model.enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -80,6 +81,28 @@ public class Receivable {
     )
     private BigDecimal amountDue;
 
+    // Tổng số tiền đã thanh toán
+    @Column(
+            name = "paid_amount",
+            nullable = false,
+            precision = 14,
+            scale = 2,
+            columnDefinition = "NUMERIC(14,2) DEFAULT 0"
+    )
+    @Builder.Default
+    private BigDecimal paidAmount = BigDecimal.ZERO;
+
+    // Trạng thái thanh toán
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "payment_status",
+            nullable = false,
+            length = 20,
+            columnDefinition = "VARCHAR(20) DEFAULT 'UNPAID'"
+    )
+    @Builder.Default
+    private PaymentStatus paymentStatus = PaymentStatus.UNPAID;
+
     // Hạn thanh toán
     @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
@@ -104,6 +127,12 @@ public class Receivable {
     protected void onCreate() {
         if (createdAt == null) {
             createdAt = Instant.now();
+        }
+        if (paidAmount == null) {
+            paidAmount = BigDecimal.ZERO;
+        }
+        if (paymentStatus == null) {
+            paymentStatus = PaymentStatus.UNPAID;
         }
     }
 }

@@ -138,4 +138,50 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
             nativeQuery = true
     )
     long countQuickSearchResidents(@Param("keyword") String keyword);
+
+    @Query(
+            value = """
+            SELECT r.*
+            FROM resident r
+            JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+            WHERE r.deleted_at IS NULL
+              AND r.identity_number IS NOT NULL
+              AND LOWER(r.identity_number) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
+            ORDER BY r.full_name ASC
+            LIMIT 50
+            """,
+            nativeQuery = true
+    )
+    List<Resident> searchAuthorityByIdentityNumber(@Param("keyword") String keyword);
+
+    @Query(
+            value = """
+            SELECT r.*
+            FROM resident r
+            JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+            WHERE r.deleted_at IS NULL
+              AND f_unaccent(LOWER(r.full_name)) LIKE '%' || f_unaccent(LOWER(CAST(:keyword AS TEXT))) || '%'
+            ORDER BY r.full_name ASC
+            LIMIT 50
+            """,
+            nativeQuery = true
+    )
+    List<Resident> searchAuthorityByFullName(@Param("keyword") String keyword);
+
+    @Query(
+            value = """
+            SELECT r.*
+            FROM resident r
+            JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+            WHERE r.deleted_at IS NULL
+              AND (
+                  (r.identity_number IS NOT NULL AND LOWER(r.identity_number) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%')
+                  OR f_unaccent(LOWER(r.full_name)) LIKE '%' || f_unaccent(LOWER(CAST(:keyword AS TEXT))) || '%'
+              )
+            ORDER BY r.full_name ASC
+            LIMIT 50
+            """,
+            nativeQuery = true
+    )
+    List<Resident> searchAuthorityResidentsAuto(@Param("keyword") String keyword);
 }
