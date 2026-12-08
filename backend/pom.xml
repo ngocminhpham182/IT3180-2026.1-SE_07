@@ -103,6 +103,29 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- US-35/36/37: xuất báo cáo Excel/Word (Apache POI) và PDF (OpenPDF) -->
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>5.5.1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.github.librepdf</groupId>
+			<artifactId>openpdf</artifactId>
+			<version>3.0.7</version>
+		</dependency>
+		<!-- Font DejaVu (TTF, hỗ trợ tiếng Việt có dấu) để nhúng vào PDF -->
+		<dependency>
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports-fonts</artifactId>
+			<version>7.1.1</version>
+		</dependency>
+		<!-- Kiểm thử tích hợp các truy vấn báo cáo trên CSDL trong bộ nhớ -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>

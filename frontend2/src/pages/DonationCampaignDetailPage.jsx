@@ -210,6 +210,14 @@ export default function DonationCampaignDetailPage() {
               </button>
             )}
             {canRecord && (
+              <Link
+                className="btn btn-secondary"
+                to={`/van-dong/${id}/thong-ke`}
+              >
+                Thống kê & biên bản
+              </Link>
+            )}
+            {canRecord && (
               <button
                 className="btn btn-primary"
                 disabled={busy || !accepting}

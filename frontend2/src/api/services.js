@@ -1,4 +1,4 @@
-import { api } from "./http";
+import { api, download, upload } from "./http";
 export const meApi = {
   household: (opts) => api.get("/me/household", undefined, opts),
   requests: (params, opts) => api.get("/me/resident-requests", params, opts),
@@ -156,4 +156,92 @@ export const meNotificationApi = {
   get: (id, opts) => api.get(`/me/notifications/${id}`, undefined, opts),
   markRead: (id) => api.patch(`/me/notifications/${id}/read`),
   markAllRead: () => api.patch("/me/notifications/read-all"),
+};
+// US-29/33/34/35/36/37 theo API_CONTRACT_US29_33_34_35_36_37.
+export const utilityApi = {
+  listRates: (opts) => api.get("/utility-rates", undefined, opts),
+  updateRate: (serviceType, data) =>
+    api.put(`/utility-rates/${serviceType}`, data),
+  listCharges: (periodId, params, opts) =>
+    api.get(`/billing-periods/${periodId}/utility-charges`, params, opts),
+  saveCharges: (periodId, data) =>
+    api.put(`/billing-periods/${periodId}/utility-charges`, data),
+  deleteCharge: (periodId, chargeId) =>
+    api.delete(`/billing-periods/${periodId}/utility-charges/${chargeId}`),
+  downloadTemplate: (periodId, serviceType) =>
+    download(`/billing-periods/${periodId}/utility-charges/import-template`, {
+      serviceType,
+    }),
+  importCharges: (periodId, { file, serviceType, dryRun = false }) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("serviceType", serviceType);
+    fd.append("dryRun", String(dryRun));
+    return upload(`/billing-periods/${periodId}/utility-charges/import`, fd);
+  },
+  getSummary: (periodId, opts) =>
+    api.get(
+      `/billing-periods/${periodId}/utility-charges/summary`,
+      undefined,
+      opts,
+    ),
+};
+export const meFeedbackApi = {
+  create: (data) => api.post("/me/feedbacks", data),
+  list: (params, opts) => api.get("/me/feedbacks", params, opts),
+  get: (id, opts) => api.get(`/me/feedbacks/${id}`, undefined, opts),
+};
+export const feedbackApi = {
+  list: (params, opts) => api.get("/feedbacks", params, opts),
+  get: (id, opts) => api.get(`/feedbacks/${id}`, undefined, opts),
+  respond: (id, data) => api.post(`/feedbacks/${id}/responses`, data),
+  updateStatus: (id, data) => api.patch(`/feedbacks/${id}/status`, data),
+  statistics: (params, opts) => api.get("/feedbacks/statistics", params, opts),
+};
+export const dashboardApi = {
+  feeOverview: (params, opts) =>
+    api.get("/dashboard/fee-overview", params, opts),
+  feeStatistics: (params, opts) =>
+    api.get("/dashboard/fee-statistics", params, opts),
+  topDebtors: (params, opts) => api.get("/dashboard/top-debtors", params, opts),
+};
+export const feeReportApi = {
+  generate: (params, opts) => api.get("/reports/fee-collection", params, opts),
+  export: (params) => download("/reports/fee-collection/export", params),
+};
+export const donationReportApi = {
+  statistics: (campaignId, params, opts) =>
+    api.get(`/donation-campaigns/${campaignId}/statistics`, params, opts),
+  exportStatistics: (campaignId, format) =>
+    download(`/donation-campaigns/${campaignId}/statistics/export`, {
+      format,
+    }),
+  exportHandoverDraft: (campaignId, format = "PDF") =>
+    download(`/donation-campaigns/${campaignId}/handover-draft/export`, {
+      format,
+    }),
+  createHandover: (campaignId, data) =>
+    api.post(`/donation-campaigns/${campaignId}/handovers`, data),
+  listHandovers: (campaignId, params, opts) =>
+    api.get(`/donation-campaigns/${campaignId}/handovers`, params, opts),
+  getHandover: (handoverId, opts) =>
+    api.get(`/donation-handovers/${handoverId}`, undefined, opts),
+  cancelHandover: (handoverId, reason) =>
+    api.patch(`/donation-handovers/${handoverId}/cancel`, { reason }),
+  exportHandover: (handoverId, format = "PDF") =>
+    download(`/donation-handovers/${handoverId}/export`, { format }),
+};
+export const authorityReportApi = {
+  residence: (params, opts) =>
+    api.get("/authority/reports/residence", params, opts),
+  exportResidence: (params) =>
+    download("/authority/reports/residence/export", params),
+  movements: (params, opts) =>
+    api.get("/authority/reports/movements", params, opts),
+  exportMovements: (params) =>
+    download("/authority/reports/movements/export", params),
+  fireSafety: (params, opts) =>
+    api.get("/authority/reports/fire-safety", params, opts),
+  exportFireSafety: (params) =>
+    download("/authority/reports/fire-safety/export", params),
 };

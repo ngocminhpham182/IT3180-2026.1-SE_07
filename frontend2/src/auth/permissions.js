@@ -15,6 +15,20 @@ export const canSendBillingNotifications = canReadResidents;
 // US-26: chỉ Ban quản trị soạn thông báo chung; US-21: chỉ BQT sửa tài khoản nhận tiền.
 export const canBroadcast = canManage;
 export const canEditBankConfig = canManage;
+// US-29/34/35: thu hộ, tổng quan và báo cáo thu phí do BQT hoặc Kế toán.
+export const canManageUtilityCharges = canReadResidents;
+export const canConfigureUtilityRates = canManage;
+export const canViewFeeReports = canReadResidents;
+// US-33: cư dân, BQT, kế toán gửi góp ý; chỉ BQT xem toàn bộ và phản hồi.
+export const canSendFeedback = (roles = []) =>
+  roles.some((r) => ["RESIDENT", "BQT", "ACCOUNTANT"].includes(r));
+export const canManageFeedback = canManage;
+// US-36: BQT lập/hủy biên bản giao nhận; Kế toán xem thống kê và xuất file.
+export const canViewDonationStatistics = canReadResidents;
+export const canManageHandovers = canManage;
+// US-37: báo cáo dân cư cho Cơ quan chức năng và BQT.
+export const canViewAuthorityReports = (roles = []) =>
+  roles.some((r) => ["AUTHORITY", "BQT"].includes(r));
 export const homeForRoles = (roles = []) =>
   canReadResidents(roles)
     ? "/ho-gia-dinh"

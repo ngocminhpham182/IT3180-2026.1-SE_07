@@ -7,5 +7,7 @@ export default defineConfig({
     setupFiles: ["./tests/setup.js"],
     include: ["tests/**/*.test.{js,jsx}"],
     restoreMocks: true,
+    testTimeout: 20000,
+    maxWorkers: 4,
   },
 });

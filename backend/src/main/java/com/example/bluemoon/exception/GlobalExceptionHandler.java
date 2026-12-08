@@ -7,10 +7,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -20,10 +26,42 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * JSON sai định dạng. Nếu Jackson chỉ ra được trường sai kiểu (ví dụ nhập chữ vào ô số tiền)
+     * thì trả lỗi theo đúng đường dẫn trường, ví dụ {@code items[0].amount} (US-29 AC2).
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidRequest(
             HttpMessageNotReadableException ex
     ) {
+        if (ex.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()) {
+            StringBuilder path = new StringBuilder();
+            String field = "";
+            for (JacksonException.Reference reference : mismatch.getPath()) {
+                if (reference.getPropertyName() != null) {
+                    if (!path.isEmpty()) {
+                        path.append('.');
+                    }
+                    path.append(reference.getPropertyName());
+                    field = reference.getPropertyName();
+                } else if (reference.getIndex() >= 0) {
+                    path.append('[').append(reference.getIndex()).append(']');
+                }
+            }
+            Class<?> target = mismatch.getTargetType();
+            String message;
+            if (target != null && (Number.class.isAssignableFrom(target) || target.isPrimitive())) {
+                message = field.toLowerCase().contains("amount") ? "Số tiền phải là số" : "Giá trị phải là số";
+            } else if (target != null && java.time.temporal.Temporal.class.isAssignableFrom(target)) {
+                message = "Ngày giờ không đúng định dạng";
+            } else {
+                message = "Giá trị không hợp lệ";
+            }
+            if (!path.isEmpty()) {
+                return ResponseEntity.badRequest().body(new ApiErrorResponse(
+                        false, "VALIDATION_ERROR", "Dữ liệu không hợp lệ", Map.of(path.toString(), message), null));
+            }
+        }
         return ResponseEntity.badRequest().body(
                 new ApiErrorResponse(
                         false,
@@ -31,6 +69,44 @@ public class GlobalExceptionHandler {
                         "Dữ liệu gửi lên không hợp lệ"
                 )
         );
+    }
+
+    // ----- US-29, 33, 34, 35, 36, 37 -----
+
+    /** Lỗi nghiệp vụ có HTTP status, mã lỗi và details riêng (PERIOD_NOT_OPEN, NO_DONATIONS, ...). */
+    @ExceptionHandler(ApiBusinessException.class)
+    public ResponseEntity<ApiErrorResponse> handleBusiness(ApiBusinessException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(
+                new ApiErrorResponse(false, ex.getCode(), ex.getMessage(), null, ex.getDetails())
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingParameter(MissingServletRequestParameterException ex) {
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(
+                false, "VALIDATION_ERROR", "Thiếu tham số bắt buộc",
+                Map.of(ex.getParameterName(), "Vui lòng cung cấp tham số này"), null));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingPart(MissingServletRequestPartException ex) {
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(
+                false, "VALIDATION_ERROR", "Vui lòng chọn file để tải lên",
+                Map.of(ex.getRequestPartName(), "Vui lòng chọn file"), null));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleUploadTooLarge(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(
+                false, "VALIDATION_ERROR", "File tải lên vượt quá dung lượng cho phép",
+                Map.of("file", "Dung lượng file tối đa 5MB"), null));
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ApiErrorResponse> handleMultipart(MultipartException ex) {
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(
+                false, "VALIDATION_ERROR", "Yêu cầu tải file không hợp lệ",
+                Map.of("file", "Vui lòng gửi file dạng multipart/form-data"), null));
     }
 
     @ExceptionHandler(AppValidationException.class)

@@ -30,6 +30,12 @@ import {
   HandHeart,
   ReceiptText,
   Wallet,
+  ChartColumn,
+  FileBarChart,
+  MessageSquareText,
+  MessagesSquare,
+  Plug,
+  ClipboardList,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { firstRoleName } from "../utils/format";
@@ -117,10 +123,18 @@ export default function Layout() {
           { to: "/cong-no-cua-toi", label: "Công nợ & nộp phí", icon: Wallet },
           { to: "/chuyen-khoan", label: "Chuyển khoản & mã QR", icon: QrCode },
           { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
+          { to: "/gop-y", label: "Góp ý & đánh giá", icon: MessageSquareText },
         ]
       : []),
     ...(hasRole("AUTHORITY")
-      ? [{ to: "/tra-cuu-cu-tru", label: "Tra cứu cư trú", icon: FileSearch }]
+      ? [
+          { to: "/tra-cuu-cu-tru", label: "Tra cứu cư trú", icon: FileSearch },
+          {
+            to: "/bao-cao-cu-tru",
+            label: "Báo cáo dân cư",
+            icon: ClipboardList,
+          },
+        ]
       : []),
     ...(isManager
       ? [
@@ -140,9 +154,20 @@ export default function Layout() {
           { to: "/tim-kiem", label: "Tìm kiếm nhanh", icon: Search },
           { to: "/khoan-thu", label: "Danh mục khoản thu", icon: Receipt },
           { to: "/ky-thu", label: "Kỳ thu", icon: CalendarDays },
+          { to: "/thu-ho", label: "Thu hộ điện nước", icon: Plug },
           { to: "/thu-tien", label: "Thu tiền mặt", icon: HandCoins },
           { to: "/phieu-thu", label: "Phiếu thu", icon: ReceiptText },
           { to: "/cong-no", label: "Theo dõi công nợ", icon: ChartPie },
+          {
+            to: "/tong-quan-thu-phi",
+            label: "Tổng quan thu phí",
+            icon: ChartColumn,
+          },
+          {
+            to: "/bao-cao-thu-phi",
+            label: "Báo cáo thu phí",
+            icon: FileBarChart,
+          },
           {
             to: "/thong-bao-da-gui",
             label: "Thông báo đã gửi",
@@ -154,10 +179,21 @@ export default function Layout() {
             icon: Landmark,
           },
           { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
+          { to: "/gop-y", label: "Góp ý & đánh giá", icon: MessageSquareText },
         ]
       : []),
     ...(hasRole("BQT")
       ? [
+          {
+            to: "/quan-ly-gop-y",
+            label: "Quản lý góp ý",
+            icon: MessagesSquare,
+          },
+          {
+            to: "/bao-cao-cu-tru",
+            label: "Báo cáo dân cư",
+            icon: ClipboardList,
+          },
           {
             to: "/tai-khoan",
             label: "Tài khoản & phân quyền",

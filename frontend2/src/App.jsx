@@ -32,6 +32,13 @@ import PaymentInfoPage from "./pages/PaymentInfoPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import NotificationBatchDetailPage from "./pages/NotificationBatchDetailPage";
 import BankConfigPage from "./pages/BankConfigPage";
+import UtilityChargesPage from "./pages/UtilityChargesPage";
+import FeedbackPage from "./pages/FeedbackPage";
+import FeedbackDetailPage from "./pages/FeedbackDetailPage";
+import FeeDashboardPage from "./pages/FeeDashboardPage";
+import FeeReportPage from "./pages/FeeReportPage";
+import DonationStatisticsPage from "./pages/DonationStatisticsPage";
+import ResidenceReportPage from "./pages/ResidenceReportPage";
 function Protected({ roles, children }) {
   const { token, user, loading } = useAuth();
   const location = useLocation();
@@ -303,6 +310,79 @@ export default function App() {
           element={
             <Protected roles={["BQT", "ACCOUNTANT"]}>
               <BankConfigPage />
+            </Protected>
+          }
+        />
+        {/* US-29, US-33, US-34, US-35, US-36, US-37 */}
+        <Route
+          path="thu-ho"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <UtilityChargesPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="gop-y"
+          element={
+            <Protected roles={["RESIDENT", "BQT", "ACCOUNTANT"]}>
+              <FeedbackPage key="mine" />
+            </Protected>
+          }
+        />
+        <Route
+          path="gop-y/:id"
+          element={
+            <Protected roles={["RESIDENT", "BQT", "ACCOUNTANT"]}>
+              <FeedbackDetailPage key="mine-detail" />
+            </Protected>
+          }
+        />
+        <Route
+          path="quan-ly-gop-y"
+          element={
+            <Protected roles={["BQT"]}>
+              <FeedbackPage key="management" management />
+            </Protected>
+          }
+        />
+        <Route
+          path="quan-ly-gop-y/:id"
+          element={
+            <Protected roles={["BQT"]}>
+              <FeedbackDetailPage key="management-detail" management />
+            </Protected>
+          }
+        />
+        <Route
+          path="tong-quan-thu-phi"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <FeeDashboardPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="bao-cao-thu-phi"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <FeeReportPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="van-dong/:id/thong-ke"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <DonationStatisticsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="bao-cao-cu-tru"
+          element={
+            <Protected roles={["AUTHORITY", "BQT"]}>
+              <ResidenceReportPage />
             </Protected>
           }
         />

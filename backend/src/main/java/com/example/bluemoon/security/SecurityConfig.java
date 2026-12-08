@@ -54,15 +54,52 @@ public class SecurityConfig {
                                     {
                                       "success": false,
                                       "code": "FORBIDDEN",
-                                      "message": "Bạn không có quyền thực hiện thao tác này"
+                                      "message": "%s"
                                     }
-                                    """);
+                                    """.formatted(forbiddenMessage(request.getRequestURI().substring(request.getContextPath().length()))));
                         })
                 )
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/login").permitAll()
+
+                        // US-29: cấu hình và nhập khoản thu hộ (khai báo trước rule chung /billing-periods/**)
+                        .requestMatchers(HttpMethod.GET, "/utility-rates").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.PUT, "/utility-rates/*").hasRole("BQT")
+                        .requestMatchers("/utility-rates", "/utility-rates/**").denyAll()
+                        .requestMatchers(
+                                "/billing-periods/*/utility-charges",
+                                "/billing-periods/*/utility-charges/**"
+                        ).hasAnyRole("BQT", "ACCOUNTANT")
+
+                        // US-33: góp ý – người gửi dùng /me/feedbacks, Ban quản trị xử lý ở /feedbacks
+                        .requestMatchers("/me/feedbacks", "/me/feedbacks/**")
+                        .hasAnyRole("RESIDENT", "BQT", "ACCOUNTANT")
+                        .requestMatchers("/feedbacks", "/feedbacks/**").hasRole("BQT")
+
+                        // US-34, US-35: tổng quan và báo cáo thu phí
+                        .requestMatchers(HttpMethod.GET, "/dashboard/**").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/reports/**").hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers("/dashboard/**", "/reports/**").denyAll()
+
+                        // US-36: thống kê đợt vận động và biên bản giao nhận
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/donation-campaigns/*/statistics",
+                                "/donation-campaigns/*/statistics/export",
+                                "/donation-campaigns/*/handovers"
+                        ).hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.GET, "/donation-campaigns/*/handover-draft/export").hasRole("BQT")
+                        .requestMatchers(HttpMethod.POST, "/donation-campaigns/*/handovers").hasRole("BQT")
+                        .requestMatchers(HttpMethod.GET, "/donation-handovers/*", "/donation-handovers/*/export")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.PATCH, "/donation-handovers/*/cancel").hasRole("BQT")
+                        .requestMatchers("/donation-handovers", "/donation-handovers/**").denyAll()
+
+                        // US-37: báo cáo dân cư cho cơ quan chức năng và Ban quản trị (chỉ đọc)
+                        .requestMatchers(HttpMethod.GET, "/authority/reports/**").hasAnyRole("AUTHORITY", "BQT")
+                        .requestMatchers("/authority/reports/**").denyAll()
 
                         // Movements (US-03)
                         .requestMatchers(HttpMethod.POST, "/residents/*/movements").hasRole("BQT")
@@ -183,12 +220,31 @@ public class SecurityConfig {
                 .build();
     }
 
+    /** Thông báo từ chối theo nhóm chức năng (US-34 AC3, US-35 AC4, US-37 AC3). */
+    private static String forbiddenMessage(String path) {
+        if (path == null) {
+            return "Bạn không có quyền thực hiện thao tác này";
+        }
+        if (path.startsWith("/dashboard")) {
+            return "Bạn không có quyền xem tổng quan thu phí toàn chung cư";
+        }
+        if (path.startsWith("/reports")) {
+            return "Bạn không có quyền lập báo cáo thu phí";
+        }
+        if (path.startsWith("/authority/reports")) {
+            return "Bạn không có quyền xem báo cáo dân cư";
+        }
+        return "Bạn không có quyền thực hiện thao tác này";
+    }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
+        // Để frontend đọc được tên file và mã truy vết của các endpoint xuất báo cáo.
+        configuration.setExposedHeaders(List.of("Content-Disposition", "X-Export-Id", "X-Document-Status"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 

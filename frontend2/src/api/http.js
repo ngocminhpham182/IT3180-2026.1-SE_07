@@ -48,6 +48,20 @@ const messages = {
   SELF_LOCKOUT: "Bạn không thể tự khóa hoặc tự gỡ quyền Ban quản trị.",
   RESIDENT_LINK_REQUIRED:
     "Tài khoản cư dân phải liên kết với nhân khẩu đang cư trú.",
+  PERIOD_NOT_OPEN: "Kỳ thu chưa mở, không thể nhập khoản thu hộ.",
+  UTILITY_CHARGE_LOCKED:
+    "Khoản thu hộ đã phát sinh thanh toán, không thể sửa hoặc xóa.",
+  UTILITY_RATE_NOT_CONFIGURED: "Chưa cấu hình dịch vụ thu hộ này.",
+  INVALID_STATUS_TRANSITION: "Không thể chuyển sang trạng thái này.",
+  FEEDBACK_LIMIT_EXCEEDED:
+    "Bạn đã gửi quá số góp ý cho phép trong ngày. Vui lòng thử lại vào ngày mai.",
+  REPORT_TOO_LARGE: "Dữ liệu báo cáo quá lớn, vui lòng thu hẹp điều kiện lọc.",
+  NO_DONATIONS:
+    "Đợt vận động chưa có khoản đóng góp nào, không thể xuất biên bản.",
+  CAMPAIGN_NOT_ENDED:
+    "Đợt vận động chưa kết thúc, chỉ có thể xuất bản nháp biên bản.",
+  HANDOVER_AMOUNT_EXCEEDED:
+    "Số tiền giao nhận vượt quá số tiền còn lại của đợt vận động.",
   VALIDATION_ERROR: "Vui lòng kiểm tra thông tin đã nhập.",
   NETWORK_ERROR:
     "Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.",
@@ -62,6 +76,7 @@ const codes = {
   404: "NOT_FOUND",
   409: "DUPLICATE",
   422: "VALIDATION_ERROR",
+  429: "FEEDBACK_LIMIT_EXCEEDED",
 };
 export class ApiError extends Error {
   constructor(payload = {}, status = 0) {
@@ -181,3 +196,116 @@ export const api = {
   patch: (path, body, opts) => request("PATCH", path, { body, ...opts }),
   delete: (path, opts) => request("DELETE", path, opts),
 };
+
+// ----- US-29/35/36/37: tải file (export) và gửi multipart (import) -----
+const TOKEN_KEY = "bluemoon_access_token";
+function buildUrl(path, params) {
+  const url = new URL(BASE_URL + path, window.location.origin);
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value) !== "")
+      url.searchParams.set(key, String(value));
+  });
+  return url;
+}
+function notifyExpired(error, status, token) {
+  if (status === 401 && token === sessionStorage.getItem(TOKEN_KEY))
+    window.dispatchEvent(
+      new CustomEvent("bluemoon:session-expired", {
+        detail: messages[error.code] || messages.UNAUTHORIZED,
+      }),
+    );
+}
+async function rawFetch(url, init, timeoutMs) {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  try {
+    return await fetch(url.toString(), { ...init, signal: controller.signal });
+  } catch (error) {
+    throw new ApiError(timedOut ? { code: "TIMEOUT" } : {});
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const headerOf = (response, name) => response.headers?.get?.(name) || "";
+export function parseFilename(disposition = "") {
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  if (utf8) {
+    try {
+      return decodeURIComponent(utf8[1].trim());
+    } catch {
+      /* dùng tên ASCII bên dưới */
+    }
+  }
+  const ascii = /filename="?([^";]+)"?/i.exec(disposition);
+  return ascii ? ascii[1].trim() : "download";
+}
+/**
+ * Tải file nhị phân từ endpoint `/export`. Khi lỗi, server vẫn trả JSON
+ * (ApiErrorResponse) nên phải kiểm tra Content-Type trước khi xử lý blob.
+ */
+export async function download(path, params = {}, { timeoutMs = 60000 } = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await rawFetch(
+    buildUrl(path, params),
+    { method: "GET", headers },
+    timeoutMs,
+  );
+  const contentType = headerOf(response, "Content-Type");
+  if (!response.ok || contentType.includes("application/json")) {
+    const body = await response.json().catch(() => ({}));
+    const error = new ApiError(body || {}, response.status);
+    notifyExpired(error, response.status, token);
+    throw error;
+  }
+  const filename = parseFilename(headerOf(response, "Content-Disposition"));
+  const blob = await response.blob();
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = filename;
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(href);
+  return {
+    filename,
+    exportId: headerOf(response, "X-Export-Id") || null,
+    documentStatus: headerOf(response, "X-Document-Status") || null,
+  };
+}
+/** Gửi FormData: không tự đặt Content-Type để trình duyệt thêm boundary. */
+export async function upload(path, formData, { timeoutMs = 60000 } = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const headers = { Accept: "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await rawFetch(
+    buildUrl(path),
+    { method: "POST", headers, body: formData },
+    timeoutMs,
+  );
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    if (response.ok)
+      throw new ApiError({ code: "INVALID_RESPONSE" }, response.status);
+  }
+  if (!response.ok || payload?.success === false) {
+    const error = new ApiError(payload || {}, response.status);
+    notifyExpired(error, response.status, token);
+    throw error;
+  }
+  if (
+    payload?.success !== true ||
+    !Object.prototype.hasOwnProperty.call(payload, "data")
+  )
+    throw new ApiError({ code: "INVALID_RESPONSE" }, response.status);
+  return payload.data;
+}

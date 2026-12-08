@@ -18,6 +18,12 @@ import {
   QrCode,
   ReceiptText,
   Wallet,
+  ChartColumn,
+  ClipboardList,
+  FileBarChart,
+  MessageSquareText,
+  MessagesSquare,
+  Plug,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { PageHeader, Panel } from "../components/UI";
@@ -63,6 +69,12 @@ export default function HomePage() {
             desc: "Xem các đợt quyên góp tự nguyện của chung cư.",
             icon: HandHeart,
           },
+          {
+            to: "/gop-y",
+            title: "Góp ý & đánh giá",
+            desc: "Gửi ý kiến đóng góp, đánh giá dịch vụ vận hành tòa nhà.",
+            icon: MessageSquareText,
+          },
         ]
       : []),
     ...(hasRole("AUTHORITY")
@@ -72,6 +84,12 @@ export default function HomePage() {
             title: "Tra cứu cư trú",
             desc: "Xác thực thông tin cư trú của công dân và hộ gia đình.",
             icon: FileSearch,
+          },
+          {
+            to: "/bao-cao-cu-tru",
+            title: "Báo cáo dân cư",
+            desc: "Số người cư trú theo hộ, tầng phục vụ quản lý cư trú, PCCC.",
+            icon: ClipboardList,
           },
         ]
       : []),
@@ -147,6 +165,30 @@ export default function HomePage() {
             desc: "Quản lý quyên góp tự nguyện và ghi nhận đóng góp.",
             icon: HandHeart,
           },
+          {
+            to: "/thu-ho",
+            title: "Thu hộ điện, nước",
+            desc: "Nhập tiền điện, nước, internet, gửi xe thu hộ theo kỳ.",
+            icon: Plug,
+          },
+          {
+            to: "/tong-quan-thu-phi",
+            title: "Tổng quan thu phí",
+            desc: "Đã thu, còn thiếu, tỷ lệ hoàn thành theo kỳ, tháng, năm.",
+            icon: ChartColumn,
+          },
+          {
+            to: "/bao-cao-thu-phi",
+            title: "Báo cáo thu phí",
+            desc: "Lập bảng kê, báo cáo thu phí và xuất Excel/PDF.",
+            icon: FileBarChart,
+          },
+          {
+            to: "/gop-y",
+            title: "Góp ý & đánh giá",
+            desc: "Gửi ý kiến đóng góp, đánh giá dịch vụ vận hành tòa nhà.",
+            icon: MessageSquareText,
+          },
         ]
       : []),
     ...(hasRole("BQT")
@@ -156,6 +198,18 @@ export default function HomePage() {
             title: "Tài khoản & phân quyền",
             desc: "Cấp và quản lý quyền truy cập hệ thống.",
             icon: ShieldCheck,
+          },
+          {
+            to: "/quan-ly-gop-y",
+            title: "Quản lý góp ý",
+            desc: "Xem, phản hồi góp ý và theo dõi mức độ hài lòng.",
+            icon: MessagesSquare,
+          },
+          {
+            to: "/bao-cao-cu-tru",
+            title: "Báo cáo dân cư",
+            desc: "Số người cư trú theo hộ, tầng phục vụ quản lý cư trú, PCCC.",
+            icon: ClipboardList,
           },
         ]
       : []),

@@ -67,7 +67,11 @@ export const page = (content) => ({
 export function server(handler = () => undefined, user = account) {
   const fetcher = vi.fn(async (url, options) => {
     const path = new URL(url).pathname.replace("/api/v1", "");
-    const body = options.body ? JSON.parse(options.body) : undefined;
+    // Body dạng FormData (upload file) được chuyển nguyên cho handler.
+    const body =
+      typeof options.body === "string"
+        ? JSON.parse(options.body)
+        : options.body || undefined;
     const custom = await handler(path, options.method, body, new URL(url));
     if (custom) return custom;
     if (path === "/me") return ok(user);
