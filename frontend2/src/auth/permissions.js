@@ -31,7 +31,7 @@ export const canViewAuthorityReports = (roles = []) =>
   roles.some((r) => ["AUTHORITY", "BQT"].includes(r));
 export const homeForRoles = (roles = []) =>
   canReadResidents(roles)
-    ? "/ho-gia-dinh"
+    ? "/"
     : isResident(roles)
       ? "/ho-cua-toi"
       : isAuthority(roles)

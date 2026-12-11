@@ -136,7 +136,10 @@ export default function UsersPage() {
     setBusy(true);
     setActionError(null);
     try {
-      await userApi.updateStatus(confirm.id, !(confirm.active ?? confirm.isActive));
+      await userApi.updateStatus(
+        confirm.id,
+        !(confirm.active ?? confirm.isActive),
+      );
       refresh("Đã cập nhật trạng thái tài khoản.");
     } catch (err) {
       setActionError(err);
@@ -267,8 +270,12 @@ export default function UsersPage() {
                     </td>
                     <td>
                       <PillStatus
-                        status={(u.active ?? u.isActive) ? "ACTIVE" : "INACTIVE"}
-                        label={(u.active ?? u.isActive) ? "Hoạt động" : "Đã khóa"}
+                        status={
+                          (u.active ?? u.isActive) ? "ACTIVE" : "INACTIVE"
+                        }
+                        label={
+                          (u.active ?? u.isActive) ? "Hoạt động" : "Đã khóa"
+                        }
                       />
                     </td>
                     <td>{formatDateTime(u.lastLoginAt)}</td>
@@ -307,7 +314,9 @@ export default function UsersPage() {
                         </button>
                         <button
                           className={`link-btn ${(u.active ?? u.isActive) ? "danger-text" : ""}`}
-                          disabled={u.id === current?.id && (u.active ?? u.isActive)}
+                          disabled={
+                            u.id === current?.id && (u.active ?? u.isActive)
+                          }
                           title={
                             u.id === current?.id
                               ? "Không thể tự khóa chính mình"
@@ -441,13 +450,19 @@ export default function UsersPage() {
       )}
       {confirm && (
         <Confirm
-          title={(confirm.active ?? confirm.isActive) ? "Khóa tài khoản?" : "Mở khóa tài khoản?"}
+          title={
+            (confirm.active ?? confirm.isActive)
+              ? "Khóa tài khoản?"
+              : "Mở khóa tài khoản?"
+          }
           description={
             (confirm.active ?? confirm.isActive)
               ? `Khóa ${confirm.username}: các phiên đăng nhập hiện tại sẽ mất hiệu lực.`
               : `Cho phép ${confirm.username} đăng nhập trở lại.`
           }
-          action={(confirm.active ?? confirm.isActive) ? "Khóa tài khoản" : "Mở khóa"}
+          action={
+            (confirm.active ?? confirm.isActive) ? "Khóa tài khoản" : "Mở khóa"
+          }
           danger={Boolean(confirm.active ?? confirm.isActive)}
           busy={busy}
           onClose={() => setConfirm(null)}
@@ -483,13 +498,20 @@ export default function UsersPage() {
           <dl className="data-list">
             <DataLine label="Tên đăng nhập">{resetResult.username}</DataLine>
             <DataLine label="Mật khẩu tạm thời">
-              <strong style={{ fontSize: "1.15rem", letterSpacing: "1px", color: "#1e40af" }}>
+              <strong
+                style={{
+                  fontSize: "1.15rem",
+                  letterSpacing: "1px",
+                  color: "var(--bm-link)",
+                }}
+              >
                 {resetResult.temporaryPassword}
               </strong>
             </DataLine>
           </dl>
           <p className="subtle" style={{ marginTop: "1rem" }}>
-            Người dùng sẽ bắt buộc phải đổi mật khẩu ngay sau khi đăng nhập thành công.
+            Người dùng sẽ bắt buộc phải đổi mật khẩu ngay sau khi đăng nhập
+            thành công.
           </p>
         </Modal>
       )}

@@ -16,7 +16,7 @@ for (const role of ["BQT", "ACCOUNTANT", "RESIDENT", "AUTHORITY"])
     assert.equal(
       homeForRoles([role]),
       ["BQT", "ACCOUNTANT"].includes(role)
-        ? "/ho-gia-dinh"
+        ? "/"
         : role === "RESIDENT"
           ? "/ho-cua-toi"
           : role === "AUTHORITY"

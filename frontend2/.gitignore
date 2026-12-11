@@ -8,6 +8,7 @@ dist/
 coverage/
 test-results/
 playwright-report/
+artifacts/
 # Local Java artifacts can remain when switching from the backend branch.
 target/
 HELP.md

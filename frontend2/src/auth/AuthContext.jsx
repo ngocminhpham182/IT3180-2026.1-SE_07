@@ -23,16 +23,10 @@ function expiresAt(token) {
 }
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN));
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem("bluemoon_user");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [loading, setLoading] = useState(
-    () => Boolean(sessionStorage.getItem(TOKEN)) && !sessionStorage.getItem("bluemoon_user"),
+  // Cached profile data is never proof that the current session is valid.
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(() =>
+    Boolean(sessionStorage.getItem(TOKEN)),
   );
   const [notice, setNotice] = useState("");
   const generation = useRef(0);
@@ -72,12 +66,11 @@ export function AuthProvider({ children }) {
       if (expiry) sessionStorage.setItem(EXPIRY, String(expiry));
       else sessionStorage.removeItem(EXPIRY);
       const loginUser =
-        result?.user?.id && Array.isArray(result?.user?.roles)
-          ? {
-              ...result.user,
-              active: true,
-              isActive: true,
-            }
+        result?.user?.id &&
+        Array.isArray(result?.user?.roles) &&
+        result.user.active !== false &&
+        result.user.isActive !== false
+          ? result.user
           : null;
       try {
         const verified = await authApi.me();
@@ -86,7 +79,8 @@ export function AuthProvider({ children }) {
         if (
           !verified?.id ||
           !Array.isArray(verified.roles) ||
-          (verified.active === false || verified.isActive === false)
+          verified.active === false ||
+          verified.isActive === false
         )
           throw new Error("Không thể xác minh tài khoản với máy chủ.");
         sessionStorage.setItem("bluemoon_user", JSON.stringify(verified));
@@ -126,7 +120,8 @@ export function AuthProvider({ children }) {
           if (
             !value?.id ||
             !Array.isArray(value.roles) ||
-            (value.active === false || value.isActive === false)
+            value.active === false ||
+            value.isActive === false
           )
             throw new Error("Không thể xác minh tài khoản.");
           sessionStorage.setItem("bluemoon_user", JSON.stringify(value));
@@ -136,19 +131,6 @@ export function AuthProvider({ children }) {
       })
       .catch((err) => {
         if (active && attempt === generation.current) {
-          if (err?.status === 404 || err?.code === "NOT_FOUND") {
-            try {
-              const saved = sessionStorage.getItem("bluemoon_user");
-              if (saved) {
-                const u = JSON.parse(saved);
-                if (u?.id && Array.isArray(u.roles)) {
-                  updateUser(u);
-                  setLoading(false);
-                  return;
-                }
-              }
-            } catch {}
-          }
           signOut(
             "Không thể xác minh phiên đăng nhập. Vui lòng đăng nhập lại.",
           );

@@ -38,9 +38,11 @@ test("built app: login, responsive list, modal focus and session logout", async 
     await route.fulfill({ json: { success: true, message: "OK", data } });
   });
   await page.goto("/dang-nhap");
-  await page.getByLabel("Tên đăng nhập").fill("test-bqt");
+  await page.getByRole("textbox", { name: /^Tên đăng nhập/ }).fill("test-bqt");
   await page.getByLabel(/^Mật khẩu/).fill("test-only-password");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.locator(".dashboard h1")).toBeVisible();
+  await page.goto("/ho-gia-dinh");
   await expect(
     page.getByRole("heading", { name: "Hộ gia đình", exact: true }),
   ).toBeVisible();

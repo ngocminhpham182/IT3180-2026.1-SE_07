@@ -36,10 +36,14 @@ import {
   MessagesSquare,
   Plug,
   ClipboardList,
+  MoonStar,
+  Settings2,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { firstRoleName } from "../utils/format";
 import { meNotificationApi, requestApi } from "../api/services";
+import "./Workspace.css";
+import ThemeToggle from "./ThemeToggle";
 export default function Layout() {
   const { user, signOut, hasRole } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -215,7 +219,7 @@ export default function Layout() {
       <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
         <div className="brand-row">
           <div className="brand-icon">
-            <House size={21} />
+            <MoonStar size={30} />
           </div>
           <div>
             <strong>BlueMoon</strong>
@@ -279,16 +283,46 @@ export default function Layout() {
               <Menu />
             </button>
             <span className="crumb">Hệ thống quản lý cư dân</span>
+            <span className="workspace-breadcrumb">/</span>
+            <strong className="workspace-page-name">
+              {items.find((item) => item.to === location.pathname)?.label ||
+                "Chi tiết"}
+            </strong>
           </div>
-          <Link className="current-user" to="/ho-so">
-            <span className="avatar">
-              {(user?.fullName || "?").trim().slice(0, 1).toUpperCase()}
-            </span>
-            <span>
-              <strong>{user?.fullName || user?.username}</strong>
-              <small>{firstRoleName(user?.roles)}</small>
-            </span>
-          </Link>
+          <div className="workspace-tools">
+            {managed && (
+              <Link className="workspace-search" to="/tim-kiem">
+                <Search size={16} />
+                Tìm kiếm cư dân, căn hộ…
+              </Link>
+            )}
+            {(managed || isResidentUser) && (
+              <Link
+                className="workspace-tool"
+                to={managed ? "/thong-bao-da-gui" : "/thong-bao"}
+                aria-label="Thông báo"
+              >
+                <Bell size={19} />
+              </Link>
+            )}
+            <Link
+              className="workspace-tool"
+              to="/ho-so"
+              aria-label="Cài đặt hồ sơ"
+            >
+              <Settings2 size={19} />
+            </Link>
+            <ThemeToggle />
+            <Link className="current-user" to="/ho-so">
+              <span className="avatar">
+                {(user?.fullName || "?").trim().slice(0, 1).toUpperCase()}
+              </span>
+              <span>
+                <strong>{user?.fullName || user?.username}</strong>
+                <small>{firstRoleName(user?.roles)}</small>
+              </span>
+            </Link>
+          </div>
         </header>
         <div className="content-wrap">
           <Outlet />

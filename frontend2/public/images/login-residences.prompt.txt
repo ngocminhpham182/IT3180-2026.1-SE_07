@@ -1,0 +1,4 @@
+Tool: built-in image_gen (not CLI)
+Asset: login-residences.png
+Prompt:
+Create a website illustration asset, square composition. Isometric architectural miniature of exactly three modern apartment towers, tall center tower and two shorter flanking towers, white pale icy cyan facades, blue glass windows, small teal trees, courtyard and tiny curved pool, on a rounded diamond shaped turquoise platform. Polished delicate 3D illustration, luminous cyan edges, soft shadows. Dark navy to teal background matching #102440 at top and #17687b bottom. Buildings occupy central 80 percent. No text, no logo, no UI. Intended for BlueMoon residential management login page.

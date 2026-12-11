@@ -26,6 +26,41 @@ const login = () => {
   fill(/^Mật khẩu/, "test-only-password");
   fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
 };
+it.each([401, 404])(
+  "revalidates cached sessions and rejects /me status %s",
+  async (status) => {
+    sessionStorage.setItem("bluemoon_user", JSON.stringify(account));
+    const fetcher = server((p) =>
+      p === "/me"
+        ? fail(status === 401 ? "TOKEN_INVALID" : "NOT_FOUND", status)
+        : undefined,
+    );
+    app("/ho-so");
+    await screen.findByRole("button", { name: "Đăng nhập" });
+    expect(fetcher.mock.calls.some(([url]) => url.endsWith("/me"))).toBe(true);
+    expect(sessionStorage.getItem("bluemoon_access_token")).toBeNull();
+    expect(sessionStorage.getItem("bluemoon_user")).toBeNull();
+  },
+);
+it.each(["active", "isActive"])(
+  "rejects inactive login fallback using %s",
+  async (flag) => {
+    server((p) =>
+      p === "/auth/login"
+        ? ok({ accessToken: "test-login", user: { ...account, [flag]: false } })
+        : p === "/me"
+          ? fail("NOT_FOUND", 404)
+          : undefined,
+    );
+    app("/dang-nhap", false);
+    login();
+    await screen.findByRole("alert");
+    expect(sessionStorage.getItem("bluemoon_access_token")).toBeNull();
+    expect(
+      screen.queryByRole("heading", { name: /Xin chào/ }),
+    ).not.toBeInTheDocument();
+  },
+);
 it("US08 AC1 verifies /me before entering role-specific pages", async () => {
   let verify;
   const fetcher = server((p) => {
@@ -40,10 +75,10 @@ it("US08 AC1 verifies /me before entering role-specific pages", async () => {
   login();
   await waitFor(() => expect(verify).toBeTypeOf("function"));
   expect(
-    screen.queryByRole("heading", { name: "Hộ gia đình" }),
+    screen.queryByRole("heading", { name: /Xin chào/ }),
   ).not.toBeInTheDocument();
   verify(ok(account));
-  await screen.findByRole("heading", { name: "Hộ gia đình" });
+  await screen.findByRole("heading", { name: /Xin chào/ });
   expect(sessionStorage.getItem("bluemoon_access_token")).toBe("test-login");
   expect(
     fetcher.mock.calls.find(([u]) => u.endsWith("/me"))[1].headers
@@ -73,7 +108,7 @@ it("US08 AC3 allows B to log in after A fails login", async () => {
   await screen.findByText("Sai tài khoản hoặc mật khẩu");
   fill(/Tên đăng nhập/, "manager02");
   fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
-  await screen.findByRole("heading", { name: "Hộ gia đình" });
+  await screen.findByRole("heading", { name: /Xin chào/ });
 });
 it.each(["TOKEN_EXPIRED", "TOKEN_INVALID"])(
   "US08 redirects revoked/expired session: %s",

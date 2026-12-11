@@ -1,0 +1,113 @@
+/* Local font files include Vietnamese glyphs; no Google Fonts connection required. */
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/be-vietnam-pro-400.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/be-vietnam-pro-500.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/be-vietnam-pro-600.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/be-vietnam-pro-700.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/be-vietnam-pro-800.ttf") format("truetype");
+}
+/* Shared by every role, route, form, chart and responsive layout. */
+:root {
+  --bm-font: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --bm-ink: #1b262c;
+  --bm-navy: #284e72;
+  --bm-navy-hover: #345f86;
+  --bm-blue: #4c82b5;
+  --bm-ice: #c3dff6;
+  --bm-surface: #ffffff;
+  --bm-background: #f4f7fa;
+  --bm-soft: #edf4fa;
+  --bm-selected: #e6eff7;
+  --bm-border: #e2e8ef;
+  --bm-muted: #738293;
+  --bm-focus: rgb(76 130 181 / 18%);
+  --bm-shadow: rgb(27 38 44 / 12%);
+  color-scheme: light;
+  --bm-sidebar: #1b262c;
+  --bm-link: #284e72;
+  --bm-accent-text: #4c82b5;
+  --bm-danger: #bf4355;
+  --bm-danger-soft: #fff1f3;
+  --bm-danger-border: #eec7ce;
+  --bm-success: #24785e;
+  --bm-success-soft: #e7f6ed;
+  --bm-success-border: #c8ebd9;
+  --bm-warning: #946719;
+  --bm-warning-soft: #fff5dd;
+  --bm-warning-border: #ead49b;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bm-ink: #eaf2f8;
+  --bm-sidebar: #111a20;
+  --bm-surface: #202e39;
+  --bm-background: #141d24;
+  --bm-soft: #263743;
+  --bm-selected: #2b4357;
+  --bm-border: #344655;
+  --bm-muted: #a6b7c6;
+  --bm-link: #c3dff6;
+  --bm-accent-text: #8ab9e3;
+  --bm-focus: rgb(138 185 227 / 24%);
+  --bm-shadow: rgb(0 0 0 / 28%);
+  --bm-danger: #f3a0ad;
+  --bm-danger-soft: #402d39;
+  --bm-danger-border: #81505c;
+  --bm-success: #8ed8b6;
+  --bm-success-soft: #203f38;
+  --bm-success-border: #3e7161;
+  --bm-warning: #edc778;
+  --bm-warning-soft: #413b2b;
+  --bm-warning-border: #79663f;
+}
+
+/* Paper documents remain legible regardless of the screen preference. */
+@media print {
+  :root[data-theme] {
+    color-scheme: light;
+    --bm-ink: #1b262c;
+    --bm-surface: #fff;
+    --bm-background: #fff;
+    --bm-soft: #edf4fa;
+    --bm-selected: #e6eff7;
+    --bm-border: #d7dfe6;
+    --bm-muted: #526373;
+    --bm-link: #284e72;
+    --bm-accent-text: #284e72;
+    --bm-danger: #bf4355;
+    --bm-danger-soft: #fff1f3;
+    --bm-success: #24785e;
+    --bm-success-soft: #e7f6ed;
+    --bm-warning: #946719;
+    --bm-warning-soft: #fff5dd;
+  }
+}
