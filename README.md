@@ -1,5 +1,7 @@
 # BlueMoon – Hệ thống quản lý hộ gia đình và cư dân - sprint 1
 
+Chạy toàn bộ frontend, backend và PostgreSQL bằng Docker: xem [DOCKER.md](DOCKER.md).
+
 ## 1. Công nghệ sử dụng
 
 | Thành phần | Công nghệ |

@@ -63,6 +63,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/health").permitAll()
 
                         // US-29: cấu hình và nhập khoản thu hộ (khai báo trước rule chung /billing-periods/**)
                         .requestMatchers(HttpMethod.GET, "/utility-rates").hasAnyRole("BQT", "ACCOUNTANT")
