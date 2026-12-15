@@ -68,10 +68,11 @@ public class UtilityImportService {
         UtilityInputMode mode = UtilityInputMode.valueOf((String) rate.get("inputMode"));
 
         List<Map<String, Object>> households = db.list("""
-                SELECT h.id AS "id", h.household_code AS "householdCode", h.apartment_no AS "apartmentNo",
+                SELECT h.id AS "id", h.household_code AS "householdCode", a.apartment_no AS "apartmentNo",
                        %s AS "headFullName"
                 FROM household h
-                WHERE h.status = 'ACTIVE' AND h.deleted_at IS NULL
+                LEFT JOIN apartment a ON a.id = h.apartment_id
+                WHERE h.status = 'ACTIVE'
                 ORDER BY h.household_code, h.id
                 """.formatted(UtilityChargeService.HEAD_NAME_SQL), Map.of());
 
@@ -211,7 +212,7 @@ public class UtilityImportService {
                 }
                 Map<String, Object> household = db.one("""
                         SELECT id AS "id" FROM household
-                        WHERE LOWER(household_code) = :code AND deleted_at IS NULL
+                        WHERE LOWER(household_code) = :code
                         ORDER BY CASE WHEN status = 'ACTIVE' THEN 0 ELSE 1 END, id
                         LIMIT 1
                         """, Map.of("code", code.toLowerCase())).orElse(null);

@@ -1,9 +1,11 @@
 package com.example.bluemoon.config;
 
+import com.example.bluemoon.model.Apartment;
 import com.example.bluemoon.model.AppRole;
 import com.example.bluemoon.model.AppUser;
 import com.example.bluemoon.model.Household;
 import com.example.bluemoon.model.Resident;
+import com.example.bluemoon.repository.ApartmentRepository;
 import com.example.bluemoon.repository.AppRoleRepository;
 import com.example.bluemoon.repository.AppUserRepository;
 import com.example.bluemoon.repository.HouseholdRepository;
@@ -31,16 +33,18 @@ import java.util.Set;
 public class DemoDataInitializer implements ApplicationRunner {
     private final AppUserRepository users;
     private final AppRoleRepository roles;
+    private final ApartmentRepository apartments;
     private final HouseholdRepository households;
     private final ResidentRepository residents;
     private final PasswordEncoder encoder;
     private final String password;
 
     public DemoDataInitializer(AppUserRepository users, AppRoleRepository roles,
-            HouseholdRepository households, ResidentRepository residents,
+            ApartmentRepository apartments, HouseholdRepository households, ResidentRepository residents,
             PasswordEncoder encoder, @Value("${bluemoon.demo.password:}") String password) {
         this.users = users;
         this.roles = roles;
+        this.apartments = apartments;
         this.households = households;
         this.residents = residents;
         this.encoder = encoder;
@@ -50,15 +54,19 @@ public class DemoDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (users.count() > 0 || households.count() > 0 || residents.count() > 0) return;
+        if (users.count() > 0 || apartments.count() > 0 || households.count() > 0 || residents.count() > 0) return;
         if (password.length() < 12) {
             throw new IllegalStateException("DEMO_PASSWORD must contain at least 12 characters.");
         }
+        Apartment apartment = new Apartment();
+        apartment.setApartmentNo("A101");
+        apartment.setFloor((short) 1);
+        apartment.setArea(new BigDecimal("75.50"));
+        apartment = apartments.save(apartment);
+
         Household household = new Household();
         household.setHouseholdCode("DEMO001");
-        household.setApartmentNo("A101");
-        household.setFloor((short) 1);
-        household.setArea(new BigDecimal("75.50"));
+        household.setApartment(apartment);
         household = households.save(household);
 
         Resident resident = new Resident();

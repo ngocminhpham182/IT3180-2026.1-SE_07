@@ -180,16 +180,9 @@ it("US09 accountant can read household and residents without mutation controls",
     expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
   expect(writes(fetcher)).toHaveLength(0);
 });
-it("US01 AC3 cannot delete transacted household and offers explicit deactivation", async () => {
+it("US01 AC3 allows deactivating household without soft-delete button", async () => {
   let status = "ACTIVE";
   const fetcher = server((p, m, b) => {
-    if (p === "/households/1" && m === "DELETE")
-      return fail(
-        "HAS_TRANSACTIONS",
-        409,
-        {},
-        { suggestedAction: "SET_INACTIVE", paymentCount: 1 },
-      );
     if (p === "/households/1/status") {
       status = b.status;
       return ok({ ...house, status });
@@ -198,20 +191,17 @@ it("US01 AC3 cannot delete transacted household and offers explicit deactivation
   });
   app("/ho-gia-dinh/1");
   await screen.findByRole("heading", { name: "Căn hộ A101" });
-  fireEvent.click(screen.getByRole("button", { name: "Xóa hộ" }));
-  fireEvent.click(
-    within(screen.getByRole("dialog")).getByRole("button", { name: "Xóa hộ" }),
-  );
-  await screen.findByRole("dialog", { name: "Không thể xóa hộ" });
-  expect(writes(fetcher)).toHaveLength(1);
-  fireEvent.click(screen.getByText("Chuyển sang ngừng hoạt động"));
+  expect(
+    screen.queryByRole("button", { name: "Xóa hộ" }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Ngừng hoạt động" }));
   fireEvent.click(
     within(screen.getByRole("dialog")).getByRole("button", {
       name: "Ngừng hoạt động",
     }),
   );
   await screen.findByText("Kích hoạt lại");
-  expect(writes(fetcher).map(([, o]) => o.method)).toEqual(["DELETE", "PATCH"]);
+  expect(writes(fetcher).map(([, o]) => o.method)).toEqual(["PATCH"]);
 });
 it("US02 AC2/AC5 adds member, reloads only current household and updates both counts", async () => {
   let members = [resident];

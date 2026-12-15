@@ -304,13 +304,13 @@ public class FeeStatisticsService {
         String paid = paidAsOf(asOf, today);
         params.put("asOf", asOf == null ? today : asOf);
         StringBuilder where = new StringBuilder(" WHERE r.amount_due > ").append(paid)
-                .append(" AND h.deleted_at IS NULL AND bp.start_date <= :asOf");
+                .append(" AND bp.start_date <= :asOf");
         if (feeCategoryId != null) {
             where.append(" AND r.fee_category_id = :feeCategoryId");
             params.put("feeCategoryId", feeCategoryId);
         }
         if (floor != null) {
-            where.append(" AND h.floor = :floor");
+            where.append(" AND a.floor = :floor");
             params.put("floor", floor);
         }
         return where.toString();
@@ -339,6 +339,7 @@ public class FeeStatisticsService {
                                 ELSE 'OVER_90' END AS bucket
                     %s
                     JOIN household h ON h.id = r.household_id
+                    LEFT JOIN apartment a ON a.id = h.apartment_id
                     JOIN billing_period bp ON bp.id = r.billing_period_id
                     %s
                 ) t
@@ -375,7 +376,7 @@ public class FeeStatisticsService {
 
         String sql = """
                 SELECT h.id AS "householdId", h.household_code AS "householdCode",
-                       h.apartment_no AS "apartmentNo", h.floor AS "floor",
+                       a.apartment_no AS "apartmentNo", a.floor AS "floor",
                        %s AS "headFullName", %s AS "phone",
                        SUM(%s) AS "totalOutstanding",
                        COUNT(DISTINCT CASE WHEN r.due_date < :asOf THEN r.billing_period_id END)
@@ -383,9 +384,10 @@ public class FeeStatisticsService {
                        MIN(r.due_date) AS "oldestDueDate"
                 %s
                 JOIN household h ON h.id = r.household_id
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 JOIN billing_period bp ON bp.id = r.billing_period_id
                 %s
-                GROUP BY h.id, h.household_code, h.apartment_no, h.floor
+                GROUP BY h.id, h.household_code, a.apartment_no, a.floor
                 ORDER BY SUM(%s) DESC, h.household_code
                 """.formatted(HEAD_NAME, HEAD_PHONE, outstanding, MANDATORY_RECEIVABLES, where, outstanding);
         if (limit != null) {

@@ -25,7 +25,7 @@ public class CurrentHouseholdResolver {
                 .orElseThrow(ResidentLinkRequiredException::new);
 
         Household household = resident.getHousehold();
-        if (household == null || household.getDeletedAt() != null) {
+        if (household == null) {
             throw new ResidentLinkRequiredException();
         }
         return household;

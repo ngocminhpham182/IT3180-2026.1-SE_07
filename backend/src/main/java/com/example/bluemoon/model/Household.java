@@ -24,19 +24,13 @@ public class Household {
     @Column(name = "household_code", nullable = false, length = 30)
     private String householdCode;
 
-    @Column(name = "apartment_no", nullable = false, length = 20)
-    private String apartmentNo;
-
-    private Short floor;
-
-    @Column(precision = 10, scale = 2)
-    private BigDecimal area;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "apartment_id")
+    private Apartment apartment;
 
     @Column(nullable = false, length = 20)
+    @Builder.Default
     private String status = "ACTIVE";
-
-    @Column(name = "deleted_at")
-    private Instant deletedAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -47,6 +41,22 @@ public class Household {
     @OneToMany(mappedBy = "household")
     @Builder.Default
     private List<Resident> residents = new ArrayList<>();
+
+    public Long getApartmentId() {
+        return apartment != null ? apartment.getId() : null;
+    }
+
+    public String getApartmentNo() {
+        return apartment != null ? apartment.getApartmentNo() : null;
+    }
+
+    public Short getFloor() {
+        return apartment != null ? apartment.getFloor() : null;
+    }
+
+    public BigDecimal getArea() {
+        return apartment != null ? apartment.getArea() : null;
+    }
 
     @PrePersist
     protected void onCreate() {
@@ -62,5 +72,29 @@ public class Household {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = Instant.now();
+    }
+
+    public static class HouseholdBuilder {
+        private Apartment ensureApartment() {
+            if (this.apartment == null) {
+                this.apartment = new Apartment();
+            }
+            return this.apartment;
+        }
+
+        public HouseholdBuilder apartmentNo(String apartmentNo) {
+            ensureApartment().setApartmentNo(apartmentNo);
+            return this;
+        }
+
+        public HouseholdBuilder floor(Short floor) {
+            ensureApartment().setFloor(floor);
+            return this;
+        }
+
+        public HouseholdBuilder area(BigDecimal area) {
+            ensureApartment().setArea(area);
+            return this;
+        }
     }
 }

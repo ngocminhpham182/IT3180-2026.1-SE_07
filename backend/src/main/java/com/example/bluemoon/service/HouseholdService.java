@@ -9,6 +9,7 @@ import com.example.bluemoon.model.*;
 import com.example.bluemoon.model.enums.HouseholdStatus;
 import com.example.bluemoon.model.enums.MovementType;
 import com.example.bluemoon.model.enums.ResidencyStatus;
+import com.example.bluemoon.repository.ApartmentRepository;
 import com.example.bluemoon.repository.HouseholdRepository;
 import com.example.bluemoon.repository.ResidentMovementRepository;
 import com.example.bluemoon.repository.ResidentRepository;
@@ -30,6 +31,7 @@ import java.util.*;
 public class HouseholdService {
 
     private final HouseholdRepository householdRepository;
+    private final ApartmentRepository apartmentRepository;
     private final ResidentRepository residentRepository;
     private final ResidentMovementRepository movementRepository;
 
@@ -41,11 +43,7 @@ public class HouseholdService {
         // 1. Chuẩn hóa dữ liệu
         String householdCode = request.householdCode()
                 .trim()
-                .toUpperCase();
-
-        String apartmentNo = request.apartmentNo()
-                .trim()
-                .toUpperCase();
+                .toUpperCase(Locale.ROOT);
 
         String identityNumber = normalizeOptional(
                 request.head().identityNumber()
@@ -64,11 +62,16 @@ public class HouseholdService {
             );
         }
 
-        // 3. Kiểm tra các trường bị trùng
+        // 3. Kiểm tra căn hộ tồn tại
+        Apartment apartment = apartmentRepository
+                .findById(request.apartmentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy căn hộ"));
+
+        // 4. Kiểm tra các trường bị trùng
         Map<String, String> duplicateErrors = new LinkedHashMap<>();
 
         if (householdRepository
-                .existsByHouseholdCodeAndDeletedAtIsNull(householdCode)) {
+                .existsByHouseholdCode(householdCode)) {
 
             duplicateErrors.put(
                     "householdCode",
@@ -77,11 +80,11 @@ public class HouseholdService {
         }
 
         if (householdRepository
-                .existsByApartmentNoAndDeletedAtIsNull(apartmentNo)) {
+                .existsByApartment_Id(apartment.getId())) {
 
             duplicateErrors.put(
-                    "apartmentNo",
-                    "Số căn hộ đã tồn tại"
+                    "apartmentId",
+                    "Căn hộ này đã có hộ gia đình sinh sống"
             );
         }
 
@@ -99,20 +102,16 @@ public class HouseholdService {
             throw new HouseholdDuplicateException(duplicateErrors);
         }
 
-        // 4. Tạo hộ gia đình
+        // 5. Tạo hộ gia đình
         Household household = Household.builder()
                 .householdCode(householdCode)
-                .apartmentNo(apartmentNo)
-                .floor(request.floor() == null
-                        ? null
-                        : request.floor().shortValue())
-                .area(request.area())
+                .apartment(apartment)
                 .status("ACTIVE")
                 .build();
 
         householdRepository.saveAndFlush(household);
 
-        // 5. Tạo chủ hộ
+        // 6. Tạo chủ hộ
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
 
         Resident head = Resident.builder()
@@ -129,7 +128,7 @@ public class HouseholdService {
 
         residentRepository.saveAndFlush(head);
 
-        // 6. Ghi nhận biến động MOVE_IN
+        // 7. Ghi nhận biến động MOVE_IN
         ResidentMovement movement = ResidentMovement.builder()
                 .resident(head)
                 .movementType(MovementType.MOVE_IN)
@@ -143,7 +142,7 @@ public class HouseholdService {
 
         movementRepository.save(movement);
 
-        // 7. Tạo response
+        // 8. Tạo response
         HouseholdResponse.HeadResponse headResponse =
                 new HouseholdResponse.HeadResponse(
                         head.getId(),
@@ -159,6 +158,7 @@ public class HouseholdService {
         return new HouseholdResponse(
                 household.getId(),
                 household.getHouseholdCode(),
+                household.getApartmentId(),
                 household.getApartmentNo(),
                 household.getFloor(),
                 household.getArea(),
@@ -214,7 +214,7 @@ public class HouseholdService {
 
     @Transactional(readOnly = true)
     public HouseholdDetailResponse getHouseholdById(Long id) {
-        Household household = householdRepository.findByIdAndDeletedAtIsNull(id)
+        Household household = householdRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
 
         List<ResidentInHouseholdResponse> residents = household.getResidents()
@@ -242,6 +242,7 @@ public class HouseholdService {
         return new HouseholdDetailResponse(
                 household.getId(),
                 household.getHouseholdCode(),
+                household.getApartmentId(),
                 household.getApartmentNo(),
                 household.getFloor(),
                 household.getArea(),
@@ -257,46 +258,44 @@ public class HouseholdService {
             Long id,
             UpdateHouseholdRequest request
     ) {
-        // 1. Tìm hộ gia đình, không cho phép sửa hộ đã bị xóa mềm
+        // 1. Tìm hộ gia đình
         Household household = householdRepository
-                .findByIdAndDeletedAtIsNull(id)
+                .findByIdWithDetails(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
 
-        // 2. Chuẩn hóa dữ liệu
+        // 2. Chuẩn hóa dữ liệu & tìm căn hộ
         String householdCode = request.householdCode()
                 .trim()
                 .toUpperCase(Locale.ROOT);
 
-        String apartmentNo = request.apartmentNo()
-                .trim()
-                .toUpperCase(Locale.ROOT);
+        Apartment apartment = apartmentRepository
+                .findById(request.apartmentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy căn hộ"));
 
         // 3. Kiểm tra trùng
         Map<String, String> errors = new LinkedHashMap<>();
 
         if (householdRepository
-                .existsByHouseholdCodeAndDeletedAtIsNullAndIdNot(
+                .existsByHouseholdCodeAndIdNot(
                         householdCode, id
                 )) {
             errors.put("householdCode", "Mã hộ đã tồn tại");
         }
 
         if (householdRepository
-                .existsByApartmentNoAndDeletedAtIsNullAndIdNot(
-                        apartmentNo, id
+                .existsByApartment_IdAndIdNot(
+                        apartment.getId(), id
                 )) {
-            errors.put("apartmentNo", "Số căn hộ đã tồn tại");
+            errors.put("apartmentId", "Căn hộ này đã có hộ gia đình sinh sống");
         }
 
         if (!errors.isEmpty()) {
             throw new HouseholdDuplicateException(errors);
         }
 
-        // 4. Chỉ cập nhật 4 trường được phép
+        // 4. Chỉ cập nhật mã hộ và căn hộ liên kết
         household.setHouseholdCode(householdCode);
-        household.setApartmentNo(apartmentNo);
-        household.setFloor(request.floor());
-        household.setArea(request.area());
+        household.setApartment(apartment);
 
         householdRepository.save(household);
 
@@ -348,6 +347,7 @@ public class HouseholdService {
         return new HouseholdResponse(
                 household.getId(),
                 household.getHouseholdCode(),
+                household.getApartmentId(),
                 household.getApartmentNo(),
                 household.getFloor(),
                 household.getArea(),
@@ -367,7 +367,7 @@ public class HouseholdService {
     ) {
         // 1. Tìm hộ gia đình
         Household household = householdRepository
-                .findByIdAndDeletedAtIsNull(householdId)
+                .findByIdWithDetails(householdId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
 
         // 2. Kiểm tra trạng thái hộ
@@ -432,7 +432,7 @@ public class HouseholdService {
     ) {
         // 1. Tìm hộ gia đình
         Household household = householdRepository
-                .findByIdAndDeletedAtIsNull(id)
+                .findByIdWithDetails(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
 
         // 2. Cập nhật trạng thái

@@ -67,17 +67,18 @@ public class DonationHandoverService {
         Map<String, Object> params = Map.of("id", campaignId);
 
         List<Map<String, Object>> byFloor = db.list("""
-                SELECT h.floor AS "floor", COUNT(*) AS "totalHouseholds",
+                SELECT a.floor AS "floor", COUNT(*) AS "totalHouseholds",
                        SUM(CASE WHEN d.amount IS NOT NULL THEN 1 ELSE 0 END) AS "donatedHouseholds",
                        COALESCE(SUM(d.amount), 0) AS "amount"
                 FROM household h
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 LEFT JOIN (SELECT household_id, SUM(amount) AS amount
                              FROM donation_record
                             WHERE campaign_id = :id AND household_id IS NOT NULL
                             GROUP BY household_id) d ON d.household_id = h.id
-                WHERE (h.status = 'ACTIVE' AND h.deleted_at IS NULL) OR d.amount IS NOT NULL
-                GROUP BY h.floor
-                ORDER BY h.floor
+                WHERE h.status = 'ACTIVE' OR d.amount IS NOT NULL
+                GROUP BY a.floor
+                ORDER BY a.floor
                 """, params);
         byFloor.forEach(row -> row.put("amount", Db.vnd(row.get("amount"))));
         // Khoản của nhà hảo tâm bên ngoài không thuộc tầng nào: gom vào một dòng riêng (floor = null)
@@ -111,12 +112,13 @@ public class DonationHandoverService {
         topParams.put("limit", limit);
         List<Map<String, Object>> topDonors = db.list("""
                 SELECT MAX(d.donor_name) AS "donorName", h.household_code AS "householdCode",
-                       h.apartment_no AS "apartmentNo", SUM(d.amount) AS "totalAmount",
+                       a.apartment_no AS "apartmentNo", SUM(d.amount) AS "totalAmount",
                        COUNT(*) AS "donationCount"
                 FROM donation_record d
                 LEFT JOIN household h ON h.id = d.household_id
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 WHERE d.campaign_id = :id
-                GROUP BY d.household_id, h.household_code, h.apartment_no,
+                GROUP BY d.household_id, h.household_code, a.apartment_no,
                          CASE WHEN d.household_id IS NULL THEN d.donor_name END
                 ORDER BY SUM(d.amount) DESC, MAX(d.donor_name)
                 LIMIT :limit
@@ -137,7 +139,7 @@ public class DonationHandoverService {
         BigDecimal handedOver = handedOver(campaignId);
         boolean ended = ended(campaign);
         long households = db.count(
-                "SELECT COUNT(*) FROM household h WHERE h.status = 'ACTIVE' AND h.deleted_at IS NULL", Map.of());
+                "SELECT COUNT(*) FROM household h WHERE h.status = 'ACTIVE'", Map.of());
         long donationCount = (long) totals.get("donationCount");
         BigDecimal target = campaign.get("targetAmount") == null ? null : Db.vnd(campaign.get("targetAmount"));
 
@@ -214,10 +216,11 @@ public class DonationHandoverService {
     private List<Map<String, Object>> donations(Object campaignId) {
         List<Map<String, Object>> rows = db.list("""
                 SELECT d.donation_date AS "donationDate", d.donor_name AS "donorName",
-                       h.apartment_no AS "apartmentNo", d.amount AS "amount", d.note AS "note",
+                       a.apartment_no AS "apartmentNo", d.amount AS "amount", d.note AS "note",
                        u.full_name AS "recordedByName"
                 FROM donation_record d
                 LEFT JOIN household h ON h.id = d.household_id
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 LEFT JOIN app_user u ON u.id = d.recorded_by
                 WHERE d.campaign_id = :id
                 ORDER BY d.donation_date, d.id

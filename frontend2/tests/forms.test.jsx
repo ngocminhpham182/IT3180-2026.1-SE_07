@@ -2,6 +2,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import ApartmentForm from "../src/components/ApartmentForm";
 import HouseholdForm from "../src/components/HouseholdForm";
 import ResidentForm from "../src/components/ResidentForm";
 import UserForm from "../src/components/UserForm";
@@ -10,26 +11,44 @@ import {
   server,
   ok,
   fail,
+  apartment,
   house,
   resident,
   roles,
   fill,
+  fillApartment,
   fillHouse,
   fillResident,
   writes,
 } from "./helpers";
-it("US01 AC1 submits household with nested head and prevents closing/double submit while saving", async () => {
+it("creates and updates apartment separately from household", async () => {
+  const saved = vi.fn();
+  const fetcher = server((p, m) =>
+    p === "/apartments" && m === "POST" ? ok(apartment, 201) : undefined,
+  );
+  render(<ApartmentForm onClose={() => {}} onSaved={saved} />);
+  fillApartment();
+  fireEvent.click(screen.getByText("Lưu thông tin"));
+  await waitFor(() => expect(saved).toHaveBeenCalledWith(apartment));
+  expect(JSON.parse(writes(fetcher)[0][1].body)).toEqual({
+    apartmentNo: "A102",
+    floor: 2,
+    area: 75.5,
+  });
+});
+it("US01 AC1 submits household with selected apartmentId and nested head, preventing double submit", async () => {
   let finish;
   const saved = vi.fn(),
     close = vi.fn();
   const fetcher = server((p, m) =>
-    m === "POST"
+    p === "/households" && m === "POST"
       ? new Promise((r) => {
           finish = r;
         })
       : undefined,
   );
   render(<HouseholdForm onClose={close} onSaved={saved} />);
+  await screen.findByRole("option", { name: /A101/ });
   fillHouse();
   fireEvent.click(screen.getByText("Lưu thông tin"));
   await waitFor(() => expect(finish).toBeTypeOf("function"));
@@ -41,48 +60,58 @@ it("US01 AC1 submits household with nested head and prevents closing/double subm
   expect(writes(fetcher)).toHaveLength(1);
   expect(JSON.parse(writes(fetcher)[0][1].body)).toMatchObject({
     householdCode: "H002",
+    apartmentId: 1,
     head: { fullName: "Nguyễn An" },
   });
   finish(ok(house, 201));
   await waitFor(() => expect(saved).toHaveBeenCalledWith(house));
 });
-it("US01 rejects invalid household locally", () => {
+it("US01 rejects invalid household locally", async () => {
   const fetcher = server();
   render(<HouseholdForm onClose={() => {}} onSaved={() => {}} />);
+  await screen.findByRole("option", { name: /A101/ });
   fireEvent.click(screen.getByText("Lưu thông tin"));
   expect(screen.getByLabelText(/Mã hộ khẩu/)).toHaveAttribute(
     "aria-invalid",
     "true",
   );
-  expect(fetcher).not.toHaveBeenCalled();
+  expect(screen.getByLabelText(/^Căn hộ/)).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  expect(writes(fetcher)).toHaveLength(0);
 });
 it("US01 AC2 maps duplicate code, apartment and nested identity errors", async () => {
-  server(() =>
-    fail("DUPLICATE", 409, {
-      householdCode: "Mã hộ đã tồn tại",
-      apartmentNo: "Căn hộ đã tồn tại",
-      "head.identityNumber": "CCCD đã tồn tại",
-    }),
+  server((p, m) =>
+    p === "/households" && m === "POST"
+      ? fail("DUPLICATE", 409, {
+          householdCode: "Mã hộ đã tồn tại",
+          apartmentId: "Căn hộ này đã có hộ gia đình sinh sống",
+          "head.identityNumber": "CCCD đã tồn tại",
+        })
+      : undefined,
   );
   render(<HouseholdForm onClose={() => {}} onSaved={() => {}} />);
+  await screen.findByRole("option", { name: /A101/ });
   fillHouse();
   fireEvent.click(screen.getByText("Lưu thông tin"));
   await screen.findByText("CCCD đã tồn tại");
-  expect(screen.getByLabelText(/Số căn hộ/)).toHaveAttribute(
+  expect(screen.getByLabelText(/^Căn hộ/)).toHaveAttribute(
     "aria-invalid",
     "true",
   );
   expect(screen.getByLabelText(/CCCD/)).toHaveAttribute("aria-invalid", "true");
 });
-it("household update excludes head, status and counts", async () => {
-  const fetcher = server(() => ok(house));
+it("household update sends only householdCode and apartmentId", async () => {
+  const fetcher = server((p, m) =>
+    p === "/households/1" && m === "PUT" ? ok(house) : undefined,
+  );
   render(<HouseholdForm value={house} onClose={() => {}} onSaved={() => {}} />);
+  await screen.findByRole("option", { name: /A101/ });
   fireEvent.click(screen.getByText("Lưu thông tin"));
   await waitFor(() => expect(writes(fetcher)).toHaveLength(1));
   expect(Object.keys(JSON.parse(writes(fetcher)[0][1].body)).sort()).toEqual([
-    "apartmentNo",
-    "area",
-    "floor",
+    "apartmentId",
     "householdCode",
   ]);
 });

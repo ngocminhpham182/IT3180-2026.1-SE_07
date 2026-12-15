@@ -19,9 +19,8 @@ export const canEditBankConfig = canManage;
 export const canManageUtilityCharges = canReadResidents;
 export const canConfigureUtilityRates = canManage;
 export const canViewFeeReports = canReadResidents;
-// US-33: cư dân, BQT, kế toán gửi góp ý; chỉ BQT xem toàn bộ và phản hồi.
-export const canSendFeedback = (roles = []) =>
-  roles.some((r) => ["RESIDENT", "BQT", "ACCOUNTANT"].includes(r));
+// US-33: chỉ cư dân gửi góp ý & đánh giá; BQT xem toàn bộ và phản hồi.
+export const canSendFeedback = isResident;
 export const canManageFeedback = canManage;
 // US-36: BQT lập/hủy biên bản giao nhận; Kế toán xem thống kê và xuất file.
 export const canViewDonationStatistics = canReadResidents;

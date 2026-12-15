@@ -94,17 +94,17 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
         SUM(
             CASE
                 WHEN f.calculation_method = 'PER_AREA'
-                    THEN ROUND(h.area * f.unit_price, 0)
+                    THEN ROUND(a.area * f.unit_price, 0)
                 WHEN f.calculation_method = 'FIXED'
                     THEN ROUND(f.unit_price, 0)
             END
         ) AS "totalAmount"
     FROM household h
+    LEFT JOIN apartment a ON a.id = h.apartment_id
     CROSS JOIN eligible_fee f
     WHERE h.status = 'ACTIVE'
-      AND h.deleted_at IS NULL
       AND (
-          (f.calculation_method = 'PER_AREA' AND h.area IS NOT NULL)
+          (f.calculation_method = 'PER_AREA' AND a.area IS NOT NULL)
           OR f.calculation_method = 'FIXED'
       )
     GROUP BY f.id, f.code, f.name
@@ -133,15 +133,15 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
     SELECT
         h.id AS "householdId",
         h.household_code AS "householdCode",
-        h.apartment_no AS "apartmentNo",
+        a.apartment_no AS "apartmentNo",
         f.id AS "feeCategoryId",
         f.code AS "feeCode"
     FROM household h
+    LEFT JOIN apartment a ON a.id = h.apartment_id
     CROSS JOIN eligible_fee f
     WHERE h.status = 'ACTIVE'
-      AND h.deleted_at IS NULL
       AND f.calculation_method = 'PER_AREA'
-      AND h.area IS NULL
+      AND a.area IS NULL
     ORDER BY h.id, f.id
     """, nativeQuery = true)
     List<SkippedReceivableProjection> getSkippedReceivables();
@@ -149,8 +149,8 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
     @Query(value = """
     SELECT COUNT(DISTINCT h.id)
     FROM household h
+    LEFT JOIN apartment a ON a.id = h.apartment_id
     WHERE h.status = 'ACTIVE'
-      AND h.deleted_at IS NULL
       AND EXISTS (
           SELECT 1
           FROM fee_category f
@@ -171,7 +171,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
                 f.calculation_method = 'FIXED'
                 OR (
                     f.calculation_method = 'PER_AREA'
-                    AND h.area IS NOT NULL
+                    AND a.area IS NOT NULL
                 )
             )
       )
@@ -182,7 +182,6 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
     SELECT COUNT(*)
     FROM household
     WHERE status = 'INACTIVE'
-      AND deleted_at IS NULL
     """, nativeQuery = true)
     long countInactiveHouseholds();
 
@@ -221,13 +220,13 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
         bp.id,
         CASE
             WHEN f.calculation_method = 'PER_AREA'
-                THEN h.area
+                THEN a.area
             ELSE NULL
         END,
         f.unit_price,
         CASE
             WHEN f.calculation_method = 'PER_AREA'
-                THEN ROUND(h.area * f.unit_price, 0)
+                THEN ROUND(a.area * f.unit_price, 0)
             WHEN f.calculation_method = 'FIXED'
                 THEN ROUND(f.unit_price, 0)
         END,
@@ -238,12 +237,12 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
         ),
         :createdBy
     FROM household h
+    LEFT JOIN apartment a ON a.id = h.apartment_id
     CROSS JOIN eligible_fee f
     JOIN billing_period bp ON bp.id = :billingPeriodId
     WHERE h.status = 'ACTIVE'
-      AND h.deleted_at IS NULL
       AND (
-          (f.calculation_method = 'PER_AREA' AND h.area IS NOT NULL)
+          (f.calculation_method = 'PER_AREA' AND a.area IS NOT NULL)
           OR f.calculation_method = 'FIXED'
       )
     """, nativeQuery = true)
@@ -252,11 +251,71 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
             @Param("createdBy") Long createdBy
     );
 
+    @Modifying
+    @Query(value = """
+    INSERT INTO receivable (
+        household_id,
+        fee_category_id,
+        billing_period_id,
+        quantity,
+        unit_price_applied,
+        amount_due,
+        due_date,
+        created_by
+    )
+    SELECT
+        h.id,
+        f.id,
+        bp.id,
+        CASE
+            WHEN f.calculation_method = 'PER_AREA'
+                THEN a.area
+            ELSE NULL
+        END,
+        f.unit_price,
+        CASE
+            WHEN f.calculation_method = 'PER_AREA'
+                THEN ROUND(a.area * f.unit_price, 0)
+            WHEN f.calculation_method = 'FIXED'
+                THEN ROUND(f.unit_price, 0)
+        END,
+        MAKE_DATE(
+            EXTRACT(YEAR FROM bp.start_date)::INTEGER,
+            EXTRACT(MONTH FROM bp.start_date)::INTEGER,
+            LEAST(COALESCE(f.due_day, 28), EXTRACT(DAY FROM bp.end_date)::INTEGER)::INTEGER
+        ),
+        :createdBy
+    FROM household h
+    LEFT JOIN apartment a ON a.id = h.apartment_id
+    JOIN fee_category f ON f.id IN (:feeCategoryIds)
+    JOIN billing_period bp ON bp.id = :billingPeriodId
+    WHERE h.status = 'ACTIVE'
+      AND f.fee_kind = 'MANDATORY'
+      AND f.is_active = TRUE
+      AND (
+          (f.calculation_method = 'PER_AREA' AND a.area IS NOT NULL)
+          OR f.calculation_method = 'FIXED'
+      )
+      AND NOT EXISTS (
+          SELECT 1
+          FROM receivable r
+          WHERE r.billing_period_id = bp.id
+            AND r.household_id = h.id
+            AND r.fee_category_id = f.id
+      )
+    """, nativeQuery = true)
+    int generateReceivablesForFeeCategories(
+            @Param("billingPeriodId") Long billingPeriodId,
+            @Param("createdBy") Long createdBy,
+            @Param("feeCategoryIds") List<Long> feeCategoryIds
+    );
+
     @Query(
             value = """
             SELECT r
             FROM Receivable r
             JOIN FETCH r.household h
+            LEFT JOIN FETCH h.apartment a
             JOIN FETCH r.feeCategory f
             WHERE r.billingPeriod.id = :billingPeriodId
               AND (:householdId IS NULL OR h.id = :householdId)
@@ -264,7 +323,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
               AND (
                   :keyword = ''
                   OR LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                  OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+                  OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
               )
             ORDER BY h.householdCode ASC, f.code ASC, r.id ASC
             """,
@@ -272,6 +331,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
             SELECT COUNT(r)
             FROM Receivable r
             JOIN r.household h
+            LEFT JOIN h.apartment a
             JOIN r.feeCategory f
             WHERE r.billingPeriod.id = :billingPeriodId
               AND (:householdId IS NULL OR h.id = :householdId)
@@ -279,7 +339,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
               AND (
                   :keyword = ''
                   OR LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                  OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+                  OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
               )
             """
     )
@@ -295,6 +355,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
             SELECT COALESCE(SUM(r.amountDue), 0)
             FROM Receivable r
             JOIN r.household h
+            LEFT JOIN h.apartment a
             JOIN r.feeCategory f
             WHERE r.billingPeriod.id = :billingPeriodId
               AND (:householdId IS NULL OR h.id = :householdId)
@@ -302,7 +363,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
               AND (
                   :keyword = ''
                   OR LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                  OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+                  OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
               )
             """)
     BigDecimal sumAmountDue(
@@ -319,16 +380,16 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
     @Query("""
             SELECT h.id AS householdId,
                    h.householdCode AS householdCode,
-                   h.apartmentNo AS apartmentNo,
+                   a.apartmentNo AS apartmentNo,
                    r.amountDue AS amountDue,
                    r.dueDate AS dueDate
             FROM Receivable r
             JOIN r.household h
+            LEFT JOIN h.apartment a
             JOIN r.feeCategory f
             WHERE r.billingPeriod.id = :billingPeriodId
               AND f.feeKind = com.example.bluemoon.model.enums.FeeKind.MANDATORY
               AND h.status = 'ACTIVE'
-              AND h.deletedAt IS NULL
             ORDER BY h.householdCode ASC, h.id ASC
             """)
     List<ReceivableDueRow> findMandatoryDueRowsOfActiveHouseholds(
@@ -338,11 +399,12 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
     @Query("""
             SELECT h.id AS householdId,
                    h.householdCode AS householdCode,
-                   h.apartmentNo AS apartmentNo,
+                   a.apartmentNo AS apartmentNo,
                    r.amountDue AS amountDue,
                    r.dueDate AS dueDate
             FROM Receivable r
             JOIN r.household h
+            LEFT JOIN h.apartment a
             JOIN r.feeCategory f
             WHERE r.billingPeriod.id = :billingPeriodId
               AND h.id = :householdId

@@ -14,6 +14,7 @@ public interface BillingPeriodRepository
 
     boolean existsByCode(String code);
     boolean existsByCodeAndIdNot(String code, Long id);
+    Optional<BillingPeriod> findByCode(String code);
 
     // Giữ lại method kiểm tra overlap đã dùng ở API POST
     Optional<BillingPeriod>

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  validateApartment,
   validateHousehold,
   validateResident,
   validateUser,
@@ -8,11 +9,14 @@ import {
   validatePassword,
 } from "../src/utils/validation.js";
 import { formatDate, todayLocal } from "../src/utils/format.js";
-const goodHousehold = {
-  householdCode: "H001",
+const goodApartment = {
   apartmentNo: "A101",
   floor: 1,
   area: 75.5,
+};
+const goodHousehold = {
+  householdCode: "H001",
+  apartmentId: 1,
   head: {
     fullName: "Nguyễn Văn An",
     dateOfBirth: "1980-01-01",
@@ -21,20 +25,31 @@ const goodHousehold = {
     phone: "0901234567",
   },
 };
+test("US-01: form căn hộ hợp lệ và báo lỗi khi sai số căn hộ, diện tích", () => {
+  assert.deepEqual(validateApartment(goodApartment), {});
+  const v = validateApartment({
+    apartmentNo: "Sai căn",
+    floor: 99,
+    area: "75.555",
+  });
+  assert.ok(v.apartmentNo);
+  assert.ok(v.floor);
+  assert.ok(v.area);
+});
 test("US-01: form hộ và chủ hộ hợp lệ", () =>
   assert.deepEqual(validateHousehold(goodHousehold, true), {}));
-test("US-01: sai mã hộ, diện tích, trùng trường head identity format", () => {
+test("US-01: sai mã hộ, thiếu căn hộ, trùng trường head identity format", () => {
   const v = validateHousehold(
     {
       ...goodHousehold,
       householdCode: "Sai mã",
-      area: "75.555",
+      apartmentId: "",
       head: { ...goodHousehold.head, identityNumber: "123" },
     },
     true,
   );
   assert.ok(v.householdCode);
-  assert.ok(v.area);
+  assert.ok(v.apartmentId);
   assert.ok(v["head.identityNumber"]);
 });
 test("US-02: thông tin bắt buộc, ngày sinh <= hôm nay", () => {
@@ -127,16 +142,16 @@ test("reject nonexistent calendar date and unsupported gender", () => {
   assert.ok(value.dateOfBirth);
   assert.ok(value.gender);
 });
-test("household boundaries and missing head do not crash", () => {
+test("apartment and household boundaries and missing head do not crash", () => {
   assert.ok(
     validateHousehold({ ...goodHousehold, head: undefined }, true)[
       "head.fullName"
     ],
   );
   for (const area of [0, 1000.01, -1, "NaN", "1.001"])
-    assert.ok(validateHousehold({ ...goodHousehold, area }, false).area);
+    assert.ok(validateApartment({ ...goodApartment, area }).area);
   assert.deepEqual(
-    validateHousehold({ ...goodHousehold, area: 1000, floor: 60 }, false),
+    validateApartment({ ...goodApartment, area: 1000, floor: 60 }),
     {},
   );
 });

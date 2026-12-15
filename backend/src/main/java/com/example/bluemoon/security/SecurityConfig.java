@@ -74,9 +74,9 @@ public class SecurityConfig {
                                 "/billing-periods/*/utility-charges/**"
                         ).hasAnyRole("BQT", "ACCOUNTANT")
 
-                        // US-33: góp ý – người gửi dùng /me/feedbacks, Ban quản trị xử lý ở /feedbacks
+                        // US-33: góp ý – chỉ cư dân gửi góp ý ở /me/feedbacks, Ban quản trị quản lý/xử lý ở /feedbacks
                         .requestMatchers("/me/feedbacks", "/me/feedbacks/**")
-                        .hasAnyRole("RESIDENT", "BQT", "ACCOUNTANT")
+                        .hasRole("RESIDENT")
                         .requestMatchers("/feedbacks", "/feedbacks/**").hasRole("BQT")
 
                         // US-34, US-35: tổng quan và báo cáo thu phí
@@ -111,6 +111,14 @@ public class SecurityConfig {
 
                         .requestMatchers("/users", "/users/**").hasRole("BQT")
                         .requestMatchers("/roles", "/roles/**").hasRole("BQT")
+
+                        // GET apartment: BQT và ACCOUNTANT; ghi: chỉ BQT
+                        .requestMatchers(HttpMethod.GET, "/apartments", "/apartments/**")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+                        .requestMatchers(HttpMethod.POST, "/apartments", "/apartments/**")
+                        .hasRole("BQT")
+                        .requestMatchers(HttpMethod.PUT, "/apartments", "/apartments/**")
+                        .hasRole("BQT")
 
                         // GET household: BQT và ACCOUNTANT
                         .requestMatchers(HttpMethod.GET, "/households", "/households/**")

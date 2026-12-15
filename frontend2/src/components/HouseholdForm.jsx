@@ -1,13 +1,12 @@
-import React, { useState } from "react";
-import { householdApi } from "../api/services";
+import React, { useEffect, useState } from "react";
+import { apartmentApi, householdApi } from "../api/services";
 import { validateHousehold } from "../utils/validation";
-import { todayLocal } from "../utils/format";
+import { formatArea, todayLocal } from "../utils/format";
 import { Alert, Field, Modal, SaveButton, SelectInput, TextInput } from "./UI";
+
 const blank = {
   householdCode: "",
-  apartmentNo: "",
-  floor: "",
-  area: "",
+  apartmentId: "",
   head: {
     fullName: "",
     dateOfBirth: "",
@@ -16,30 +15,72 @@ const blank = {
     phone: "",
   },
 };
+
 export default function HouseholdForm({ value, onClose, onSaved }) {
   const creating = !value;
   const [f, setF] = useState(() =>
     value
       ? {
           householdCode: value.householdCode || "",
-          apartmentNo: value.apartmentNo || "",
-          floor: value.floor ?? "",
-          area: value.area ?? "",
+          apartmentId: value.apartmentId != null ? String(value.apartmentId) : "",
           head: blank.head,
         }
       : structuredClone(blank),
   );
+  const [apartments, setApartments] = useState([]);
+  const [loadingApartments, setLoadingApartments] = useState(true);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setLoadingApartments(true);
+    const params = { availableOnly: true, page: 1, size: 500 };
+    if (value?.id) params.excludeHouseholdId = value.id;
+    apartmentApi
+      .list(params, { signal: ctrl.signal })
+      .then((res) => {
+        if (ctrl.signal.aborted) return;
+        const list = res?.content || [];
+        if (
+          value?.apartmentId != null &&
+          !list.some((a) => String(a.id) === String(value.apartmentId))
+        ) {
+          list.unshift({
+            id: value.apartmentId,
+            apartmentNo: value.apartmentNo,
+            floor: value.floor,
+            area: value.area,
+          });
+        }
+        setApartments(list);
+      })
+      .catch((err) => {
+        if (!ctrl.signal.aborted && err.name !== "AbortError") {
+          setMessage(err.message || "Không thể tải danh sách căn hộ.");
+        }
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoadingApartments(false);
+      });
+    return () => ctrl.abort();
+  }, [value?.id, value?.apartmentId, value?.apartmentNo, value?.floor, value?.area]);
+
   const set = (key, val) => {
     setF((p) => ({ ...p, [key]: val }));
     setErrors((p) => ({ ...p, [key]: undefined }));
   };
+
   const setHead = (key, val) => {
     setF((p) => ({ ...p, head: { ...p.head, [key]: val } }));
     setErrors((p) => ({ ...p, [`head.${key}`]: undefined }));
   };
+
+  const selectedApartment = apartments.find(
+    (a) => String(a.id) === String(f.apartmentId),
+  );
+
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
@@ -50,9 +91,7 @@ export default function HouseholdForm({ value, onClose, onSaved }) {
     setBusy(true);
     const common = {
       householdCode: f.householdCode.trim().toUpperCase(),
-      apartmentNo: f.apartmentNo.trim().toUpperCase(),
-      floor: f.floor === "" ? null : Number(f.floor),
-      area: Number(f.area),
+      apartmentId: Number(f.apartmentId),
     };
     try {
       const data = creating
@@ -75,6 +114,7 @@ export default function HouseholdForm({ value, onClose, onSaved }) {
       setBusy(false);
     }
   };
+
   return (
     <Modal
       busy={busy}
@@ -109,46 +149,45 @@ export default function HouseholdForm({ value, onClose, onSaved }) {
             />
           </Field>
           <Field
-            label="Số căn hộ"
-            name="apartmentNo"
-            error={errors.apartmentNo}
+            label="Căn hộ"
+            name="apartmentId"
+            error={errors.apartmentId}
             required
           >
-            <TextInput
-              name="apartmentNo"
-              value={f.apartmentNo}
-              onChange={(e) => set("apartmentNo", e.target.value)}
-              placeholder="A101"
-            />
+            <SelectInput
+              name="apartmentId"
+              value={f.apartmentId}
+              onChange={(e) => set("apartmentId", e.target.value)}
+              disabled={loadingApartments}
+            >
+              <option value="">
+                {loadingApartments
+                  ? "Đang tải căn hộ trống..."
+                  : apartments.length
+                    ? "Chọn căn hộ"
+                    : "Chưa có căn hộ trống"}
+              </option>
+              {apartments.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.apartmentNo}
+                  {a.floor != null ? ` — Tầng ${a.floor}` : ""}
+                  {a.area != null ? ` · ${formatArea(a.area)}` : ""}
+                </option>
+              ))}
+            </SelectInput>
           </Field>
-          <Field label="Tầng" name="floor" error={errors.floor}>
-            <TextInput
-              name="floor"
-              type="number"
-              min="1"
-              max="60"
-              value={f.floor}
-              onChange={(e) => set("floor", e.target.value)}
-              placeholder="1"
-            />
-          </Field>
-          <Field
-            label="Diện tích (m²)"
-            name="area"
-            error={errors.area}
-            required
-          >
-            <TextInput
-              name="area"
-              type="number"
-              min="0.01"
-              max="1000"
-              step="0.01"
-              value={f.area}
-              onChange={(e) => set("area", e.target.value)}
-              placeholder="75.50"
-            />
-          </Field>
+          {selectedApartment && (
+            <div className="info-inline" style={{ gridColumn: "1 / -1" }}>
+              Thông tin căn hộ đã chọn: <strong>{selectedApartment.apartmentNo}</strong>
+              {" · "}Tầng {selectedApartment.floor ?? "—"}
+              {" · "}Diện tích {formatArea(selectedApartment.area)}
+            </div>
+          )}
+          {!loadingApartments && !apartments.length && (
+            <p className="info-inline" style={{ gridColumn: "1 / -1" }}>
+              Hiện chưa có căn hộ trống. Vui lòng tạo căn hộ mới trước khi thêm hộ gia đình.
+            </p>
+          )}
         </div>
         {creating && (
           <>

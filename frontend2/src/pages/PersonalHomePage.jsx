@@ -183,12 +183,6 @@ export default function HomePage() {
             desc: "Lập bảng kê, báo cáo thu phí và xuất Excel/PDF.",
             icon: FileBarChart,
           },
-          {
-            to: "/gop-y",
-            title: "Góp ý & đánh giá",
-            desc: "Gửi ý kiến đóng góp, đánh giá dịch vụ vận hành tòa nhà.",
-            icon: MessageSquareText,
-          },
         ]
       : []),
     ...(hasRole("BQT")

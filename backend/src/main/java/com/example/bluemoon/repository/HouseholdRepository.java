@@ -16,43 +16,54 @@ import java.util.Set;
 
 public interface HouseholdRepository extends JpaRepository<Household, Long> {
 
-    boolean existsByHouseholdCodeAndDeletedAtIsNull(String householdCode);
+    boolean existsByHouseholdCode(String householdCode);
 
-    boolean existsByApartmentNoAndDeletedAtIsNull(String apartmentNo);
+    boolean existsByApartment_Id(Long apartmentId);
 
-    boolean existsByHouseholdCodeAndDeletedAtIsNullAndIdNot(
+    boolean existsByHouseholdCodeAndIdNot(
             String householdCode,
             Long id
     );
 
-    boolean existsByApartmentNoAndDeletedAtIsNullAndIdNot(
-            String apartmentNo,
+    boolean existsByApartment_IdAndIdNot(
+            Long apartmentId,
             Long id
     );
 
-    @EntityGraph(attributePaths = "residents")
-    Optional<Household> findByIdAndDeletedAtIsNull(Long id);
+    Optional<Household> findFirstByApartment_Id(Long apartmentId);
+
+    List<Household> findByApartment_IdIn(Collection<Long> apartmentIds);
+
+    @EntityGraph(attributePaths = {"residents", "apartment"})
+    @Query("SELECT h FROM Household h WHERE h.id = :id")
+    Optional<Household> findByIdWithDetails(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"residents", "apartment"})
+    @Query("SELECT h FROM Household h WHERE h.id = :id")
+    Optional<Household> findByIdAndDeletedAtIsNull(@Param("id") Long id);
 
     @Query(
             value = """
         SELECT
             h.id AS id,
             h.household_code AS householdCode,
-            h.apartment_no AS apartmentNo,
-            h.floor AS floor,
+            h.apartment_id AS apartmentId,
+            a.apartment_no AS apartmentNo,
+            a.floor AS floor,
+            a.area AS area,
             h.status AS status,
             r.full_name AS headName
         FROM household h
+        LEFT JOIN apartment a ON a.id = h.apartment_id
         LEFT JOIN resident r
             ON r.household_id = h.id
             AND r.is_head = true
             AND r.deleted_at IS NULL
-        WHERE h.deleted_at IS NULL
-          AND (
+        WHERE (
                 CAST(:keyword AS TEXT) IS NULL
                 OR LOWER(h.household_code) LIKE
                    '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
-                OR LOWER(h.apartment_no) LIKE
+                OR LOWER(COALESCE(a.apartment_no, '')) LIKE
                    '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
           )
           AND (
@@ -64,12 +75,12 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
             countQuery = """
         SELECT COUNT(*)
         FROM household h
-        WHERE h.deleted_at IS NULL
-          AND (
+        LEFT JOIN apartment a ON a.id = h.apartment_id
+        WHERE (
                 CAST(:keyword AS TEXT) IS NULL
                 OR LOWER(h.household_code) LIKE
                    '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
-                OR LOWER(h.apartment_no) LIKE
+                OR LOWER(COALESCE(a.apartment_no, '')) LIKE
                    '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
           )
           AND (
@@ -90,19 +101,21 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
         SELECT
             h.id AS id,
             h.household_code AS householdCode,
-            h.apartment_no AS apartmentNo,
-            h.floor AS floor,
+            h.apartment_id AS apartmentId,
+            a.apartment_no AS apartmentNo,
+            a.floor AS floor,
+            a.area AS area,
             h.status AS status,
             r.full_name AS headName
         FROM household h
+        LEFT JOIN apartment a ON a.id = h.apartment_id
         LEFT JOIN resident r
             ON r.household_id = h.id
             AND r.is_head = true
             AND r.deleted_at IS NULL
-        WHERE h.deleted_at IS NULL
-          AND (
+        WHERE (
                 LOWER(h.household_code) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
-                OR LOWER(h.apartment_no) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
+                OR LOWER(COALESCE(a.apartment_no, '')) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
           )
         ORDER BY h.household_code ASC
         LIMIT :limit
@@ -118,10 +131,10 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
             value = """
         SELECT COUNT(*)
         FROM household h
-        WHERE h.deleted_at IS NULL
-          AND (
+        LEFT JOIN apartment a ON a.id = h.apartment_id
+        WHERE (
                 LOWER(h.household_code) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
-                OR LOWER(h.apartment_no) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
+                OR LOWER(COALESCE(a.apartment_no, '')) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
           )
         """,
             nativeQuery = true
@@ -130,13 +143,22 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
 
     // ----- US-24/25/26: xác định hộ nhận thông báo -----
 
-    List<Household> findByStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(String status);
+    @Query("SELECT h FROM Household h WHERE h.status = :status ORDER BY h.householdCode ASC")
+    List<Household> findByStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(@Param("status") String status);
 
-    List<Household> findByIdInAndDeletedAtIsNull(Collection<Long> ids);
+    @Query("SELECT h FROM Household h WHERE h.id IN :ids")
+    List<Household> findByIdInAndDeletedAtIsNull(@Param("ids") Collection<Long> ids);
 
-    List<Household> findByFloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
-            Collection<Short> floors,
-            String status
+    @Query("""
+            SELECT h FROM Household h
+            JOIN h.apartment a
+            WHERE a.floor IN :floors
+              AND h.status = :status
+            ORDER BY h.householdCode ASC
+            """)
+    List<Household> findByApartment_FloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
+            @Param("floors") Collection<Short> floors,
+            @Param("status") String status
     );
 
     /** Hộ có ít nhất một tài khoản cư dân đang hoạt động (nhận được thông báo trong ứng dụng). */
@@ -168,8 +190,8 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
             SELECT DISTINCT h
             FROM Household h
             LEFT JOIN FETCH h.residents r
-            WHERE h.deletedAt IS NULL
-              AND LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
+            LEFT JOIN FETCH h.apartment a
+            WHERE LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
             ORDER BY h.householdCode ASC
             """)
     List<Household> searchAuthorityByHouseholdCode(@Param("keyword") String keyword);
@@ -178,8 +200,8 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
             SELECT DISTINCT h
             FROM Household h
             LEFT JOIN FETCH h.residents r
-            WHERE h.deletedAt IS NULL
-              AND LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+            LEFT JOIN FETCH h.apartment a
+            WHERE LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
             ORDER BY h.householdCode ASC
             """)
     List<Household> searchAuthorityByApartmentNo(@Param("keyword") String keyword);
@@ -188,11 +210,9 @@ public interface HouseholdRepository extends JpaRepository<Household, Long> {
             SELECT DISTINCT h
             FROM Household h
             LEFT JOIN FETCH h.residents r
-            WHERE h.deletedAt IS NULL
-              AND (
-                  LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                  OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
-              )
+            LEFT JOIN FETCH h.apartment a
+            WHERE LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
+               OR LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
             ORDER BY h.householdCode ASC
             """)
     List<Household> searchAuthorityHouseholdsAuto(@Param("keyword") String keyword);

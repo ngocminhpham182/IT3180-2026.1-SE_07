@@ -413,7 +413,7 @@ public class NotificationService {
                                 '\\'
                         ),
                         cb.like(
-                                cb.lower(root.get("household").get("apartmentNo")),
+                                cb.lower(root.get("household").get("apartment").get("apartmentNo")),
                                 pattern,
                                 '\\'
                         )
@@ -485,7 +485,7 @@ public class NotificationService {
                     .findByStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(ACTIVE);
 
             case BY_FLOOR -> householdRepository
-                    .findByFloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
+                    .findByApartment_FloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
                             floors.stream().map(Integer::shortValue).toList(),
                             ACTIVE
                     );

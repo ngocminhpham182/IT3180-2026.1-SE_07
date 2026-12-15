@@ -43,11 +43,12 @@ public interface PaymentReceiptRepository extends JpaRepository<PaymentReceipt, 
             SELECT r
             FROM PaymentReceipt r
             JOIN FETCH r.household h
+            LEFT JOIN FETCH h.apartment a
             JOIN FETCH r.createdBy u
             WHERE (:keyword = ''
                    OR LOWER(r.receiptCode) LIKE CONCAT('%', LOWER(:keyword), '%')
                    OR LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                   OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
+                   OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')))
               AND (CAST(:fromDate AS date) IS NULL OR r.paymentDate >= :fromDate)
               AND (CAST(:toDate AS date) IS NULL OR r.paymentDate <= :toDate)
             ORDER BY r.paymentDate DESC, r.id DESC
@@ -56,10 +57,11 @@ public interface PaymentReceiptRepository extends JpaRepository<PaymentReceipt, 
             SELECT COUNT(r)
             FROM PaymentReceipt r
             JOIN r.household h
+            LEFT JOIN h.apartment a
             WHERE (:keyword = ''
                    OR LOWER(r.receiptCode) LIKE CONCAT('%', LOWER(:keyword), '%')
                    OR LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                   OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
+                   OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')))
               AND (CAST(:fromDate AS date) IS NULL OR r.paymentDate >= :fromDate)
               AND (CAST(:toDate AS date) IS NULL OR r.paymentDate <= :toDate)
             """

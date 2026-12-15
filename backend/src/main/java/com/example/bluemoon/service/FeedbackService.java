@@ -64,11 +64,12 @@ public class FeedbackService {
                    f.rating AS "rating", f.title AS "title", f.content AS "content",
                    f.attachment_urls AS "attachmentUrls", f.status AS "status",
                    f.created_by AS "senderUserId", u.full_name AS "senderFullName", f.sender_role AS "senderRole",
-                   h.id AS "householdId", h.household_code AS "householdCode", h.apartment_no AS "apartmentNo",
+                   h.id AS "householdId", h.household_code AS "householdCode", a.apartment_no AS "apartmentNo",
                    f.resolved_at AS "resolvedAt", f.created_at AS "createdAt"
             FROM feedback f
             JOIN app_user u ON u.id = f.created_by
             LEFT JOIN household h ON h.id = f.household_id
+            LEFT JOIN apartment a ON a.id = h.apartment_id
             """;
 
     private static final String PUBLIC_RESPONSE_COUNT = """
@@ -263,7 +264,7 @@ public class FeedbackService {
                      AND (LOWER(f.code) LIKE :kw OR LOWER(COALESCE(f.title, '')) LIKE :kw
                           OR LOWER(f.content) LIKE :kw OR LOWER(u.full_name) LIKE :kw
                           OR LOWER(COALESCE(h.household_code, '')) LIKE :kw
-                          OR LOWER(COALESCE(h.apartment_no, '')) LIKE :kw)
+                          OR LOWER(COALESCE(a.apartment_no, '')) LIKE :kw)
                     """);
             params.put("kw", Db.like(keyword));
         }

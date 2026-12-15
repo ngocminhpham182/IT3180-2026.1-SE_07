@@ -125,7 +125,7 @@ public class AuthorityService {
                 .orElseThrow(() -> new ResourceNotFoundException("Nhân khẩu không tồn tại"));
 
         Household h = resident.getHousehold();
-        AuthorityResidentResponse.HouseholdBrief householdBrief = (h != null && h.getDeletedAt() == null)
+        AuthorityResidentResponse.HouseholdBrief householdBrief = (h != null)
                 ? new AuthorityResidentResponse.HouseholdBrief(h.getId(), h.getHouseholdCode(), h.getApartmentNo())
                 : null;
 
@@ -166,7 +166,7 @@ public class AuthorityService {
     ) {
         Household h = r.getHousehold();
         AuthorityVerifyResponse.HouseholdInfo householdInfo = null;
-        if (h != null && h.getDeletedAt() == null) {
+        if (h != null) {
             String headName = headNameCache.computeIfAbsent(h.getId(), hid ->
                     residentRepository.findByHouseholdIdAndHeadTrueAndDeletedAtIsNull(hid)
                             .map(Resident::getFullName)

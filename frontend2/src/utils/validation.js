@@ -10,10 +10,8 @@ const genderValid = (g) => !g || ["MALE", "FEMALE", "OTHER"].includes(g);
 const isEmail = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
 const validPhone = (x) => !x || CONTACT.test(x);
 const text = (x) => String(x ?? "").trim();
-export function validateHousehold(f, creating) {
+export function validateApartment(f) {
   const e = {};
-  if (!CODE.test(text(f.householdCode)) || text(f.householdCode).length > 30)
-    e.householdCode = "Mã hộ gồm 1–30 ký tự: chữ, số, dấu chấm, _ hoặc -.";
   if (!CODE.test(text(f.apartmentNo)) || text(f.apartmentNo).length > 20)
     e.apartmentNo = "Số căn hộ gồm 1–20 ký tự hợp lệ.";
   if (
@@ -29,6 +27,20 @@ export function validateHousehold(f, creating) {
     +f.area > 1000
   )
     e.area = "Diện tích phải lớn hơn 0, tối đa 1000 m² và 2 chữ số thập phân.";
+  return e;
+}
+export function validateHousehold(f, creating) {
+  const e = {};
+  if (!CODE.test(text(f.householdCode)) || text(f.householdCode).length > 30)
+    e.householdCode = "Mã hộ gồm 1–30 ký tự: chữ, số, dấu chấm, _ hoặc -.";
+  if (
+    f.apartmentId === "" ||
+    f.apartmentId === null ||
+    f.apartmentId === undefined ||
+    !Number.isInteger(Number(f.apartmentId)) ||
+    Number(f.apartmentId) <= 0
+  )
+    e.apartmentId = "Vui lòng chọn căn hộ.";
   if (creating) {
     const head = f.head || {};
     if (!genderValid(head.gender)) e["head.gender"] = "Giới tính không hợp lệ.";

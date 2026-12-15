@@ -12,6 +12,7 @@ import java.util.List;
 public class HouseholdDetailResponse {
     private Long id;
     private String householdCode;
+    private Long apartmentId;
     private String apartmentNo;
     private Short floor;
     private BigDecimal area;

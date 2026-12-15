@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Edit3,
   Plus,
   RefreshCcw,
-  Trash2,
   UserRoundCheck,
 } from "lucide-react";
 import { householdApi } from "../api/services";
@@ -36,7 +35,6 @@ import {
 } from "../utils/format";
 export default function HouseholdDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { hasRole } = useAuth();
   const canEdit = hasRole("BQT");
   const [house, setHouse] = useState(null);
@@ -91,24 +89,14 @@ export default function HouseholdDetailPage() {
     setBusy(true);
     setActionError(null);
     try {
-      if (confirm === "DELETE") {
-        await householdApi.remove(id);
-        navigate("/ho-gia-dinh", { replace: true });
-        return;
-      }
       if (confirm === "SET_INACTIVE")
         await householdApi.updateStatus(id, "INACTIVE");
       if (confirm === "SET_ACTIVE")
         await householdApi.updateStatus(id, "ACTIVE");
       await onSaved("Đã cập nhật hộ gia đình thành công.");
     } catch (err) {
-      if (err.code === "HAS_TRANSACTIONS") {
-        setConfirm("DELETE_BLOCKED");
-        setActionError(err);
-      } else {
-        setActionError(err);
-        setConfirm(null);
-      }
+      setActionError(err);
+      setConfirm(null);
     } finally {
       setBusy(false);
     }
@@ -308,8 +296,8 @@ export default function HouseholdDetailPage() {
           <div>
             <h2>Quản lý trạng thái hộ</h2>
             <p>
-              Ngừng hoạt động nếu hộ không còn được quản lý. Xóa mềm chỉ được
-              phép với hộ chưa có giao dịch.
+              Ngừng hoạt động nếu hộ không còn được quản lý hoặc kích hoạt lại
+              khi cần tiếp tục sử dụng.
             </p>
           </div>
           <div className="action-row">
@@ -328,12 +316,6 @@ export default function HouseholdDetailPage() {
                 Kích hoạt lại
               </button>
             )}
-            <button
-              className="btn btn-outline-danger"
-              onClick={() => setConfirm("DELETE")}
-            >
-              <Trash2 size={16} /> Xóa hộ
-            </button>
           </div>
         </section>
       )}
@@ -400,62 +382,21 @@ export default function HouseholdDetailPage() {
           </Field>
         </Modal>
       )}
-      {["DELETE", "SET_INACTIVE", "SET_ACTIVE"].includes(confirm) && (
+      {["SET_INACTIVE", "SET_ACTIVE"].includes(confirm) && (
         <Confirm
           busy={busy}
-          title={
-            confirm === "DELETE" ? "Xóa hộ gia đình" : "Thay đổi trạng thái hộ"
-          }
-          danger={confirm === "DELETE"}
+          title="Thay đổi trạng thái hộ"
           action={
-            confirm === "DELETE"
-              ? "Xóa hộ"
-              : confirm === "SET_INACTIVE"
-                ? "Ngừng hoạt động"
-                : "Kích hoạt lại"
+            confirm === "SET_INACTIVE" ? "Ngừng hoạt động" : "Kích hoạt lại"
           }
           description={
-            confirm === "DELETE"
-              ? `Xóa mềm hộ ${house.householdCode} và tất cả nhân khẩu nếu hộ chưa có giao dịch. Không thể hoàn tác qua giao diện.`
-              : confirm === "SET_INACTIVE"
-                ? "Hộ ngừng hoạt động sẽ không thể thêm nhân khẩu và không được tính vào kỳ thu mới."
-                : "Cho phép hộ tiếp tục hoạt động."
+            confirm === "SET_INACTIVE"
+              ? "Hộ ngừng hoạt động sẽ không thể thêm nhân khẩu và không được tính vào kỳ thu mới."
+              : "Cho phép hộ tiếp tục hoạt động."
           }
           onClose={() => setConfirm(null)}
           onConfirm={perform}
         />
-      )}
-      {confirm === "DELETE_BLOCKED" && (
-        <Modal
-          title="Không thể xóa hộ"
-          onClose={() => setConfirm(null)}
-          footer={
-            <>
-              <button
-                className="btn btn-ghost"
-                onClick={() => setConfirm(null)}
-              >
-                Đóng
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  setConfirm("SET_INACTIVE");
-                  setActionError(null);
-                }}
-              >
-                Chuyển sang ngừng hoạt động
-              </button>
-            </>
-          }
-        >
-          <Alert>{actionError?.message || "Hộ đã có giao dịch."}</Alert>
-          <p>
-            Đã phát sinh: {actionError?.details?.receivableCount ?? 0} khoản
-            phải thu, {actionError?.details?.paymentCount ?? 0} phiếu thu,{" "}
-            {actionError?.details?.contributionCount ?? 0} khoản đóng góp.
-          </p>
-        </Modal>
       )}
     </>
   );

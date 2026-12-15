@@ -109,12 +109,13 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
             r.date_of_birth AS dateOfBirth,
             h.id AS householdId,
             h.household_code AS householdCode,
-            h.apartment_no AS apartmentNo,
+            a.apartment_no AS apartmentNo,
             r.is_head AS isHead,
             r.residency_status AS residencyStatus,
             r.status_until AS statusUntil
         FROM resident r
-        JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+        JOIN household h ON r.household_id = h.id
+        LEFT JOIN apartment a ON a.id = h.apartment_id
         WHERE r.deleted_at IS NULL
           AND f_unaccent(LOWER(r.full_name)) LIKE '%' || f_unaccent(LOWER(CAST(:keyword AS TEXT))) || '%'
         ORDER BY r.full_name ASC
@@ -131,7 +132,7 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
             value = """
         SELECT COUNT(*)
         FROM resident r
-        JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+        JOIN household h ON r.household_id = h.id
         WHERE r.deleted_at IS NULL
           AND f_unaccent(LOWER(r.full_name)) LIKE '%' || f_unaccent(LOWER(CAST(:keyword AS TEXT))) || '%'
         """,
@@ -143,7 +144,7 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
             value = """
             SELECT r.*
             FROM resident r
-            JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+            JOIN household h ON r.household_id = h.id
             WHERE r.deleted_at IS NULL
               AND r.identity_number IS NOT NULL
               AND LOWER(r.identity_number) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%'
@@ -158,7 +159,7 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
             value = """
             SELECT r.*
             FROM resident r
-            JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+            JOIN household h ON r.household_id = h.id
             WHERE r.deleted_at IS NULL
               AND f_unaccent(LOWER(r.full_name)) LIKE '%' || f_unaccent(LOWER(CAST(:keyword AS TEXT))) || '%'
             ORDER BY r.full_name ASC
@@ -172,7 +173,7 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
             value = """
             SELECT r.*
             FROM resident r
-            JOIN household h ON r.household_id = h.id AND h.deleted_at IS NULL
+            JOIN household h ON r.household_id = h.id
             WHERE r.deleted_at IS NULL
               AND (
                   (r.identity_number IS NOT NULL AND LOWER(r.identity_number) LIKE '%' || LOWER(CAST(:keyword AS TEXT)) || '%')

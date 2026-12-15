@@ -54,7 +54,7 @@ public class ResidentRequestService {
                 .orElseThrow(() -> new ResourceNotFoundException("Tài khoản chưa gắn với hộ gia đình"));
 
         Household household = myResident.getHousehold();
-        if (household == null || household.getDeletedAt() != null) {
+        if (household == null) {
             throw new ResourceNotFoundException("Tài khoản chưa gắn với hộ gia đình");
         }
 
@@ -113,7 +113,7 @@ public class ResidentRequestService {
 
         // 3. Household must be ACTIVE
         Household household = callerResident.getHousehold();
-        if (household == null || household.getDeletedAt() != null || !"ACTIVE".equalsIgnoreCase(household.getStatus())) {
+        if (household == null || !"ACTIVE".equalsIgnoreCase(household.getStatus())) {
             throw new HouseholdInactiveException();
         }
 
@@ -376,7 +376,7 @@ public class ResidentRequestService {
         }
 
         Household household = request.getHousehold();
-        if (household == null || household.getDeletedAt() != null || !"ACTIVE".equalsIgnoreCase(household.getStatus())) {
+        if (household == null || !"ACTIVE".equalsIgnoreCase(household.getStatus())) {
             throw new HouseholdInactiveException();
         }
 

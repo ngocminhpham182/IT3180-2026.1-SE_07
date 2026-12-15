@@ -120,17 +120,7 @@ export default function ProfilePage() {
               <DataLine label="Phân quyền">
                 {firstRoleName(user.roles)}
               </DataLine>
-              <DataLine label="Lần đăng nhập gần nhất">
-                {formatDateTime(user.lastLoginAt)}
-              </DataLine>
-              <DataLine label="Ngày tạo tài khoản">
-                {formatDateTime(user.createdAt)}
-              </DataLine>
             </dl>
-            <p className="info-inline">
-              Tên đăng nhập và vai trò do Ban quản trị quản lý, không được tự
-              sửa.
-            </p>
           </Panel>
         </div>
         <div className="profile-main">
@@ -156,9 +146,6 @@ export default function ProfilePage() {
             {tab === "info" ? (
               <form onSubmit={submitProfile} noValidate>
                 <h2>Chỉnh sửa hồ sơ</h2>
-                <p className="subtle">
-                  Chỉ những trường bên dưới được phép chỉnh sửa.
-                </p>
                 <div className="form-grid">
                   <Field
                     label="Họ và tên"
@@ -213,10 +200,6 @@ export default function ProfilePage() {
             ) : (
               <form onSubmit={submitPass} noValidate>
                 <h2>Đổi mật khẩu</h2>
-                <p className="subtle">
-                  Sau khi đổi thành công, hệ thống tự đăng xuất để bảo vệ phiên
-                  truy cập.
-                </p>
                 {["oldPassword", "newPassword", "confirmPassword"].map(
                   (k, i) => (
                     <Field

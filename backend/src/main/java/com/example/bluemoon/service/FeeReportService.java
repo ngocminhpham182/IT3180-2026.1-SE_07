@@ -366,13 +366,13 @@ public class FeeReportService {
             params.put("periodIds", periodIds);
             String filter = feeFilter(q, params);
             if (q.floor() != null) {
-                filter += " AND h.floor = :floor";
+                filter += " AND a.floor = :floor";
                 params.put("floor", q.floor());
             }
 
             List<Map<String, Object>> items = db.list("""
                     SELECT h.id AS "householdId", h.household_code AS "householdCode",
-                           h.apartment_no AS "apartmentNo", h.floor AS "floor",
+                           a.apartment_no AS "apartmentNo", a.floor AS "floor",
                            %s AS "headFullName", %s AS "phone",
                            r.id AS "receivableId", bp.code AS "billingPeriodCode", fc.name AS "feeCategoryName",
                            r.amount_due AS "amountDue", %s AS "paidAmount", r.due_date AS "dueDate",
@@ -384,6 +384,7 @@ public class FeeReportService {
                                       WHERE d.receivable_id = r.id), 0) AS "detailPaid"
                     %s
                     JOIN household h ON h.id = r.household_id
+                    LEFT JOIN apartment a ON a.id = h.apartment_id
                     JOIN billing_period bp ON bp.id = r.billing_period_id
                     WHERE r.billing_period_id IN (:periodIds) %s
                     ORDER BY h.household_code, h.id, bp.start_date, fc.id
@@ -496,13 +497,14 @@ public class FeeReportService {
 
         List<Map<String, Object>> rows = db.list("""
                 SELECT pr.id AS "receiptId", pr.receipt_code AS "receiptCode", pr.payment_date AS "paymentDate",
-                       h.household_code AS "householdCode", h.apartment_no AS "apartmentNo",
+                       h.household_code AS "householdCode", a.apartment_no AS "apartmentNo",
                        %s AS "payerHeadName", pr.total_amount AS "totalAmount",
                        pr.payment_method AS "paymentMethod", u.full_name AS "collectorName", pr.note AS "note",
                        COALESCE((SELECT SUM(d.amount_paid) FROM payment_receipt_detail d
                                   WHERE d.receipt_id = pr.id), 0) AS "detailTotal"
                 FROM payment_receipt pr
                 JOIN household h ON h.id = pr.household_id
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 JOIN app_user u ON u.id = pr.created_by
                 WHERE pr.payment_date >= :from AND pr.payment_date <= :to %s
                 ORDER BY pr.payment_date, pr.id

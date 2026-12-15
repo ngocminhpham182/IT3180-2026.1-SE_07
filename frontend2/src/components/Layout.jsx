@@ -153,6 +153,7 @@ export default function Layout() {
       : []),
     ...(managed
       ? [
+          { to: "/can-ho", label: "Căn hộ", icon: KeyRound },
           { to: "/ho-gia-dinh", label: "Hộ gia đình", icon: Building2 },
           { to: "/nhan-khau", label: "Nhân khẩu", icon: UsersRound },
           { to: "/tim-kiem", label: "Tìm kiếm nhanh", icon: Search },
@@ -183,7 +184,6 @@ export default function Layout() {
             icon: Landmark,
           },
           { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
-          { to: "/gop-y", label: "Góp ý & đánh giá", icon: MessageSquareText },
         ]
       : []),
     ...(hasRole("BQT")

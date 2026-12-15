@@ -87,10 +87,17 @@ class ReportingApiIntegrationTest {
             jdbc.update("INSERT INTO app_role (code, name) VALUES (?, ?)", role, role);
         }
         jdbc.update("""
-                INSERT INTO household (household_code, apartment_no, floor, area, status, created_at, updated_at)
-                VALUES ('H001', 'A101', 1, 60, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                       ('H002', 'A201', 2, 80, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                INSERT INTO apartment (apartment_no, floor, area, created_at, updated_at)
+                VALUES ('A101', 1, 60, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                       ('A201', 2, 80, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 """);
+        long apartment1 = id("SELECT id FROM apartment WHERE apartment_no = 'A101'");
+        long apartment2 = id("SELECT id FROM apartment WHERE apartment_no = 'A201'");
+        jdbc.update("""
+                INSERT INTO household (household_code, apartment_id, status, created_at, updated_at)
+                VALUES ('H001', ?, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                       ('H002', ?, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, apartment1, apartment2);
         household1 = id("SELECT id FROM household WHERE household_code = 'H001'");
         household2 = id("SELECT id FROM household WHERE household_code = 'H002'");
 
@@ -588,6 +595,10 @@ class ReportingApiIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.rating").exists());
         mvc.perform(post("/me/feedbacks").with(as("authority")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/me/feedbacks").with(as("bqt")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/me/feedbacks").with(as("accountant")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/feedbacks").with(as("resident"))).andExpect(status().isForbidden());
         mvc.perform(get("/feedbacks").with(as("accountant"))).andExpect(status().isForbidden());

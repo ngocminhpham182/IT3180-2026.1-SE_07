@@ -14,9 +14,19 @@ export const account = {
   phone: null,
   residentId: null,
 };
+export const apartment = {
+  id: 1,
+  apartmentNo: "A101",
+  floor: 1,
+  area: 75.5,
+  occupied: false,
+  householdId: null,
+  householdCode: null,
+};
 export const house = {
   id: 1,
   householdCode: "H001",
+  apartmentId: 1,
   apartmentNo: "A101",
   area: 75.5,
   floor: 1,
@@ -87,6 +97,8 @@ export function server(handler = () => undefined, user = account) {
     if (path === "/me/notifications") return ok(page([]));
     if (path === "/notifications/batches") return ok(page([]));
     if (path === "/roles") return ok(roles);
+    if (path === "/apartments") return ok(page([apartment]));
+    if (path === "/apartments/1") return ok(apartment);
     if (path === "/households") return ok(page([house]));
     if (path === "/households/1") return ok(house);
     if (path === "/households/1/residents") return ok([resident]);
@@ -123,10 +135,14 @@ export function app(path = "/", authenticated = true) {
 export function fill(label, value) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
+export function fillApartment() {
+  fill(/Số căn hộ/, "A102");
+  fill(/Tầng/, "2");
+  fill(/Diện tích/, "75.5");
+}
 export function fillHouse() {
   fill(/Mã hộ khẩu/, "H002");
-  fill(/Số căn hộ/, "A102");
-  fill(/Diện tích/, "75.5");
+  fill(/^Căn hộ/, "1");
   fill(/Họ và tên chủ hộ/, "Nguyễn An");
   fill(/Ngày sinh/, "1980-01-01");
 }

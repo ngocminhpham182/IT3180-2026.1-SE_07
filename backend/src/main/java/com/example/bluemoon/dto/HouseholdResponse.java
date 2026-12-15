@@ -10,6 +10,7 @@ import java.time.Instant;
 public record HouseholdResponse(
         Long id,
         String householdCode,
+        Long apartmentId,
         String apartmentNo,
         Short floor,
         BigDecimal area,

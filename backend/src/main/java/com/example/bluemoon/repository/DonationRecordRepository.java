@@ -43,6 +43,7 @@ public interface DonationRecordRepository extends JpaRepository<DonationRecord, 
             SELECT d
             FROM DonationRecord d
             LEFT JOIN FETCH d.household h
+            LEFT JOIN FETCH h.apartment a
             JOIN FETCH d.recordedBy u
             WHERE d.campaign.id = :campaignId
               AND (:householdId IS NULL OR h.id = :householdId)
@@ -50,7 +51,7 @@ public interface DonationRecordRepository extends JpaRepository<DonationRecord, 
                    OR LOWER(d.donorName) LIKE CONCAT('%', LOWER(:keyword), '%')
                    OR (h IS NOT NULL AND (
                        LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                       OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+                       OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
                    )))
             ORDER BY d.donationDate DESC, d.id DESC
             """,
@@ -58,13 +59,14 @@ public interface DonationRecordRepository extends JpaRepository<DonationRecord, 
             SELECT COUNT(d)
             FROM DonationRecord d
             LEFT JOIN d.household h
+            LEFT JOIN h.apartment a
             WHERE d.campaign.id = :campaignId
               AND (:householdId IS NULL OR h.id = :householdId)
               AND (:keyword = ''
                    OR LOWER(d.donorName) LIKE CONCAT('%', LOWER(:keyword), '%')
                    OR (h IS NOT NULL AND (
                        LOWER(h.householdCode) LIKE CONCAT('%', LOWER(:keyword), '%')
-                       OR LOWER(h.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%')
+                       OR (a IS NOT NULL AND LOWER(a.apartmentNo) LIKE CONCAT('%', LOWER(:keyword), '%'))
                    )))
             """
     )

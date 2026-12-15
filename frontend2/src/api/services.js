@@ -22,6 +22,12 @@ export const authApi = {
   updateMe: (data) => api.put("/me", data),
   changePassword: (data) => api.patch("/me/password", data),
 };
+export const apartmentApi = {
+  list: (params, opts) => api.get("/apartments", params, opts),
+  get: (id) => api.get(`/apartments/${id}`),
+  create: (data) => api.post("/apartments", data),
+  update: (id, data) => api.put(`/apartments/${id}`, data),
+};
 export const householdApi = {
   list: (params, opts) => api.get("/households", params, opts),
   get: (id) => api.get(`/households/${id}`),
@@ -31,7 +37,6 @@ export const householdApi = {
     api.put(`/households/${id}/head`, { residentId }),
   updateStatus: (id, status) =>
     api.patch(`/households/${id}/status`, { status }),
-  remove: (id) => api.delete(`/households/${id}`),
   residents: (id, status) =>
     api.get(`/households/${id}/residents`, status ? { status } : undefined),
   addResident: (id, data) => api.post(`/households/${id}/residents`, data),

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { householdApi } from "../api/services";
-import { Alert, Field, SelectInput, TextInput, Pagination } from "./UI";
+import { Alert, Field, SelectInput, TextInput } from "./UI";
+
 export default function HouseholdPicker({
   value,
   onChange,
@@ -11,11 +12,11 @@ export default function HouseholdPicker({
   required = true,
 }) {
   const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [failure, setFailure] = useState(null);
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
+
   useEffect(() => {
     const ctrl = new AbortController();
     setLoading(true);
@@ -24,7 +25,7 @@ export default function HouseholdPicker({
       () =>
         householdApi
           .list(
-            { keyword: keyword.trim(), status: "ACTIVE", page, size: 20 },
+            { keyword: keyword.trim(), status: "ACTIVE", page: 1, size: 500 },
             { signal: ctrl.signal },
           )
           .then((v) => {
@@ -42,7 +43,8 @@ export default function HouseholdPicker({
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [keyword, page, retry]);
+  }, [keyword, retry]);
+
   return (
     <div className="field-wide">
       <Field name={`${name}-search`} label="Tìm hộ đang hoạt động">
@@ -52,7 +54,6 @@ export default function HouseholdPicker({
           placeholder="Mã hộ hoặc căn hộ"
           onChange={(e) => {
             setKeyword(e.target.value);
-            setPage(1);
             onChange("");
           }}
         />
@@ -95,17 +96,6 @@ export default function HouseholdPicker({
               ))}
         </SelectInput>
       </Field>
-      {!loading && !failure && (
-        <Pagination
-          page={page}
-          totalPages={data?.totalPages}
-          totalElements={data?.totalElements}
-          onChange={(p) => {
-            setPage(p);
-            onChange("");
-          }}
-        />
-      )}
     </div>
   );
 }

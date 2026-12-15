@@ -457,7 +457,7 @@ class NotificationServiceTest {
     @Test
     @DisplayName("US-26: thông báo chung mặc định NORMAL và gửi theo tầng")
     void broadcast_byFloorGeneral() {
-        when(householdRepository.findByFloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
+        when(householdRepository.findByApartment_FloorInAndStatusAndDeletedAtIsNullOrderByHouseholdCodeAsc(
                 List.of((short) 3), "ACTIVE"
         )).thenReturn(List.of(household(1, "ACTIVE")));
 

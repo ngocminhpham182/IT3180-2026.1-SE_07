@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Plus, Search } from "lucide-react";
 import { householdApi } from "../api/services";
 import { useAuth } from "../auth/AuthContext";
+import ApartmentForm from "../components/ApartmentForm";
 import HouseholdForm from "../components/HouseholdForm";
 import {
   Alert,
@@ -23,6 +24,8 @@ export default function HouseholdsPage() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [create, setCreate] = useState(false);
+  const [createApartment, setCreateApartment] = useState(false);
+  const [notice, setNotice] = useState("");
   const { hasRole } = useAuth();
   const navigate = useNavigate();
   const [reload, setReload] = useState(0);
@@ -52,15 +55,31 @@ export default function HouseholdsPage() {
     <>
       <PageHeader
         title="Hộ gia đình"
-        description="Quản lý danh sách căn hộ, chủ hộ và tình trạng hoạt động."
+        description="Quản lý danh sách hộ gia đình, chủ hộ và tình trạng hoạt động."
         actions={
           hasRole("BQT") && (
-            <button className="btn btn-primary" onClick={() => setCreate(true)}>
-              <Plus size={18} /> Thêm hộ gia đình
-            </button>
+            <div className="action-row">
+              <button
+                className="btn btn-secondary"
+                onClick={() => setCreateApartment(true)}
+              >
+                <Plus size={18} /> Thêm căn hộ
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => setCreate(true)}
+              >
+                <Plus size={18} /> Thêm hộ gia đình
+              </button>
+            </div>
           )
         }
       />
+      {notice && (
+        <Alert tone="success" onClose={() => setNotice("")}>
+          {notice}
+        </Alert>
+      )}
       <section className="panel">
         <div className="filter-bar">
           <div className="search-box">
@@ -151,6 +170,15 @@ export default function HouseholdsPage() {
           />
         )}
       </section>
+      {createApartment && (
+        <ApartmentForm
+          onClose={() => setCreateApartment(false)}
+          onSaved={(a) => {
+            setCreateApartment(false);
+            setNotice(`Đã thêm căn hộ ${a.apartmentNo} thành công.`);
+          }}
+        />
+      )}
       {create && (
         <HouseholdForm
           onClose={() => setCreate(false)}

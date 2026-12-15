@@ -15,15 +15,17 @@ import static org.mockito.Mockito.*;
 class DemoDataInitializerTest {
     private final AppUserRepository users = mock(AppUserRepository.class);
     private final AppRoleRepository roles = mock(AppRoleRepository.class);
+    private final ApartmentRepository apartments = mock(ApartmentRepository.class);
     private final HouseholdRepository households = mock(HouseholdRepository.class);
     private final ResidentRepository residents = mock(ResidentRepository.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
 
     private DemoDataInitializer initializer(String password) {
-        return new DemoDataInitializer(users, roles, households, residents, encoder, password);
+        return new DemoDataInitializer(users, roles, apartments, households, residents, encoder, password);
     }
 
     @Test void createsFourActiveRolesAndLinksResidentWithoutStoringPlaintext() {
+        when(apartments.save(any())).thenAnswer(i -> i.getArgument(0));
         when(households.save(any())).thenAnswer(i -> i.getArgument(0));
         when(residents.save(any())).thenAnswer(i -> {
             Resident r = i.getArgument(0); r.setId(42L); return r;

@@ -87,8 +87,8 @@ public class UtilityChargeService {
                 SELECT uc.id AS "chargeId",
                        h.id AS "householdId",
                        h.household_code AS "householdCode",
-                       h.apartment_no AS "apartmentNo",
-                       h.floor AS "floor",
+                       a.apartment_no AS "apartmentNo",
+                       a.floor AS "floor",
                        %s AS "headFullName",
                        CASE WHEN uc.id IS NULL THEN 'NOT_ENTERED' ELSE 'ENTERED' END AS "entryStatus",
                        uc.previous_index AS "previousIndex",
@@ -104,12 +104,13 @@ public class UtilityChargeService {
                        uc.version AS "version",
                        uc.updated_at AS "updatedAt"
                 FROM household h
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 LEFT JOIN utility_charge uc
                        ON uc.household_id = h.id
                       AND uc.billing_period_id = :periodId
                       AND uc.service_type = :serviceType
                 LEFT JOIN receivable rv ON rv.id = uc.receivable_id
-                WHERE h.status = 'ACTIVE' AND h.deleted_at IS NULL
+                WHERE h.status = 'ACTIVE'
                 """.formatted(HEAD_NAME_SQL, suggestedIndexSql()));
 
         if ("ENTERED".equals(entry)) {
@@ -118,11 +119,11 @@ public class UtilityChargeService {
             sql.append(" AND uc.id IS NULL");
         }
         if (floor != null) {
-            sql.append(" AND h.floor = :floor");
+            sql.append(" AND a.floor = :floor");
             params.put("floor", floor);
         }
         if (Db.hasText(keyword)) {
-            sql.append(" AND (LOWER(h.household_code) LIKE :kw OR LOWER(h.apartment_no) LIKE :kw")
+            sql.append(" AND (LOWER(h.household_code) LIKE :kw OR LOWER(COALESCE(a.apartment_no, '')) LIKE :kw")
                     .append(" OR LOWER(COALESCE(").append(HEAD_NAME_SQL).append(", '')) LIKE :kw)");
             params.put("kw", Db.like(keyword));
         }
@@ -146,7 +147,7 @@ public class UtilityChargeService {
     public Map<String, Object> summary(Long periodId) {
         Map<String, Object> period = loadPeriod(periodId, false);
         long activeHouseholds = db.count(
-                "SELECT COUNT(*) FROM household h WHERE h.status = 'ACTIVE' AND h.deleted_at IS NULL",
+                "SELECT COUNT(*) FROM household h WHERE h.status = 'ACTIVE'",
                 Map.of()
         );
 
@@ -160,7 +161,7 @@ public class UtilityChargeService {
                 LEFT JOIN utility_charge uc
                        ON uc.service_type = ur.service_type AND uc.billing_period_id = :periodId
                       AND uc.household_id IN (SELECT h.id FROM household h
-                                               WHERE h.status = 'ACTIVE' AND h.deleted_at IS NULL)
+                                               WHERE h.status = 'ACTIVE')
                 LEFT JOIN receivable rv ON rv.id = uc.receivable_id
                 WHERE ur.is_active = TRUE
                 GROUP BY ur.id, ur.service_type, ur.provider_name
@@ -291,7 +292,7 @@ public class UtilityChargeService {
         Map<String, Object> household = db.one("""
                 SELECT h.id AS "id", h.household_code AS "householdCode", h.status AS "status"
                 FROM household h
-                WHERE h.id = :id AND h.deleted_at IS NULL
+                WHERE h.id = :id
                 """, Map.of("id", item.householdId())).orElse(null);
         if (household == null) {
             errors.put(prefix + "householdId", "Hộ gia đình không tồn tại");

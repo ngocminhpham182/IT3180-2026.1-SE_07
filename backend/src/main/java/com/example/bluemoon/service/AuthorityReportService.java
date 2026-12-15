@@ -472,7 +472,7 @@ public class AuthorityReportService {
             sqlParams.put("householdId", scope.householdId());
         }
         if (scope.floor() != null) {
-            where.append(" AND h.floor = :floor");
+            where.append(" AND a.floor = :floor");
             sqlParams.put("floor", scope.floor());
         }
         // Hộ của một biến động: hộ mới (chuyển đến), nếu không có thì hộ cũ, cuối cùng là hộ hiện tại.
@@ -482,10 +482,11 @@ public class AuthorityReportService {
                        m.note AS "note", m.recorded_at AS "recordedAt",
                        r.id AS "residentId", r.full_name AS "fullName", r.date_of_birth AS "dateOfBirth",
                        r.gender AS "gender", r.identity_number AS "identityNumber",
-                       h.household_code AS "householdCode", h.apartment_no AS "apartmentNo", h.floor AS "floor"
+                       h.household_code AS "householdCode", a.apartment_no AS "apartmentNo", a.floor AS "floor"
                 FROM resident_movement m
                 JOIN resident r ON r.id = m.resident_id
                 LEFT JOIN household h ON h.id = COALESCE(m.new_household_id, m.old_household_id, r.household_id)
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 """ + where + " ORDER BY m.effective_date, m.id", sqlParams);
 
         Map<String, Object> byType = new LinkedHashMap<>();
@@ -724,12 +725,12 @@ public class AuthorityReportService {
     /** AC2: hộ hoặc tầng được chọn phải tồn tại. */
     private void requireTarget(Scope scope) {
         if (scope.householdId() != null && db.count(
-                "SELECT COUNT(*) FROM household WHERE id = :id AND deleted_at IS NULL",
+                "SELECT COUNT(*) FROM household WHERE id = :id",
                 Map.of("id", scope.householdId())) == 0) {
             throw new ResourceNotFoundException(NO_DATA);
         }
         if (scope.floor() != null && db.count(
-                "SELECT COUNT(*) FROM household WHERE floor = :floor AND deleted_at IS NULL",
+                "SELECT COUNT(*) FROM household h LEFT JOIN apartment a ON a.id = h.apartment_id WHERE a.floor = :floor",
                 Map.of("floor", scope.floor())) == 0) {
             throw new ResourceNotFoundException(NO_DATA);
         }
@@ -755,18 +756,18 @@ public class AuthorityReportService {
         boolean current = !asOf.isBefore(LocalDate.now(clock));
 
         Map<String, Object> params = new LinkedHashMap<>();
-        StringBuilder where = new StringBuilder(" WHERE r.deleted_at IS NULL AND h.deleted_at IS NULL");
+        StringBuilder where = new StringBuilder(" WHERE r.deleted_at IS NULL");
         if (scope.householdId() != null) {
             where.append(" AND h.id = :householdId");
             params.put("householdId", scope.householdId());
         }
         if (scope.floor() != null) {
-            where.append(" AND h.floor = :floor");
+            where.append(" AND a.floor = :floor");
             params.put("floor", scope.floor());
         }
         List<Map<String, Object>> residents = db.list("""
                 SELECT r.id AS "residentId", h.id AS "householdId", h.household_code AS "householdCode",
-                       h.apartment_no AS "apartmentNo", h.floor AS "floor",
+                       a.apartment_no AS "apartmentNo", a.floor AS "floor",
                        r.full_name AS "fullName", r.date_of_birth AS "dateOfBirth", r.gender AS "gender",
                        r.identity_number AS "identityNumber", r.relationship_to_head AS "relationshipToHead",
                        r.is_head AS "isHead", r.residency_status AS "currentStatus",
@@ -778,8 +779,9 @@ public class AuthorityReportService {
                          WHERE hr.household_id = h.id AND hr.is_head = TRUE AND hr.deleted_at IS NULL) AS "headPhone"
                 FROM resident r
                 JOIN household h ON h.id = r.household_id
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 """ + where + """
-                 ORDER BY CASE WHEN h.floor IS NULL THEN 1 ELSE 0 END, h.floor, h.apartment_no, h.id,
+                 ORDER BY CASE WHEN a.floor IS NULL THEN 1 ELSE 0 END, a.floor, a.apartment_no, h.id,
                           CASE WHEN r.is_head = TRUE THEN 0 ELSE 1 END, r.full_name, r.id
                 """, params);
 
@@ -793,6 +795,7 @@ public class AuthorityReportService {
                 FROM resident_movement m
                 JOIN resident r ON r.id = m.resident_id
                 JOIN household h ON h.id = r.household_id
+                LEFT JOIN apartment a ON a.id = h.apartment_id
                 """ + where + " AND m.effective_date <= :asOf ORDER BY m.effective_date, m.id", movementParams)) {
             lastMovement.put(movement.get("residentId"), movement);
         }

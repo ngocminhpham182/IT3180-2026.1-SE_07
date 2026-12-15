@@ -4,6 +4,7 @@ import { useAuth, homeForRoles } from "./auth/AuthContext";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
+import ApartmentsPage from "./pages/ApartmentsPage";
 import HouseholdsPage from "./pages/HouseholdsPage";
 import HouseholdDetailPage from "./pages/HouseholdDetailPage";
 import ResidentsPage from "./pages/ResidentsPage";
@@ -148,6 +149,14 @@ export default function App() {
           element={
             <Protected roles={["BQT", "ACCOUNTANT"]}>
               <PeriodDetailPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="can-ho"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <ApartmentsPage />
             </Protected>
           }
         />
@@ -325,7 +334,7 @@ export default function App() {
         <Route
           path="gop-y"
           element={
-            <Protected roles={["RESIDENT", "BQT", "ACCOUNTANT"]}>
+            <Protected roles={["RESIDENT"]}>
               <FeedbackPage key="mine" />
             </Protected>
           }
@@ -333,7 +342,7 @@ export default function App() {
         <Route
           path="gop-y/:id"
           element={
-            <Protected roles={["RESIDENT", "BQT", "ACCOUNTANT"]}>
+            <Protected roles={["RESIDENT"]}>
               <FeedbackDetailPage key="mine-detail" />
             </Protected>
           }
