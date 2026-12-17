@@ -155,14 +155,14 @@ it.each(["RESIDENT", "AUTHORITY"])(
     );
     app("/dang-nhap", false);
     login();
-    await screen.findByRole("heading", {
-      name:
-        role === "RESIDENT"
-          ? "Hộ của tôi"
-          : role === "AUTHORITY"
-            ? "Tra cứu & xác thực cư trú"
-            : "Hồ sơ cá nhân",
-    });
+    // Mọi vai trò vào Trang chủ với dashboard riêng của vai trò đó.
+    await screen.findByRole("heading", { name: /^Xin chào/ });
+    expect(
+      screen.getByText(
+        role === "RESIDENT" ? "KHÔNG GIAN CƯ DÂN" : "QUẢN LÝ CƯ TRÚ",
+        { selector: ".dash-eyebrow" },
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Hộ gia đình" }),
     ).not.toBeInTheDocument();

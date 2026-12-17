@@ -13,16 +13,7 @@ for (const role of ["BQT", "ACCOUNTANT", "RESIDENT", "AUTHORITY"])
       canReadResidents([role]),
       ["BQT", "ACCOUNTANT"].includes(role),
     );
-    assert.equal(
-      homeForRoles([role]),
-      ["BQT", "ACCOUNTANT"].includes(role)
-        ? "/"
-        : role === "RESIDENT"
-          ? "/ho-cua-toi"
-          : role === "AUTHORITY"
-            ? "/tra-cuu-cu-tru"
-            : "/ho-so",
-    );
+    assert.equal(homeForRoles([role]), "/");
   });
 test("self-lockout, invalid roles and missing resident link are rejected", () => {
   const current = { id: 1 };

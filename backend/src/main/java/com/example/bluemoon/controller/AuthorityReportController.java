@@ -7,6 +7,7 @@ import com.example.bluemoon.model.enums.ReportDetailLevel;
 import com.example.bluemoon.model.enums.ResidenceGroupBy;
 import com.example.bluemoon.response.ApiResponse;
 import com.example.bluemoon.service.AuthorityReportService;
+import com.example.bluemoon.service.ResidencyDashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,13 @@ import java.util.Map;
 public class AuthorityReportController {
 
     private final AuthorityReportService authorityReportService;
+    private final ResidencyDashboardService residencyDashboardService;
+
+    /** Số liệu tổng quan cư trú cho trang chủ (thẻ, biểu đồ, biến động gần đây), tính tại thời điểm gọi. */
+    @GetMapping("/dashboard")
+    public ApiResponse<Map<String, Object>> dashboard(@RequestParam(required = false) String granularity) {
+        return ApiResponse.success("Lấy tổng quan cư trú thành công", residencyDashboardService.overview(granularity));
+    }
 
     @GetMapping("/residence")
     public ApiResponse<Map<String, Object>> residence(

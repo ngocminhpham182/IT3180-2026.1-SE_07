@@ -14,6 +14,8 @@ import com.example.bluemoon.model.AppUser;
 import com.example.bluemoon.model.Household;
 import com.example.bluemoon.model.enums.FeedbackStatus;
 import com.example.bluemoon.model.enums.FeedbackType;
+import com.example.bluemoon.model.enums.NotificationPriority;
+import com.example.bluemoon.model.enums.NotificationType;
 import com.example.bluemoon.model.enums.ServiceCategory;
 import com.example.bluemoon.support.Db;
 import lombok.RequiredArgsConstructor;
@@ -79,6 +81,14 @@ public class FeedbackService {
     private final Clock clock;
     private final CurrentHouseholdResolver currentHouseholdResolver;
     private final ObjectMapper objectMapper;
+    private final NotificationService notificationService;
+
+    private static final Map<FeedbackStatus, String> STATUS_LABELS = Map.of(
+            FeedbackStatus.NEW, "Mới",
+            FeedbackStatus.IN_PROGRESS, "Đang xử lý",
+            FeedbackStatus.RESOLVED, "Đã giải quyết",
+            FeedbackStatus.REJECTED, "Đã từ chối"
+    );
 
     @Value("${bluemoon.feedback.limit-per-day:10}")
     private int limitPerDay = 10;
@@ -299,7 +309,16 @@ public class FeedbackService {
         if (request.newStatus() != null) {
             changeStatus(id, current, request.newStatus());
         }
-        insertResponse(id, currentUser, request.content().trim(), Boolean.TRUE.equals(request.isInternal()));
+        boolean internal = Boolean.TRUE.equals(request.isInternal());
+        String content = request.content().trim();
+        insertResponse(id, currentUser, content, internal);
+        if (!internal) {
+            // Phản hồi công khai: báo cho người gửi góp ý.
+            notifySender(id, request.newStatus(), content, currentUser);
+        } else if (request.newStatus() != null) {
+            // Ghi chú nội bộ không lộ ra ngoài, nhưng việc đổi trạng thái thì người gửi vẫn được biết.
+            notifySender(id, request.newStatus(), null, currentUser);
+        }
         return detail(id, true);
     }
 
@@ -315,6 +334,7 @@ public class FeedbackService {
             // Lý do được lưu thành một phản hồi hiển thị cho người gửi.
             insertResponse(id, currentUser, reason, false);
         }
+        notifySender(id, request.status(), reason, currentUser);
         return detail(id, true);
     }
 
@@ -436,6 +456,47 @@ public class FeedbackService {
         db.update(
                 "UPDATE feedback SET status = :status, resolved_at = :resolvedAt, updated_at = :now WHERE id = :id",
                 params
+        );
+    }
+
+    /**
+     * Gửi thông báo trong ứng dụng tới hộ của người gửi khi góp ý/đánh giá được phản hồi
+     * hoặc đổi trạng thái. Góp ý không gắn với hộ nào thì không có hộp thư nhận nên bỏ qua.
+     */
+    private void notifySender(Long feedbackId, FeedbackStatus newStatus, String responseContent,
+                              AppUser responder) {
+        Map<String, Object> row = db.one("""
+                SELECT f.household_id AS "householdId", f.code AS "code", f.title AS "title",
+                       f.feedback_type AS "feedbackType"
+                FROM feedback f WHERE f.id = :id
+                """, Map.of("id", feedbackId)).orElse(null);
+        if (row == null || row.get("householdId") == null) {
+            return;
+        }
+        boolean rating = FeedbackType.SERVICE_RATING.name().equals(row.get("feedbackType"));
+        String noun = rating ? "đánh giá" : "góp ý";
+        String code = (String) row.get("code");
+        String title = responseContent != null
+                ? "Ban quản trị đã phản hồi %s %s".formatted(noun, code)
+                : "Cập nhật xử lý %s %s".formatted(noun, code);
+        StringBuilder content = new StringBuilder(rating ? "Đánh giá" : "Góp ý")
+                .append(" \"").append(row.get("title")).append("\" (").append(code).append(")");
+        if (newStatus != null) {
+            content.append(" đã chuyển sang trạng thái: ").append(STATUS_LABELS.get(newStatus)).append('.');
+        } else {
+            content.append(" vừa nhận được phản hồi mới.");
+        }
+        if (responseContent != null) {
+            content.append("\n\nNội dung phản hồi: ").append(responseContent);
+        }
+        notificationService.notifyHousehold(
+                Db.longValue(row.get("householdId")),
+                NotificationType.GENERAL,
+                // Gửi riêng cho người góp ý: xếp "Quan trọng" để hiện ngay ở tab mặc định của cư dân.
+                NotificationPriority.IMPORTANT,
+                title.length() > 200 ? title.substring(0, 200) : title,
+                content.toString(),
+                responder
         );
     }
 

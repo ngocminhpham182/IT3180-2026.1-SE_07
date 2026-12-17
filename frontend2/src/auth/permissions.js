@@ -28,14 +28,9 @@ export const canManageHandovers = canManage;
 // US-37: báo cáo dân cư cho Cơ quan chức năng và BQT.
 export const canViewAuthorityReports = (roles = []) =>
   roles.some((r) => ["AUTHORITY", "BQT"].includes(r));
+// Mọi vai trò đều có dashboard riêng ở Trang chủ; tài khoản chưa có vai trò về hồ sơ.
 export const homeForRoles = (roles = []) =>
-  canReadResidents(roles)
-    ? "/"
-    : isResident(roles)
-      ? "/ho-cua-toi"
-      : isAuthority(roles)
-        ? "/tra-cuu-cu-tru"
-        : "/ho-so";
+  roles.some((r) => ROLES.includes(r)) ? "/" : "/ho-so";
 export const isSelf = (current, target) =>
   String(current?.id) === String(target?.id);
 export const canAssignRoles = (current, target, roles) =>

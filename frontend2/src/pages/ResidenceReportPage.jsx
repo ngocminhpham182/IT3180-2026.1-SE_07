@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { authorityReportApi } from "../api/services";
 import { useAuth } from "../auth/AuthContext";
 import ExportButtons from "../components/ExportButtons";
@@ -577,7 +578,13 @@ function ReportTab({ tab, needReference }) {
 /** US-37: báo cáo dân cư phục vụ quản lý cư trú, PCCC (Cơ quan chức năng, BQT). */
 export default function ResidenceReportPage() {
   const { hasRole } = useAuth();
-  const [tab, setTab] = useState("residence");
+  // Tab nằm trên URL (?tab=movements) để mục "Biến động dân cư" ở sidebar mở thẳng tab này.
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.some(([value]) => value === params.get("tab"))
+    ? params.get("tab")
+    : "residence";
+  const setTab = (value) =>
+    setParams(value === "residence" ? {} : { tab: value }, { replace: true });
   // BQT phải khai báo số văn bản yêu cầu; cơ quan chức năng thì tùy chọn.
   const needReference = !hasRole("AUTHORITY");
   return (

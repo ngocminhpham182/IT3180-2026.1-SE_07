@@ -569,6 +569,30 @@ class ReportingApiIntegrationTest {
                 .andReturn().getResponse().getContentAsByteArray());
     }
 
+    @Test
+    @Order(44)
+    void residencyDashboardCountsStatusesAndRecentMovements() throws Exception {
+        mvc.perform(get("/authority/reports/dashboard").with(as("authority")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalResidents").value(3))
+                .andExpect(jsonPath("$.data.totalHouseholds").value(2))
+                .andExpect(jsonPath("$.data.byResidencyStatus.RESIDING").value(2))
+                .andExpect(jsonPath("$.data.byResidencyStatus.TEMPORARILY_ABSENT").value(1))
+                .andExpect(jsonPath("$.data.byResidencyStatus.TEMPORARY_RESIDENCE").value(0))
+                .andExpect(jsonPath("$.data.trend", hasSize(6)))
+                .andExpect(jsonPath("$.data.trend[4].statusChanges").value(1))
+                .andExpect(jsonPath("$.data.recentMovements[0].fullName").value("Trần Thị Bình"))
+                .andExpect(jsonPath("$.data.recentMovements[0].apartmentNo").value("A201"))
+                .andExpect(jsonPath("$.data.recentMovements[0].identityNumber").doesNotExist());
+        mvc.perform(get("/authority/reports/dashboard").param("granularity", "QUARTER").with(as("bqt")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.trend", hasSize(4)));
+        mvc.perform(get("/authority/reports/dashboard").param("granularity", "WEEK").with(as("bqt")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/authority/reports/dashboard").with(as("resident"))).andExpect(status().isForbidden());
+        mvc.perform(get("/authority/reports/dashboard").with(as("accountant"))).andExpect(status().isForbidden());
+    }
+
     // =====================================================================
     // US-33: góp ý, đánh giá dịch vụ
     // =====================================================================
@@ -623,6 +647,22 @@ class ReportingApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"NEW\"}"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+        // Mỗi lần góp ý được phản hồi/đổi trạng thái, hộ người gửi nhận một thông báo mới chưa đọc.
+        assertThat(id("SELECT COUNT(*) FROM household_notification WHERE household_id = " + household1
+                + " AND is_read = FALSE AND title LIKE '%góp ý GY-%'")).isEqualTo(2L);
+        mvc.perform(get("/me/notifications").param("unreadOnly", "true").with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(2))
+                .andExpect(jsonPath("$.data.content[*].title", org.hamcrest.Matchers.hasItems(
+                        startsWith("Cập nhật xử lý góp ý GY-"),
+                        startsWith("Ban quản trị đã phản hồi góp ý GY-"))));
+        // Ghi chú nội bộ không đổi trạng thái thì không phát thông báo.
+        mvc.perform(post("/feedbacks/" + feedbackId + "/responses").with(as("bqt"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\": \"Ghi chú nội bộ\", \"isInternal\": true}"))
+                .andExpect(status().isCreated());
+        assertThat(id("SELECT COUNT(*) FROM household_notification WHERE household_id = " + household1))
+                .isEqualTo(2L);
         mvc.perform(get("/me/feedbacks/" + feedbackId).with(as("resident")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("RESOLVED"))

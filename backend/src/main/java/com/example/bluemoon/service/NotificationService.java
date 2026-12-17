@@ -332,6 +332,43 @@ public class NotificationService {
         );
     }
 
+    // ------------------------------------------------- Thông báo hệ thống
+
+    /**
+     * Gửi một thông báo do hệ thống tự phát sinh tới đúng một hộ (ví dụ: góp ý được phản hồi).
+     * Ghi nhận như một đợt gửi SINGLE_HOUSEHOLD để vẫn tra cứu được trong lịch sử gửi.
+     */
+    @Transactional
+    public NotificationBatchResponse notifyHousehold(
+            Long householdId,
+            NotificationType type,
+            NotificationPriority priority,
+            String title,
+            String content,
+            AppUser currentUser
+    ) {
+        Household household = householdRepository.findById(householdId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
+        Target target = new Target(
+                household.getId(),
+                household.getHouseholdCode(),
+                household.getApartmentNo(),
+                content,
+                null,
+                null
+        );
+        return dispatch(
+                type,
+                priority,
+                title,
+                content,
+                NotificationTargetType.SINGLE_HOUSEHOLD,
+                null,
+                List.of(target),
+                currentUser
+        );
+    }
+
     // ------------------------------------------------------- Lịch sử đợt gửi
 
     @Transactional(readOnly = true)

@@ -237,6 +237,9 @@ export const donationReportApi = {
     download(`/donation-handovers/${handoverId}/export`, { format }),
 };
 export const authorityReportApi = {
+  // Tổng quan cư trú cho trang chủ (Cơ quan chức năng, BQT); granularity: MONTH | QUARTER.
+  dashboard: (params, opts) =>
+    api.get("/authority/reports/dashboard", params, opts),
   residence: (params, opts) =>
     api.get("/authority/reports/residence", params, opts),
   exportResidence: (params) =>

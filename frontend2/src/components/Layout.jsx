@@ -9,41 +9,92 @@ import {
 import {
   Bell,
   Building2,
+  CalendarDays,
+  ChartColumn,
+  ChartPie,
+  ChevronDown,
+  ClipboardList,
   DoorOpen,
+  FileBarChart,
+  FileSearch,
+  HandCoins,
+  HandHeart,
   House,
   KeyRound,
   Landmark,
   LayoutDashboard,
   Megaphone,
   Menu,
-  QrCode,
-  ShieldCheck,
-  UserRound,
-  UsersRound,
-  X,
-  Search,
-  Receipt,
-  CalendarDays,
-  ChartPie,
-  FileSearch,
-  HandCoins,
-  HandHeart,
-  ReceiptText,
-  Wallet,
-  ChartColumn,
-  FileBarChart,
   MessageSquareText,
   MessagesSquare,
-  Plug,
-  ClipboardList,
   MoonStar,
+  Plug,
+  QrCode,
+  Receipt,
+  ReceiptText,
+  Search,
   Settings2,
+  ShieldCheck,
+  Shuffle,
+  UserRound,
+  UsersRound,
+  Wallet,
+  X,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { firstRoleName } from "../utils/format";
 import { meNotificationApi, requestApi } from "../api/services";
+import {
+  HOME_ITEM,
+  buildMenu,
+  isItemActive,
+  sidebarSubtitle,
+} from "./navigation";
 import "./Workspace.css";
 import ThemeToggle from "./ThemeToggle";
+
+const ICONS = {
+  home: LayoutDashboard,
+  approve: ShieldCheck,
+  apartment: KeyRound,
+  household: Building2,
+  residents: UsersRound,
+  search: Search,
+  report: ClipboardList,
+  fees: Receipt,
+  periods: CalendarDays,
+  utility: Plug,
+  cash: HandCoins,
+  receipts: ReceiptText,
+  debt: ChartPie,
+  feeOverview: ChartColumn,
+  feeReport: FileBarChart,
+  bank: Landmark,
+  campaign: HandHeart,
+  sent: Megaphone,
+  feedbackAdmin: MessagesSquare,
+  accounts: ShieldCheck,
+  myHousehold: House,
+  myRequests: Receipt,
+  wallet: Wallet,
+  qr: QrCode,
+  bell: Bell,
+  feedback: MessageSquareText,
+  lookup: FileSearch,
+  movement: Shuffle,
+  profile: UserRound,
+  logout: DoorOpen,
+};
+const COLLAPSED_KEY = "bluemoon:sidebar-collapsed";
+const UNREAD_POLL_MS = 60000;
+function readCollapsed() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COLLAPSED_KEY) || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
 export default function Layout() {
   const { user, signOut, hasRole } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -104,112 +155,49 @@ export default function Layout() {
         });
     };
     refresh();
+    // Thông báo mới (vd. góp ý được phản hồi) có thể đến khi đang mở trang: kiểm tra định kỳ.
+    const timer = setInterval(refresh, UNREAD_POLL_MS);
     window.addEventListener("bluemoon:notifications-changed", refresh);
     return () => {
       controller?.abort();
+      clearInterval(timer);
       window.removeEventListener("bluemoon:notifications-changed", refresh);
     };
   }, [isResidentUser, user?.id, location.pathname]);
   const managed = hasRole("BQT") || hasRole("ACCOUNTANT");
-  const items = [
-    { to: "/", label: "Trang chủ", icon: LayoutDashboard },
-    ...(hasRole("RESIDENT")
-      ? [
-          { to: "/ho-cua-toi", label: "Hộ của tôi", icon: House },
-          { to: "/de-nghi", label: "Đề nghị của tôi", icon: Receipt },
-          {
-            to: "/thong-bao",
-            label: "Thông báo",
-            icon: Bell,
-            count: unreadCount,
-            countLabel: "thông báo chưa đọc",
-          },
-          { to: "/cong-no-cua-toi", label: "Công nợ & nộp phí", icon: Wallet },
-          { to: "/chuyen-khoan", label: "Chuyển khoản & mã QR", icon: QrCode },
-          { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
-          { to: "/gop-y", label: "Góp ý & đánh giá", icon: MessageSquareText },
-        ]
-      : []),
-    ...(hasRole("AUTHORITY")
-      ? [
-          { to: "/tra-cuu-cu-tru", label: "Tra cứu cư trú", icon: FileSearch },
-          {
-            to: "/bao-cao-cu-tru",
-            label: "Báo cáo dân cư",
-            icon: ClipboardList,
-          },
-        ]
-      : []),
-    ...(isManager
-      ? [
-          {
-            to: "/duyet-de-nghi",
-            label: "Duyệt đề nghị",
-            icon: ShieldCheck,
-            count: pendingCount,
-            countLabel: "đề nghị chờ duyệt",
-          },
-        ]
-      : []),
-    ...(managed
-      ? [
-          { to: "/can-ho", label: "Căn hộ", icon: KeyRound },
-          { to: "/ho-gia-dinh", label: "Hộ gia đình", icon: Building2 },
-          { to: "/nhan-khau", label: "Nhân khẩu", icon: UsersRound },
-          { to: "/tim-kiem", label: "Tìm kiếm nhanh", icon: Search },
-          { to: "/khoan-thu", label: "Danh mục khoản thu", icon: Receipt },
-          { to: "/ky-thu", label: "Kỳ thu", icon: CalendarDays },
-          { to: "/thu-ho", label: "Thu hộ điện nước", icon: Plug },
-          { to: "/thu-tien", label: "Thu tiền mặt", icon: HandCoins },
-          { to: "/phieu-thu", label: "Phiếu thu", icon: ReceiptText },
-          { to: "/cong-no", label: "Theo dõi công nợ", icon: ChartPie },
-          {
-            to: "/tong-quan-thu-phi",
-            label: "Tổng quan thu phí",
-            icon: ChartColumn,
-          },
-          {
-            to: "/bao-cao-thu-phi",
-            label: "Báo cáo thu phí",
-            icon: FileBarChart,
-          },
-          {
-            to: "/thong-bao-da-gui",
-            label: "Thông báo đã gửi",
-            icon: Megaphone,
-          },
-          {
-            to: "/tai-khoan-ngan-hang",
-            label: "Tài khoản ngân hàng",
-            icon: Landmark,
-          },
-          { to: "/van-dong", label: "Đợt vận động", icon: HandHeart },
-        ]
-      : []),
-    ...(hasRole("BQT")
-      ? [
-          {
-            to: "/quan-ly-gop-y",
-            label: "Quản lý góp ý",
-            icon: MessagesSquare,
-          },
-          {
-            to: "/bao-cao-cu-tru",
-            label: "Báo cáo dân cư",
-            icon: ClipboardList,
-          },
-          {
-            to: "/tai-khoan",
-            label: "Tài khoản & phân quyền",
-            icon: ShieldCheck,
-          },
-        ]
-      : []),
-    { to: "/ho-so", label: "Hồ sơ cá nhân", icon: UserRound },
-  ].filter(
-    // Tài khoản nhiều vai trò có thể nhận cùng một mục (vd. Đợt vận động).
-    (item, index, all) => all.findIndex((x) => x.to === item.to) === index,
+  const roles = user?.roles || [];
+  const groups = buildMenu(roles);
+  const counts = { pending: pendingCount, unread: unreadCount };
+  const countLabels = {
+    pending: "đề nghị chờ duyệt",
+    unread: "thông báo chưa đọc",
+  };
+  const allItems = [HOME_ITEM, ...groups.flatMap((g) => g.items)];
+  const activeItem = allItems.find((entry) =>
+    isItemActive(entry, location.pathname, location.search),
   );
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const activeGroup = groups.find((g) => g.items.includes(activeItem))?.title;
+  useEffect(() => {
+    // Mở sẵn nhóm chứa trang đang xem để người dùng thấy mục được chọn.
+    if (activeGroup)
+      setCollapsed((prev) =>
+        prev.includes(activeGroup)
+          ? prev.filter((t) => t !== activeGroup)
+          : prev,
+      );
+  }, [activeGroup]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(collapsed));
+    } catch {
+      // Trình duyệt chặn localStorage: chỉ không nhớ trạng thái thu gọn.
+    }
+  }, [collapsed]);
+  const toggleGroup = (title) =>
+    setCollapsed((prev) =>
+      prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title],
+    );
   const logout = () => {
     signOut();
     navigate("/dang-nhap", { replace: true });
@@ -223,7 +211,7 @@ export default function Layout() {
           </div>
           <div>
             <strong>BlueMoon</strong>
-            <span>QUẢN LÝ CHUNG CƯ</span>
+            <span>{sidebarSubtitle(roles)}</span>
           </div>
           <button
             className="icon-btn sidebar-close"
@@ -233,37 +221,62 @@ export default function Layout() {
             <X />
           </button>
         </div>
-        <div className="side-group-label">KHÔNG GIAN LÀM VIỆC</div>
         <nav aria-label="Điều hướng chính">
-          {items.map(({ to, label, icon: Icon, count, countLabel }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/"}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `nav-item ${isActive ? "nav-active" : ""}`
-              }
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-              {count != null && (
-                <span
-                  className="badge badge-amber"
-                  aria-label={`${count} ${countLabel}`}
+          <NavItem
+            entry={HOME_ITEM}
+            active={activeItem === HOME_ITEM}
+            onNavigate={() => setMobileOpen(false)}
+          />
+          {groups.map((group) => {
+            const open = !collapsed.includes(group.title);
+            const listId = `nav-group-${group.title.replace(/[^A-Za-z0-9]+/g, "-")}-${groups.indexOf(group)}`;
+            return (
+              <div className="nav-group" key={group.title}>
+                <button
+                  type="button"
+                  className="nav-group-toggle"
+                  aria-expanded={open}
+                  aria-controls={listId}
+                  onClick={() => toggleGroup(group.title)}
                 >
-                  {count}
-                </span>
-              )}
-            </NavLink>
-          ))}
+                  <span>{group.title}</span>
+                  <ChevronDown
+                    size={14}
+                    className={
+                      open ? "nav-chevron nav-chevron-open" : "nav-chevron"
+                    }
+                  />
+                </button>
+                {open && (
+                  <div className="nav-group-items" id={listId}>
+                    {group.items.map((entry) =>
+                      entry.action === "logout" ? (
+                        <button
+                          key="logout"
+                          type="button"
+                          onClick={logout}
+                          className="nav-item signout"
+                        >
+                          <DoorOpen size={19} />
+                          <span>{entry.label}</span>
+                        </button>
+                      ) : (
+                        <NavItem
+                          key={entry.to}
+                          entry={entry}
+                          active={activeItem === entry}
+                          count={counts[entry.badge]}
+                          countLabel={countLabels[entry.badge]}
+                          onNavigate={() => setMobileOpen(false)}
+                        />
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
-        <div className="sidebar-spacer" />
-        <div className="sidebar-bottom">
-          <button onClick={logout} className="nav-item signout">
-            <DoorOpen size={19} /> Đăng xuất
-          </button>
-        </div>
       </aside>
       {mobileOpen && (
         <button
@@ -285,8 +298,7 @@ export default function Layout() {
             <span className="crumb">Hệ thống quản lý cư dân</span>
             <span className="workspace-breadcrumb">/</span>
             <strong className="workspace-page-name">
-              {items.find((item) => item.to === location.pathname)?.label ||
-                "Chi tiết"}
+              {activeItem?.label || "Chi tiết"}
             </strong>
           </div>
           <div className="workspace-tools">
@@ -298,11 +310,18 @@ export default function Layout() {
             )}
             {(managed || isResidentUser) && (
               <Link
-                className="workspace-tool"
-                to={managed ? "/thong-bao-da-gui" : "/thong-bao"}
-                aria-label="Thông báo"
+                className={`workspace-tool bell-tool${unreadCount ? " bell-unread" : ""}`}
+                to={isResidentUser ? "/thong-bao" : "/thong-bao-da-gui"}
+                aria-label={
+                  unreadCount
+                    ? `Thông báo: ${unreadCount} thông báo chưa đọc`
+                    : "Thông báo"
+                }
               >
-                <Bell size={19} />
+                <Bell size={19} className="bell-icon" />
+                {!!unreadCount && (
+                  <span className="bell-dot" data-testid="bell-dot" />
+                )}
               </Link>
             )}
             <Link
@@ -330,5 +349,27 @@ export default function Layout() {
         <footer className="footer">BlueMoon · Quản lý chung cư</footer>
       </main>
     </div>
+  );
+}
+function NavItem({ entry, active, count, countLabel, onNavigate }) {
+  const Icon = ICONS[entry.icon] || LayoutDashboard;
+  return (
+    <NavLink
+      to={entry.to}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`nav-item ${active ? "nav-active" : ""}`}
+    >
+      <Icon size={19} />
+      <span>{entry.label}</span>
+      {count != null && (
+        <span
+          className="badge badge-amber"
+          aria-label={`${count} ${countLabel}`}
+        >
+          {count}
+        </span>
+      )}
+    </NavLink>
   );
 }
