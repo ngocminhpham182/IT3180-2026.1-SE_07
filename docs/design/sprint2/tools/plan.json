@@ -1,0 +1,306 @@
+[
+ {
+  "key": "bqt",
+  "user": "haian",
+  "viewport": {
+   "width": 1440,
+   "height": 1000
+  },
+  "screens": [
+   {
+    "name": "01-dashboard",
+    "path": "/"
+   },
+   {
+    "name": "US16-cong-no",
+    "path": "/cong-no"
+   },
+   {
+    "name": "US18-van-dong",
+    "path": "/van-dong"
+   },
+   {
+    "name": "US18-van-dong-chi-tiet",
+    "path": "/van-dong/2"
+   },
+   {
+    "name": "US36-thong-ke-van-dong",
+    "path": "/van-dong/1/thong-ke"
+   },
+   {
+    "name": "US26-thong-bao-da-gui",
+    "path": "/thong-bao-da-gui"
+   },
+   {
+    "name": "US26-thong-bao-chi-tiet",
+    "path": "/thong-bao-da-gui/3"
+   },
+   {
+    "name": "US33-quan-ly-gop-y",
+    "path": "/quan-ly-gop-y"
+   },
+   {
+    "name": "US33-gop-y-chi-tiet",
+    "path": "/quan-ly-gop-y/1"
+   },
+   {
+    "name": "US34-tong-quan-thu-phi",
+    "path": "/tong-quan-thu-phi"
+   },
+   {
+    "name": "US35-bao-cao-thu-phi",
+    "path": "/bao-cao-thu-phi"
+   },
+   {
+    "name": "US37-bao-cao-dan-cu",
+    "path": "/bao-cao-cu-tru"
+   },
+   {
+    "name": "US21-tai-khoan-ngan-hang",
+    "path": "/tai-khoan-ngan-hang"
+   },
+   {
+    "name": "US29-thu-ho",
+    "path": "/thu-ho"
+   },
+   {
+    "name": "US18-tao-dot-van-dong-modal",
+    "path": "/van-dong",
+    "viewportOnly": true,
+    "actions": [
+     {
+      "role": "button",
+      "name": "Tạo đợt vận động"
+     }
+    ]
+   },
+   {
+    "name": "US18-ghi-nhan-dong-gop-modal",
+    "path": "/van-dong/2",
+    "viewportOnly": true,
+    "actions": [
+     {
+      "role": "button",
+      "name": "Ghi nhận đóng góp"
+     }
+    ]
+   },
+   {
+    "name": "US26-soan-thong-bao-modal",
+    "path": "/thong-bao-da-gui",
+    "viewportOnly": true,
+    "actions": [
+     {
+      "role": "button",
+      "name": "Soạn thông báo"
+     }
+    ]
+   },
+   {
+    "name": "US35-bao-cao-thu-phi-ket-qua",
+    "path": "/bao-cao-thu-phi",
+    "actions": [
+     {
+      "role": "button",
+      "name": "Lập báo cáo",
+      "wait": 1500
+     }
+    ]
+   },
+   {
+    "name": "US29-cau-hinh-thu-ho-modal",
+    "path": "/thu-ho",
+    "viewportOnly": true,
+    "actions": [
+     {
+      "role": "button",
+      "name": "Cấu hình thu hộ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "ketoan",
+  "user": "hoangnam",
+  "viewport": {
+   "width": 1440,
+   "height": 1000
+  },
+  "screens": [
+   {
+    "name": "01-dashboard",
+    "path": "/"
+   },
+   {
+    "name": "US15-thu-tien-mat",
+    "path": "/thu-tien"
+   },
+   {
+    "name": "US15-phieu-thu",
+    "path": "/phieu-thu"
+   },
+   {
+    "name": "US15-phieu-thu-chi-tiet",
+    "path": "/phieu-thu/30"
+   },
+   {
+    "name": "US24-25-ky-thu-chi-tiet",
+    "path": "/ky-thu/3"
+   },
+   {
+    "name": "US29-thu-ho",
+    "path": "/thu-ho"
+   },
+   {
+    "name": "US15-thu-tien-mat-chon-ho",
+    "path": "/thu-tien",
+    "actions": [
+     {
+      "select": "select",
+      "index": 4,
+      "wait": 1500
+     }
+    ]
+   },
+   {
+    "name": "US25-gui-nhac-no-modal",
+    "path": "/ky-thu/1",
+    "viewportOnly": true,
+    "actions": [
+     {
+      "role": "button",
+      "name": "Gửi nhắc nợ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "cudan",
+  "user": "tranbinh",
+  "viewport": {
+   "width": 1440,
+   "height": 1000
+  },
+  "screens": [
+   {
+    "name": "01-dashboard",
+    "path": "/"
+   },
+   {
+    "name": "US17-cong-no-cua-toi",
+    "path": "/cong-no-cua-toi"
+   },
+   {
+    "name": "US21-chuyen-khoan-qr",
+    "path": "/chuyen-khoan"
+   },
+   {
+    "name": "US27-thong-bao",
+    "path": "/thong-bao"
+   },
+   {
+    "name": "US33-gop-y",
+    "path": "/gop-y"
+   },
+   {
+    "name": "US33-gop-y-chi-tiet",
+    "path": "/gop-y/1"
+   },
+   {
+    "name": "US18-van-dong",
+    "path": "/van-dong"
+   },
+   {
+    "name": "US33-gui-gop-y-modal",
+    "path": "/gop-y",
+    "viewportOnly": true,
+    "actions": [
+     {
+      "role": "button",
+      "name": "Gửi góp ý"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "key": "cudan-mobile",
+  "user": "tranbinh",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "screens": [
+   {
+    "name": "01-dashboard",
+    "path": "/"
+   },
+   {
+    "name": "US17-cong-no-cua-toi",
+    "path": "/cong-no-cua-toi"
+   },
+   {
+    "name": "US21-chuyen-khoan-qr",
+    "path": "/chuyen-khoan"
+   },
+   {
+    "name": "US27-thong-bao",
+    "path": "/thong-bao"
+   },
+   {
+    "name": "US33-gop-y",
+    "path": "/gop-y"
+   },
+   {
+    "name": "US33-gop-y-chi-tiet",
+    "path": "/gop-y/1"
+   }
+  ]
+ },
+ {
+  "key": "coquan",
+  "user": "vanthang",
+  "viewport": {
+   "width": 1440,
+   "height": 1000
+  },
+  "screens": [
+   {
+    "name": "01-dashboard",
+    "path": "/"
+   },
+   {
+    "name": "US07-tra-cuu-cu-tru",
+    "path": "/tra-cuu-cu-tru"
+   },
+   {
+    "name": "US07-ho-chi-tiet",
+    "path": "/tra-cuu-cu-tru/ho/16"
+   },
+   {
+    "name": "US07-nhan-khau-chi-tiet",
+    "path": "/tra-cuu-cu-tru/nhan-khau/43"
+   },
+   {
+    "name": "US37-bao-cao-dan-cu",
+    "path": "/bao-cao-cu-tru"
+   },
+   {
+    "name": "US07-tra-cuu-ket-qua",
+    "path": "/tra-cuu-cu-tru",
+    "actions": [
+     {
+      "fill": "main input",
+      "value": "Trần Thị Bình"
+     },
+     {
+      "press": "Enter",
+      "wait": 2000
+     }
+    ]
+   }
+  ]
+ }
+]
