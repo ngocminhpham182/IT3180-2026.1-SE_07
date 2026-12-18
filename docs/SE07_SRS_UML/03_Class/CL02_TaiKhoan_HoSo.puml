@@ -1,0 +1,51 @@
+@startuml CL02_TaiKhoan_HoSo
+!include _style.iuml
+show methods
+title Lớp thiết kế – Tài khoản người dùng & hồ sơ cá nhân (US-09, US-10)
+class UserController <<@RestController /users>> {
+  + createUser(CreateUserRequest)
+  + getUsers(keyword, role, active, page, size)
+  + getUserById(id)
+  + updateUserRoles(id, UpdateUserRolesRequest)
+  + updateUserStatus(id, UpdateUserStatusRequest)
+  + resetPassword(id): PasswordResetResponse
+}
+class RoleController <<@RestController /roles>> {
+  + getRoles()
+}
+class MeController <<@RestController /me>> {
+  + getMe()
+  + updateProfile(UpdateProfileRequest)
+  + changePassword(ChangePasswordRequest)
+}
+class UserService {
+  + createUser(CreateUserRequest)
+  + getRoles(): List<RoleResponse>
+  + getUsers(keyword, role, active, page, size)
+  + getUserById(id)
+  + updateUserRoles(id, req)       // SelfLockoutException
+  + updateUserStatus(id, req)      // SelfLockoutException
+  + resetPassword(id, req)         // SelfResetNotAllowedException
+  + getMe(): UserResponse
+}
+class MeService {
+  + updateProfile(req)
+  + changePassword(req)            // PasswordValidationException
+}
+class AppUserRepository <<JpaRepository>>
+class AppRoleRepository <<JpaRepository>>
+class ResidentRepository <<JpaRepository>>
+class UserSpecification
+UserController --> UserService
+RoleController --> UserService : getRoles()
+MeController --> UserService : getMe()
+MeController --> MeService : updateProfile, changePassword
+UserService --> AppUserRepository
+UserService --> AppRoleRepository
+UserService --> ResidentRepository : kiểm tra liên kết residentId\n(vai trò RESIDENT)
+UserService ..> UserSpecification
+MeService --> AppUserRepository
+AppUserRepository --> AppUser
+AppRoleRepository --> AppRole
+AppUser "0..*" -- "1..*" AppRole
+@enduml

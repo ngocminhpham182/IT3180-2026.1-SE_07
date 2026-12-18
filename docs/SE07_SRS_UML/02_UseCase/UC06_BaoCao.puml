@@ -1,0 +1,31 @@
+@startuml UC06_BaoCao
+!include _style.iuml
+title Phân hệ Thống kê & báo cáo
+left to right direction
+actor "Ban quản trị" as BQT
+actor "Kế toán" as KT
+actor "Cơ quan chức năng" as CQ
+rectangle BlueMoon {
+  usecase "UC38 Xem tổng quan thu phí" as UC38
+  usecase "UC39 Lập, xuất báo cáo thu phí" as UC39
+  usecase "UC40 Thống kê đóng góp,\nbiên bản giao nhận" as UC40
+  usecase "Lập / hủy biên bản" as U401
+  usecase "UC41 Báo cáo cư trú,\nbiến động, PCCC" as UC41
+  usecase "Xuất file XLSX / PDF / DOCX" as EXP
+  usecase "Ghi nhật ký truy cập\n(report_access_log)" as LOG
+}
+BQT --> UC38
+KT --> UC38
+KT --> UC39
+BQT --> UC39
+BQT --> UC40
+KT --> UC40 : xem, xuất
+CQ --> UC41
+BQT --> UC41
+U401 .> UC40 : <<extend>>
+EXP .> UC39 : <<extend>>
+EXP .> UC40 : <<extend>>
+EXP .> UC41 : <<extend>>
+UC39 ..> LOG : <<include>>\n(khi xuất)
+UC41 ..> LOG : <<include>>
+@enduml

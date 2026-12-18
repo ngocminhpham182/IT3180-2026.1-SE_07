@@ -1,0 +1,57 @@
+@startuml CL01_XacThuc_PhanQuyen
+!include _style.iuml
+show methods
+title Lớp thiết kế – Xác thực & phân quyền (US-08)
+class SecurityConfig <<@Configuration>> {
+  + securityFilterChain(http): SecurityFilterChain
+}
+class PasswordConfig <<@Configuration>> {
+  + passwordEncoder(): PasswordEncoder (BCrypt)
+}
+class JwtAuthenticationFilter <<OncePerRequestFilter>> {
+  # doFilterInternal(req, res, chain)
+}
+class JwtService {
+  - key: SecretKey
+  - expirationSeconds: long
+  + generateToken(user): String
+  + extractUsername(token): String
+  + extractIssuedAt(token): Instant
+  + extractRoles(token): List<String>
+  + isTokenValid(token): boolean
+}
+class AuthController <<@RestController /auth>> {
+  + login(LoginRequest): LoginResponse
+  + logout(): void
+}
+class AuthService {
+  + login(LoginRequest): LoginResponse
+}
+class AppUserRepository <<JpaRepository>> {
+  + findByUsernameIgnoreCase(u): Optional<AppUser>
+}
+class GlobalExceptionHandler <<@RestControllerAdvice>>
+class LoginRequest {
+  username
+  password
+}
+class LoginResponse {
+  accessToken
+  tokenType
+  expiresIn
+  expiresAt
+  user
+}
+AuthController --> AuthService
+AuthService --> AppUserRepository
+AuthService --> JwtService : generateToken
+AuthService ..> LoginRequest
+AuthService ..> LoginResponse
+JwtAuthenticationFilter --> JwtService : isTokenValid
+AuthService ..> PasswordConfig : PasswordEncoder.matches
+JwtAuthenticationFilter --> AppUserRepository : nạp user + roles mỗi request
+SecurityConfig --> JwtAuthenticationFilter : đăng ký trước UsernamePasswordFilter
+AppUserRepository --> AppUser
+class AppUser
+AuthService ..> GlobalExceptionHandler : InvalidCredentialsException → 401
+@enduml

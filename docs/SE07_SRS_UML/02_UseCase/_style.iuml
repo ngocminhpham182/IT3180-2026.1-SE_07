@@ -1,0 +1,17 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #EEF4FB
+  BorderColor #3B6FD4
+  ArrowColor #44546A
+}
+skinparam package {
+  BackgroundColor #FBFBFB
+  BorderColor #8EA9C1
+}
+skinparam rectangle {
+  BorderColor #1F4E79
+}
+skinparam ArrowColor #44546A

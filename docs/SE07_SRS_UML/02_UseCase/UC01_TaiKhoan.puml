@@ -1,0 +1,39 @@
+@startuml UC01_TaiKhoan
+!include _style.iuml
+title Phân hệ Tài khoản & phân quyền
+left to right direction
+actor "Người dùng" as ND
+actor "Ban quản trị" as BQT
+actor "Kế toán" as KT
+actor "Cư dân" as CD
+actor "Cơ quan chức năng" as CQ
+BQT -|> ND
+KT -|> ND
+CD -|> ND
+CQ -|> ND
+rectangle BlueMoon {
+  usecase "UC01 Đăng nhập" as UC01
+  usecase "Xác thực JWT\nmỗi request" as JWT
+  usecase "UC02 Đăng xuất" as UC02
+  usecase "UC03 Quản lý hồ sơ cá nhân" as UC03
+  usecase "UC04 Đổi mật khẩu" as UC04
+  usecase "Đổi mật khẩu lần đầu\n(mustChangePassword)" as FIRST
+  usecase "UC05 Quản lý tài khoản\nngười dùng" as UC05
+  usecase "Tạo tài khoản" as U51
+  usecase "Gán vai trò" as U52
+  usecase "Khóa / mở khóa" as U53
+  usecase "Đặt lại mật khẩu" as U54
+}
+ND --> UC01
+ND --> UC02
+ND --> UC03
+ND --> UC04
+BQT --> UC05
+UC03 ..> JWT : <<include>>
+UC05 ..> JWT : <<include>>
+FIRST .> UC04 : <<extend>>
+U51 .> UC05 : <<extend>>
+U52 .> UC05 : <<extend>>
+U53 .> UC05 : <<extend>>
+U54 .> UC05 : <<extend>>
+@enduml

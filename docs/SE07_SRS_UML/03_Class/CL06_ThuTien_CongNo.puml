@@ -1,0 +1,58 @@
+@startuml CL06_ThuTien_CongNo
+!include _style.iuml
+show methods
+title Lớp thiết kế – Thu tiền, công nợ, chuyển khoản QR (US-15, 16, 17, 21)
+class PaymentController <<@RestController /payments>> {
+  + payCash(CashPaymentRequest): CashPaymentResponse
+  + getReceipts(...) + getReceiptById(id)
+}
+class DebtTrackingController <<@RestController>> {
+  + getHouseholdDebts(periodId, status, keyword, page, size)
+  + getDebtSummary(periodId)
+  + getHouseholdDebtDetails(householdId)
+}
+class MeController <<@RestController /me>> {
+  + getMyReceivables(...) + getMyReceivablesSummary()
+  + getMyPayments(...) + getMyPaymentById(id)
+}
+class MePaymentController <<@RestController /me>> {
+  + getPaymentInfo(householdId, billingPeriodId)
+}
+class PaymentConfigController <<@RestController /payment-settings/bank-transfer>> {
+  + get()
+  + update(req)
+}
+class PaymentService {
+  + payCash(req, actor)
+  - generateReceiptCode(date)
+}
+class DebtTrackingService
+class MeFinanceService {
+  + resolveLinkedHousehold(user)
+}
+class PaymentInfoService {
+  + getMyPaymentInfo(user, householdId, periodId)
+  + getBankTransferConfig() + updateBankTransferConfig(req, actor)
+}
+class HouseholdDueService {
+  + getActiveHouseholdDues(periodId): List<HouseholdDue>
+}
+PaymentController --> PaymentService
+DebtTrackingController --> DebtTrackingService
+MeController --> MeFinanceService
+MePaymentController --> PaymentInfoService
+PaymentConfigController --> PaymentInfoService
+PaymentService --> ReceivableRepository : findByIdForUpdate (khóa theo id tăng dần)
+PaymentService --> PaymentReceiptRepository
+PaymentService --> HouseholdRepository
+DebtTrackingService --> ReceivableRepository
+DebtTrackingService --> BillingPeriodRepository
+MeFinanceService --> ReceivableRepository
+MeFinanceService --> PaymentReceiptRepository
+PaymentInfoService --> BankPaymentConfigRepository
+PaymentInfoService --> HouseholdDueService
+PaymentReceiptRepository --> PaymentReceipt
+PaymentReceipt *-- PaymentReceiptDetail
+PaymentReceiptDetail --> Receivable
+BankPaymentConfigRepository --> BankPaymentConfig
+@enduml

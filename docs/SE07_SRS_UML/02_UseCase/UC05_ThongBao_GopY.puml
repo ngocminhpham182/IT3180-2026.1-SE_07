@@ -1,0 +1,43 @@
+@startuml UC05_ThongBao_GopY
+!include _style.iuml
+title Phân hệ Thông báo & Góp ý
+left to right direction
+actor "Ban quản trị" as BQT
+actor "Kế toán" as KT
+actor "Cư dân" as CD
+actor "Bộ lập lịch" as TM <<system>>
+rectangle BlueMoon {
+  usecase "UC31 Gửi thông báo thu phí" as UC31
+  usecase "UC32 Gửi nhắc nợ" as UC32
+  usecase "UC33 Gửi thông báo chung" as UC33
+  usecase "Phát thông báo tới hộ\n(ghi SENT/FAILED/SKIPPED)" as DISP
+  usecase "UC34 Theo dõi đợt gửi, gửi lại" as UC34
+  usecase "UC35 Xem thông báo" as UC35
+  usecase "Đánh dấu đã đọc" as U351
+  usecase "UC36 Gửi, theo dõi góp ý" as UC36
+  usecase "UC37 Xử lý góp ý" as UC37
+  usecase "Phản hồi" as U371
+  usecase "Đổi trạng thái" as U372
+  usecase "Thống kê góp ý" as U373
+}
+KT --> UC31
+BQT --> UC31
+TM --> UC31
+KT --> UC32
+BQT --> UC32
+BQT --> UC33
+KT --> UC34
+BQT --> UC34
+CD --> UC35
+CD --> UC36
+BQT --> UC37
+UC31 ..> DISP : <<include>>
+UC32 ..> DISP : <<include>>
+UC33 ..> DISP : <<include>>
+UC34 ..> DISP : <<include>>
+U351 .> UC35 : <<extend>>
+U371 .> UC37 : <<extend>>
+U372 .> UC37 : <<extend>>
+U373 .> UC37 : <<extend>>
+UC37 ..> DISP : <<include>>\n(báo cho người gửi)
+@enduml

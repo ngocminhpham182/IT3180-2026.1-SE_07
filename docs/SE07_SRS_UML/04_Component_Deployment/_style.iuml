@@ -1,0 +1,15 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F4E79
+  HeaderBackgroundColor #DDEBF7
+  ArrowColor #44546A
+}
+skinparam package {
+  BackgroundColor #FBFBFB
+  BorderColor #8EA9C1
+}
+hide empty methods

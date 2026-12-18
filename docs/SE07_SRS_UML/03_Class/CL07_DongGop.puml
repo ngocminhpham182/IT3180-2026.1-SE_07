@@ -1,0 +1,51 @@
+@startuml CL07_DongGop
+!include _style.iuml
+show methods
+title Lớp thiết kế – Đợt vận động, đóng góp, thống kê, biên bản giao nhận (US-18, US-36)
+class DonationCampaignController <<@RestController /donation-campaigns>> {
+  + create(req) + list(...) + getById(id) + update(id, req) + updateStatus(id, req)
+  + recordDonation(id, RecordDonationRequest) + getDonations(id, ...)
+}
+class DonationStatisticsController <<@RestController /donation-campaigns/{id}>> {
+  + statistics(id, topLimit) + exportStatistics(id, format)
+  + exportDraft(id, format) + createHandover(id, req) + handovers(id, status)
+}
+class DonationHandoverController <<@RestController /donation-handovers/{id}>> {
+  + get(id) + cancel(id, reason) + export(id, format)
+}
+class MeController <<@RestController /me>> {
+  + getMyDonations(...)
+}
+class DonationCampaignService {
+  + create + update + updateStatus
+  + recordDonation(id, req, actor)   // CampaignClosedException
+  + getMyDonations(user, ...)
+}
+class DonationHandoverService {
+  + statistics(id, top)
+  + create(id, req, actor)   // CampaignNotEnded, HandoverAmountExceeded, NoDonations
+  + cancel(id, reason, actor)
+  + export(id, format, actor)
+}
+class ExportService {
+  + xlsx(doc)
+  + pdf(doc)
+  + docx(doc)
+}
+class ReportAccessLogService {
+  + log(code, action, format, level, params, rows, ...)
+}
+DonationCampaignController --> DonationCampaignService
+DonationStatisticsController --> DonationHandoverService
+DonationHandoverController --> DonationHandoverService
+MeController --> DonationCampaignService
+DonationCampaignService --> DonationCampaignRepository
+DonationCampaignService --> DonationRecordRepository
+DonationHandoverService --> ExportService
+DonationHandoverService --> ReportAccessLogService
+class Db <<NamedParameterJdbcTemplate>>
+DonationHandoverService --> Db : JDBC donation_handover
+DonationCampaignRepository --> DonationCampaign
+DonationRecordRepository --> DonationRecord
+DonationCampaign *-- DonationRecord
+@enduml

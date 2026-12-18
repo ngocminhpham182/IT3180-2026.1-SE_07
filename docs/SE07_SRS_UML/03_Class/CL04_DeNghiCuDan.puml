@@ -1,0 +1,52 @@
+@startuml CL04_DeNghiCuDan
+!include _style.iuml
+show methods
+title Lớp thiết kế – Đề nghị của cư dân và tra cứu cơ quan chức năng (US-05, 06, 07)
+class ResidentRequestController <<@RestController>> {
+  + submitRequest(SubmitResidentRequest)       // POST /me/resident-requests
+  + listMyRequests(...)  + getMyRequest(id)
+  + cancelMyRequest(id)
+  + listAllRequests(...) + getRequestById(id)   // BQT
+  + approveRequest(id, ApproveRequest)
+  + rejectRequest(id, RejectRequest)
+}
+class MeController <<@RestController /me>> {
+  + getMyHousehold()
+}
+class AuthorityController <<@RestController /authority>> {
+  + verify(keyword, searchType)
+  + getHousehold(id)
+  + getResident(id)
+}
+class ResidentRequestService {
+  + getMyHousehold(user): MyHouseholdResponse
+  + submit(user, req)      // PendingRequestExistsException
+  + listMine(...) + getMine(id, user)
+  + cancel(id, user)
+  + listAll(...) + getById(id)
+  + approve(id, req, bqt)  // RequestOutdatedException, gọi ResidentService
+  + reject(id, req, bqt)
+}
+class AuthorityService {
+  + verify(keyword, type): AuthorityVerifyResponse
+  + getHousehold(id) + getResident(id)
+}
+class ResidentService
+class ResidentRequestRepository <<JpaRepository>>
+class ResidentRequestSpecification
+ResidentRequestController --> ResidentRequestService
+MeController --> ResidentRequestService : getMyHousehold(user)
+ResidentRequestService --> ResidentRequestRepository
+ResidentRequestService --> ResidentRepository : tìm hộ của cư dân đăng nhập
+ResidentRequestService --> ResidentMovementRepository
+ResidentRequestService ..> ResidentRequestSpecification
+ResidentRequestService --> ResidentService : createResident / updateResident /\nrecordMovement khi duyệt
+AuthorityController --> AuthorityService
+AuthorityService --> HouseholdRepository
+AuthorityService --> ResidentRepository
+AuthorityService --> ResidentMovementRepository : lịch sử biến động
+class ResidentMovementRepository <<JpaRepository>>
+ResidentRequestRepository --> ResidentRequest
+ResidentRequest --> Household
+ResidentRequest --> Resident
+@enduml

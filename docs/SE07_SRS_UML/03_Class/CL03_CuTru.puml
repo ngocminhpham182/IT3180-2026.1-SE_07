@@ -1,0 +1,62 @@
+@startuml CL03_CuTru
+!include _style.iuml
+show methods
+title Lớp thiết kế – Căn hộ, hộ gia đình, nhân khẩu, biến động, tìm kiếm (US-01..04, US-38)
+class ApartmentController <<@RestController /apartments>> {
+  + createApartment(req) + getApartments(...) + getApartmentById(id) + updateApartment(id, req)
+}
+class HouseholdController <<@RestController /households>> {
+  + createHousehold(CreateHouseholdRequest)
+  + getHouseholds(keyword, status, page, size)
+  + getHouseholdById(id)
+  + updateHousehold(id, req)
+  + changeHouseholdHead(id, ChangeHouseholdHeadRequest)
+  + updateHouseholdStatus(id, req)
+}
+class ResidentController <<@RestController>> {
+  + createResident(householdId, req)
+  + getResidents(householdId)
+  + searchResidents(...)
+  + getResidentById(id)
+  + updateResident(id, req)
+  + deleteResident(id)
+  + recordMovement(id, CreateMovementRequest)
+  + getMovements(id)
+}
+class SearchController <<@RestController /search>> {
+  + search(keyword, type, page, size)
+}
+class ApartmentService
+class HouseholdService {
+  + createHousehold(req, actor)    // tạo hộ + chủ hộ + biến động ban đầu
+  + changeHouseholdHead(id, req)
+  + updateHouseholdStatus(id, req)
+}
+class ResidentService {
+  + createResident(...)
+  + updateResident(...)
+  + deleteResident(id)             // xóa mềm, cấm xóa chủ hộ
+  + recordMovement(id, req, actor)  // PESSIMISTIC_WRITE
+}
+class SearchService
+ApartmentController --> ApartmentService
+HouseholdController --> HouseholdService
+ResidentController --> ResidentService
+SearchController --> SearchService
+ApartmentService --> ApartmentRepository
+HouseholdService --> HouseholdRepository
+HouseholdService --> ApartmentRepository
+HouseholdService --> ResidentRepository
+ResidentService --> ResidentRepository
+ResidentService --> ResidentMovementRepository
+ResidentService --> HouseholdRepository
+SearchService --> HouseholdRepository
+SearchService --> ResidentRepository
+ApartmentRepository --> Apartment
+HouseholdRepository --> Household
+ResidentRepository --> Resident
+ResidentMovementRepository --> ResidentMovement
+Household "0..1" -- "1" Apartment
+Household "1" *-- "1..*" Resident
+Resident "1" *-- "0..*" ResidentMovement
+@enduml

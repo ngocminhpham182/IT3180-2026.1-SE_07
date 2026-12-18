@@ -1,0 +1,32 @@
+@startuml UC04_DongGop_ThuHo
+!include _style.iuml
+title Phân hệ Đóng góp tự nguyện & Thu hộ dịch vụ
+left to right direction
+actor "Ban quản trị" as BQT
+actor "Kế toán" as KT
+actor "Cư dân" as CD
+rectangle BlueMoon {
+  usecase "UC26 Quản lý đợt vận động" as UC26
+  usecase "Mở / đóng đợt" as U261
+  usecase "UC27 Ghi nhận đóng góp" as UC27
+  usecase "UC28 Xem đóng góp của hộ" as UC28
+  usecase "UC29 Cấu hình đơn giá thu hộ\n(điện, nước, internet, gửi xe)" as UC29
+  usecase "UC30 Nhập khoản thu hộ" as UC30
+  usecase "Nhập từ file Excel" as U301
+  usecase "Xóa khoản thu hộ chưa nộp" as U302
+}
+BQT --> UC26
+KT --> UC26 : xem
+CD --> UC26 : xem
+BQT --> UC27
+KT --> UC27
+CD --> UC28
+BQT --> UC29
+KT --> UC29 : xem
+KT --> UC30
+BQT --> UC30
+U261 .> UC26 : <<extend>>
+U301 .> UC30 : <<extend>>
+U302 .> UC30 : <<extend>>
+UC30 ..> UC29 : <<include>>\n(lấy đơn giá)
+@enduml

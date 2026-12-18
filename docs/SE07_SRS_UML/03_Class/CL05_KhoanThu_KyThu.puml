@@ -1,0 +1,58 @@
+@startuml CL05_KhoanThu_KyThu
+!include _style.iuml
+show methods
+title Lớp thiết kế – Khoản thu, tính phí, kỳ thu, lập danh sách (US-12, 13, 14)
+class FeeCategoryController <<@RestController /fee-categories>> {
+  + create(req) + getAll(...) + getById(id) + update(id, req) + updateStatus(id, req)
+}
+class FeeCalculationController <<@RestController /fee-calculation>> {
+  + preview(FeeCalculationPreviewRequest)
+}
+class BillingPeriodController <<@RestController /billing-periods>> {
+  + create(req) + getAll(...) + getById(id) + update(id, req) + delete(id)
+  + updateStatus(id, BillingPeriodStatusRequest)
+  + getReceivables(id, ...)
+}
+class BillingGenerationController <<@RestController>> {
+  + generate(id, dryRun)
+}
+class MonthlyAutoBillingScheduler <<@Component>> {
+  + run()  // cron 0 0 0 1 * *
+}
+class FeeCategoryService
+class FeeCalculationService {
+  + preview(req)  // MissingAreaException, FeeInactiveException
+}
+class BillingPeriodService {
+  + // overlap, closed, generated checks
+}
+class BillingGenerationService {
+  + generate(id, dryRun, actor)
+}
+class MonthlyAutoBillingService {
+  + runForCurrentMonth()
+  + runForMonth(YearMonth)
+}
+class NotificationService
+FeeCategoryController --> FeeCategoryService
+FeeCalculationController --> FeeCalculationService
+BillingPeriodController --> BillingPeriodService
+BillingGenerationController --> BillingGenerationService
+MonthlyAutoBillingScheduler --> MonthlyAutoBillingService
+MonthlyAutoBillingService --> BillingPeriodRepository
+MonthlyAutoBillingService --> ReceivableRepository
+MonthlyAutoBillingService --> NotificationService : sendFeeNotices
+FeeCategoryService --> FeeCategoryRepository
+FeeCategoryService --> ReceivableRepository : kiểm tra đã phát sinh
+FeeCalculationService --> HouseholdRepository
+FeeCalculationService --> FeeCategoryRepository
+BillingPeriodService --> BillingPeriodRepository
+BillingPeriodService --> ReceivableRepository
+BillingGenerationService --> BillingPeriodRepository : findByIdForUpdate
+BillingGenerationService --> ReceivableRepository : countEligibleFees /\ngenerateReceivables (INSERT…SELECT)
+FeeCategoryRepository --> FeeCategory
+BillingPeriodRepository --> BillingPeriod
+ReceivableRepository --> Receivable
+Receivable --> FeeCategory
+Receivable --> BillingPeriod
+@enduml
