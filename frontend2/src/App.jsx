@@ -47,6 +47,9 @@ function Protected({ roles, children }) {
     return <Navigate to="/dang-nhap" state={{ from: location }} replace />;
   if (loading || !user)
     return <div className="boot-loading">Đang xác thực phiên đăng nhập...</div>;
+  // Tài khoản mới tạo hoặc vừa được đặt lại mật khẩu phải đổi mật khẩu trước khi dùng chức năng khác.
+  if (user.mustChangePassword && location.pathname !== "/ho-so")
+    return <Navigate to="/ho-so" replace />;
   if (roles && !roles.some((r) => user.roles?.includes(r)))
     return (
       <div className="forbidden">

@@ -16,7 +16,9 @@ import { validatePassword, validateProfile } from "../utils/validation";
 import { firstRoleName, formatDateTime } from "../utils/format";
 export default function ProfilePage() {
   const { user, updateUser, signOut } = useAuth();
-  const [tab, setTab] = useState("info");
+  // Bắt buộc đổi mật khẩu (tài khoản mới hoặc vừa được đặt lại): mở sẵn tab đổi mật khẩu.
+  const mustChange = Boolean(user?.mustChangePassword);
+  const [tab, setTab] = useState(mustChange ? "password" : "info");
   const [f, setF] = useState({ fullName: "", email: "", phone: "" });
   const [password, setPassword] = useState({
     oldPassword: "",
@@ -141,6 +143,12 @@ export default function ProfilePage() {
             </button>
           </div>
           <section className="panel profile-edit">
+            {mustChange && (
+              <Alert>
+                Bạn đang dùng mật khẩu tạm. Vui lòng đổi mật khẩu để tiếp tục
+                sử dụng hệ thống.
+              </Alert>
+            )}
             {message && <Alert>{message}</Alert>}
             {success && <Alert tone="success">{success}</Alert>}
             {tab === "info" ? (

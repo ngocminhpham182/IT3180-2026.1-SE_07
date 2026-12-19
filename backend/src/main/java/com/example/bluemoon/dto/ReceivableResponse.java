@@ -22,9 +22,9 @@ public record ReceivableResponse(
         BigDecimal outstanding
 ) {
     public static ReceivableResponse from(Receivable r) {
-        BigDecimal paidAmount = BigDecimal.ZERO;
+        BigDecimal paidAmount = r.getPaidAmount() != null ? r.getPaidAmount() : BigDecimal.ZERO;
         BigDecimal due = r.getAmountDue() != null ? r.getAmountDue() : BigDecimal.ZERO;
-        BigDecimal outstanding = due.subtract(paidAmount);
+        BigDecimal outstanding = due.subtract(paidAmount).max(BigDecimal.ZERO);
 
         return new ReceivableResponse(
                 r.getId(),

@@ -296,10 +296,7 @@ public class UserService {
         }
 
         // Username của người đang thực hiện request
-        String currentUsername = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
+        String currentUsername = currentUsername();
 
         boolean isCurrentUser = user.getUsername()
                 .equalsIgnoreCase(currentUsername);
@@ -353,10 +350,7 @@ public class UserService {
                         )
                 );
 
-        String currentUsername = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
+        String currentUsername = currentUsername();
 
         boolean isCurrentUser = user.getUsername()
                 .equalsIgnoreCase(currentUsername);
@@ -386,10 +380,7 @@ public class UserService {
                         )
                 );
 
-        String currentUsername = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
+        String currentUsername = currentUsername();
 
         // BQT không được reset password của chính mình
         if (user.getUsername().equalsIgnoreCase(currentUsername)) {
@@ -481,5 +472,24 @@ public class UserService {
                 );
 
         return toUserResponse(user);
+    }
+
+    /**
+     * Username của người đang gọi API. Principal do JwtAuthenticationFilter đặt là AppUser,
+     * nên không dùng Authentication.getName() (trả về toString của AppUser).
+     */
+    private String currentUsername() {
+        Authentication authentication = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (authentication == null) {
+            return null;
+        }
+
+        Object principal = authentication.getPrincipal();
+        return (principal instanceof AppUser appUser)
+                ? appUser.getUsername()
+                : authentication.getName();
     }
 }

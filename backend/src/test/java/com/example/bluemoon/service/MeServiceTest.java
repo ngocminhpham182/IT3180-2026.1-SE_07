@@ -158,4 +158,36 @@ class MeServiceTest {
         ));
         verify(userRepository, never()).save(any());
     }
+
+    @Test
+    void updateUserStatus_rejectsLockingOwnAccount() {
+        when(userRepository.findById(10L)).thenReturn(Optional.of(currentUser));
+
+        assertThrows(
+                com.example.bluemoon.exception.SelfLockoutException.class,
+                () -> userService.updateUserStatus(
+                        10L,
+                        new com.example.bluemoon.dto.UpdateUserStatusRequest(false)
+                )
+        );
+
+        assertTrue(currentUser.isActive());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void resetPassword_rejectsResettingOwnPassword() {
+        when(userRepository.findById(10L)).thenReturn(Optional.of(currentUser));
+
+        assertThrows(
+                com.example.bluemoon.exception.SelfResetNotAllowedException.class,
+                () -> userService.resetPassword(
+                        10L,
+                        new com.example.bluemoon.dto.ResetPasswordRequest("NewPass@123")
+                )
+        );
+
+        assertTrue(passwordEncoder.matches("OldPass@123", currentUser.getPasswordHash()));
+        verify(userRepository, never()).save(any());
+    }
 }
