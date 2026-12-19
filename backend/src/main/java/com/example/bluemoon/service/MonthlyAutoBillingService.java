@@ -49,6 +49,7 @@ public class MonthlyAutoBillingService {
     private final NotificationBatchRepository notificationBatchRepository;
     private final AppUserRepository appUserRepository;
     private final NotificationService notificationService;
+    private final ParkingBillingService parkingBillingService;
     private final Clock clock;
 
     public record AutoBillingResult(
@@ -126,6 +127,9 @@ public class MonthlyAutoBillingService {
                 billingPeriodRepository.saveAndFlush(period);
                 log.info("Đã tự động lập {} khoản phải thu (Phí quản lý & Phí dịch vụ chung cư) cho kỳ {}.",
                         receivablesGenerated, period.getCode());
+                // US-28: lập phí gửi xe trước khi phát thông báo để số tiền trong thông báo đã gồm phí gửi xe.
+                log.info("Phí gửi xe tự động kỳ {}: {}", period.getCode(),
+                        parkingBillingService.generateLenient(period.getId(), actor));
             } else {
                 log.warn("Không có khoản phải thu nào được lập cho kỳ {} (kiểm tra trạng thái hộ và diện tích căn hộ).",
                         period.getCode());

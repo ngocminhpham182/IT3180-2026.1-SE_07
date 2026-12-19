@@ -1,12 +1,12 @@
 package com.example.bluemoon.service;
 
 import com.example.bluemoon.dto.UtilityChargeBatchRequest;
+import com.example.bluemoon.exception.ApiBusinessException;
 import com.example.bluemoon.exception.AppValidationException;
 import com.example.bluemoon.model.AppUser;
 import com.example.bluemoon.model.enums.UtilityInputMode;
 import com.example.bluemoon.model.enums.UtilityServiceType;
 import com.example.bluemoon.model.enums.VehicleType;
-import com.example.bluemoon.repository.AppUserRepository;
 import com.example.bluemoon.support.Db;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,10 +36,22 @@ public class ParkingBillingService {
 
     private final Db db;
     private final UtilityChargeService utilityChargeService;
-    private final AppUserRepository appUserRepository;
 
     @Transactional
     public Map<String, Object> generate(Long periodId, AppUser actor) {
+        return generate(periodId, actor, false);
+    }
+
+    /**
+     * Dùng trong tác vụ đầu tháng, chạy chung transaction với việc lập kỳ thu: lỗi nghiệp vụ của
+     * một hộ (ví dụ khoản đã có tiền nộp) chỉ bị bỏ qua và ghi log, không làm hỏng cả kỳ.
+     */
+    @Transactional
+    public Map<String, Object> generateLenient(Long periodId, AppUser actor) {
+        return generate(periodId, actor, true);
+    }
+
+    private Map<String, Object> generate(Long periodId, AppUser actor, boolean lenient) {
         // Kiểm tra kỳ thu tồn tại và đang mở trước, kể cả khi chưa loại xe nào có đơn giá.
         Map<String, Object> period = utilityChargeService.loadPeriod(periodId, true);
         utilityChargeService.requireOpen(period);
@@ -48,6 +60,7 @@ public class ParkingBillingService {
         int updated = 0;
         int unchanged = 0;
         int skippedPaid = 0;
+        int failed = 0;
         BigDecimal totalAmount = BigDecimal.ZERO;
         List<String> skippedServiceTypes = new ArrayList<>();
         Map<String, String> errors = new LinkedHashMap<>();
@@ -98,12 +111,22 @@ public class ParkingBillingService {
                 Long householdId = Db.longValue(row.get("householdId"));
                 UtilityChargeBatchRequest.Item item = new UtilityChargeBatchRequest.Item(
                         householdId, null, count, null, null, null, AUTO_NOTE, null);
-                UtilityChargeService.Computed computed = utilityChargeService.compute(
-                        ctx, item, serviceType.name() + "[" + householdId + "].", errors, false);
-                if (computed == null) {
+                Map<String, Object> saved;
+                try {
+                    UtilityChargeService.Computed computed = utilityChargeService.compute(
+                            ctx, item, serviceType.name() + "[" + householdId + "].", errors, false);
+                    if (computed == null) {
+                        continue;
+                    }
+                    saved = utilityChargeService.persist(ctx, computed);
+                } catch (ApiBusinessException | AppValidationException e) {
+                    if (!lenient) {
+                        throw e;
+                    }
+                    failed++;
+                    log.warn("Bỏ qua phí gửi xe {} của hộ {}: {}", serviceType, householdId, e.getMessage());
                     continue;
                 }
-                Map<String, Object> saved = utilityChargeService.persist(ctx, computed);
                 totalAmount = totalAmount.add(Db.decimal(saved.get("amount")));
                 if (exists) {
                     updated++;
@@ -113,7 +136,11 @@ public class ParkingBillingService {
             }
         }
         if (!errors.isEmpty()) {
-            throw new AppValidationException(errors);
+            if (!lenient) {
+                throw new AppValidationException(errors);
+            }
+            failed += errors.size();
+            log.warn("Bỏ qua {} dòng phí gửi xe không hợp lệ: {}", errors.size(), errors);
         }
 
         Map<String, Object> data = new LinkedHashMap<>();
@@ -123,22 +150,10 @@ public class ParkingBillingService {
         data.put("updatedCount", updated);
         data.put("unchangedCount", unchanged);
         data.put("skippedPaidCount", skippedPaid);
+        data.put("failedCount", failed);
         data.put("skippedServiceTypes", skippedServiceTypes);
         data.put("totalAmount", totalAmount);
         return data;
     }
 
-    /** Dùng cho tác vụ đầu tháng: người thực hiện là tài khoản BQT (hoặc Kế toán) đang hoạt động đầu tiên. */
-    @Transactional
-    public Map<String, Object> generateAsSystem(Long periodId) {
-        List<AppUser> actors = appUserRepository.findActiveByRoleCode("BQT");
-        if (actors.isEmpty()) {
-            actors = appUserRepository.findActiveByRoleCode("ACCOUNTANT");
-        }
-        if (actors.isEmpty()) {
-            log.warn("Bỏ qua tính phí gửi xe tự động: không có tài khoản BQT/Kế toán đang hoạt động.");
-            return Map.of();
-        }
-        return generate(periodId, actors.get(0));
-    }
 }

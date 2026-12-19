@@ -43,6 +43,8 @@ class MonthlyAutoBillingServiceTest {
     private AppUserRepository appUserRepository;
     @Mock
     private NotificationService notificationService;
+    @Mock
+    private ParkingBillingService parkingBillingService;
 
     private Clock clock;
     private MonthlyAutoBillingService service;
@@ -58,6 +60,7 @@ class MonthlyAutoBillingServiceTest {
                 notificationBatchRepository,
                 appUserRepository,
                 notificationService,
+                parkingBillingService,
                 clock
         );
         bqtUser = new AppUser();
@@ -126,7 +129,10 @@ class MonthlyAutoBillingServiceTest {
         verify(receivableRepository).generateReceivablesForFeeCategories(eq(50L), eq(1L), feeIdsCaptor.capture());
         assertEquals(List.of(1L, 2L), feeIdsCaptor.getValue());
 
-        verify(notificationService).sendFeeNotices(eq(50L), any(FeeNoticeRequest.class), eq(bqtUser));
+        // Phí gửi xe phải được lập trước khi phát thông báo thu phí.
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(parkingBillingService, notificationService);
+        order.verify(parkingBillingService).generateLenient(50L, bqtUser);
+        order.verify(notificationService).sendFeeNotices(eq(50L), any(FeeNoticeRequest.class), eq(bqtUser));
     }
 
     @Test

@@ -116,6 +116,15 @@ public class UtilityRateService {
             }
         }
 
+        // Khoản phải thu là duy nhất theo (hộ, danh mục phí, kỳ): hai dịch vụ chung một danh mục thì
+        // khoản lưu sau ghi đè số tiền của khoản lưu trước, nên mỗi dịch vụ phải có danh mục riêng.
+        if (request.feeCategoryId() != null && db.count("""
+                SELECT COUNT(*) FROM utility_rate
+                WHERE fee_category_id = :feeCategoryId AND service_type <> :serviceType
+                """, Map.of("feeCategoryId", request.feeCategoryId(), "serviceType", serviceType.name())) > 0) {
+            errors.putIfAbsent("feeCategoryId",
+                    "Danh mục này đã dùng cho dịch vụ thu hộ khác, hãy chọn danh mục riêng cho từng dịch vụ");
+        }
         if (!errors.isEmpty()) {
             throw new AppValidationException(errors);
         }

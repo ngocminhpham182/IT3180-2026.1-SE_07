@@ -1117,6 +1117,13 @@ class ReportingApiIntegrationTest {
                 """);
         long parkingFee = id("SELECT id FROM fee_category WHERE code = 'GUIXE'");
         jdbc.update("UPDATE utility_rate SET fee_category_id = ? WHERE service_type = 'PARKING_MOTORBIKE'", parkingFee);
+        // Mỗi dịch vụ thu hộ phải có danh mục phí riêng, nếu không khoản phải thu ghi đè lẫn nhau.
+        mvc.perform(put("/utility-rates/PARKING_CAR").with(as("bqt")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"feeCategoryId\": " + parkingFee + ", \"inputMode\": \"QUANTITY\", "
+                                + "\"pricingModel\": \"FLAT\", \"unitPrice\": 1200000, \"unitLabel\": \"xe\", "
+                                + "\"vatRate\": 0, \"isActive\": true}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.feeCategoryId", containsString("dịch vụ thu hộ khác")));
         long vehicleId = id("SELECT id FROM vehicle WHERE vehicle_type = 'MOTORBIKE' AND status = 'PENDING'");
         String review = "/vehicles/" + vehicleId + "/status";
         String generate = "/billing-periods/" + periodCurrent + "/utility-charges/parking/generate";

@@ -1,7 +1,6 @@
 package com.example.bluemoon.config;
 
 import com.example.bluemoon.service.MonthlyAutoBillingService;
-import com.example.bluemoon.service.ParkingBillingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Component;
 public class MonthlyAutoBillingScheduler {
 
     private final MonthlyAutoBillingService monthlyAutoBillingService;
-    private final ParkingBillingService parkingBillingService;
 
     @Scheduled(cron = "${bluemoon.auto-billing.cron:0 0 0 1 * *}", zone = "Asia/Ho_Chi_Minh")
     public void runMonthlyBilling() {
@@ -30,14 +28,5 @@ public class MonthlyAutoBillingScheduler {
                 result.periodCreated(),
                 result.receivablesGenerated(),
                 result.notificationsSent());
-        // US-28: phí gửi xe chạy ở transaction riêng để lỗi cấu hình đơn giá không làm hỏng kỳ thu vừa lập.
-        if (result.billingPeriodId() != null && result.receivablesGenerated() > 0) {
-            try {
-                log.info("Phí gửi xe tự động kỳ {}: {}", result.periodCode(),
-                        parkingBillingService.generateAsSystem(result.billingPeriodId()));
-            } catch (RuntimeException ex) {
-                log.warn("Không lập được phí gửi xe tự động kỳ {}: {}", result.periodCode(), ex.getMessage());
-            }
-        }
     }
 }
