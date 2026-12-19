@@ -23,14 +23,18 @@ class DonationCampaignService {
 }
 class DonationHandoverService {
   + statistics(id, top)
-  + create(id, req, actor)   // CampaignNotEnded, HandoverAmountExceeded, NoDonations
+  + exportStatistics(id, format, actor) + exportDraft(id, format, actor)
+  + create(id, req, actor)   // NoDonations, CampaignNotEnded, HandoverAmountExceeded
+  + list(id, status) + get(handoverId)
   + cancel(id, reason, actor)
   + export(id, format, actor)
 }
 class ExportService {
-  + xlsx(doc)
-  + pdf(doc)
-  + docx(doc)
+  + render(ReportDocument, ExportFormat): byte[]
+  + checkRowLimit(long)   // ReportTooLargeException
+  - xlsx(doc)
+  - pdf(doc)
+  - docx(doc)
 }
 class ReportAccessLogService {
   + log(code, action, format, level, params, rows, ...)
@@ -41,10 +45,12 @@ DonationHandoverController --> DonationHandoverService
 MeController --> DonationCampaignService
 DonationCampaignService --> DonationCampaignRepository
 DonationCampaignService --> DonationRecordRepository
+DonationCampaignService --> MeFinanceService : resolveLinkedHousehold
 DonationHandoverService --> ExportService
 DonationHandoverService --> ReportAccessLogService
-class Db <<NamedParameterJdbcTemplate>>
+class Db <<@Component (NamedParameterJdbcTemplate)>>
 DonationHandoverService --> Db : JDBC donation_handover
+ReportAccessLogService --> Db : INSERT report_access_log
 DonationCampaignRepository --> DonationCampaign
 DonationRecordRepository --> DonationRecord
 DonationCampaign *-- DonationRecord

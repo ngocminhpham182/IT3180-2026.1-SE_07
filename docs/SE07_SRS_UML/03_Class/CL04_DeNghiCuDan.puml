@@ -40,7 +40,7 @@ ResidentRequestService --> ResidentRequestRepository
 ResidentRequestService --> ResidentRepository : tìm hộ của cư dân đăng nhập
 ResidentRequestService --> ResidentMovementRepository
 ResidentRequestService ..> ResidentRequestSpecification
-ResidentRequestService --> ResidentService : createResident / updateResident /\nrecordMovement khi duyệt
+ResidentRequestService --> ResidentService : createResident / recordMovement khi duyệt\n(PROFILE_UPDATE sửa trực tiếp qua ResidentRepository)
 AuthorityController --> AuthorityService
 AuthorityService --> HouseholdRepository
 AuthorityService --> ResidentRepository

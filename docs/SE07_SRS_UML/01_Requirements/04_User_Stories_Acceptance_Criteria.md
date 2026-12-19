@@ -91,8 +91,8 @@ As a cư dân, I want to gửi tờ khai tạm vắng, tạm trú trực tuyến
 
 As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư trú của cư dân ở chế độ chỉ xem khi được cấp quyền, so that phục vụ quản lý nhân khẩu và đảm bảo an ninh trật tự.
 
-- Epic EP-01, nguồn RAW-046, RAW-047, RAW-050, RAW-056, phiên bản v1.0, Sprint 2.
-- Thay đổi: AC4 (ghi log mỗi lần cơ quan chức năng xem) chưa có trong AuthorityService; cần bổ sung ghi vào report_access_log.
+- Epic EP-01, nguồn RAW-033, RAW-046, RAW-047, RAW-050, RAW-056, phiên bản v1.0, Sprint 2.
+- Thay đổi: AC4 (ghi log mỗi lần cơ quan chức năng xem) chưa có trong AuthorityService; cần bổ sung ghi vào report_access_log. Đồng bộ nguồn với Client wishlist: thêm RAW-033.
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
@@ -106,21 +106,21 @@ As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư t
 As a người dùng, I want to đăng nhập bằng tài khoản và mật khẩu được cấp, so that bảo vệ thông tin và chỉ người có thẩm quyền mới truy cập được hệ thống.
 
 - Epic EP-02, nguồn RAW-015, đề bài, phiên bản v1.0, Sprint 1.
-- Thay đổi: Giữ nguyên.
+- Thay đổi: Sửa AC3 cho khớp mã nguồn: tài khoản không tồn tại, bị khóa hay sai mật khẩu đều nhận cùng một thông báo; chưa có khóa tạm thời sau nhiều lần sai (NFR-07, BL-04).
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
 | AC1 | Thành công | Đăng nhập thành công | Người dùng có tài khoản hợp lệ, không bị khóa. | Nhập đúng tài khoản, mật khẩu và nhấn “Đăng nhập”. | Hệ thống cho phép đăng nhập và chuyển vào giao diện đúng vai trò. | Đáp ứng |
 | AC2 | Thất bại | Đăng nhập thất bại | Tài khoản tồn tại. | Nhập sai mật khẩu. | Hệ thống từ chối và báo “Sai tài khoản hoặc mật khẩu”. | Đáp ứng |
-| AC3 | Không đủ điều kiện | Không xác thực được người dùng | Tài khoản không tồn tại hoặc bị khóa. | Người dùng đăng nhập. | Hệ thống từ chối và thông báo tài khoản bị khóa tạm thời (hoặc không hợp lệ). | Đáp ứng |
+| AC3 | Không đủ điều kiện | Không xác thực được người dùng | Tài khoản không tồn tại hoặc bị khóa. | Người dùng đăng nhập. | Hệ thống từ chối với cùng thông báo “Sai tài khoản hoặc mật khẩu”, không tiết lộ tài khoản có tồn tại hay đang bị khóa. | Đáp ứng |
 | AC4 | Hệ thống | Nhận diện đúng người dùng | Hệ thống nhận yêu cầu đăng nhập bằng mật khẩu. | Đối chiếu mật khẩu với thông tin xác thực (mật khẩu đã băm) của tài khoản. | Hệ thống xác định đúng tài khoản liên kết và chỉ xác thực thành công khi kết quả đối chiếu khớp. | Đáp ứng |
 
 ### US-09 · F02.2 · Must · Hoàn thành
 
 As a ban quản trị, I want to cấp tài khoản, gán vai trò, khóa/mở khóa và đặt lại mật khẩu, so that mỗi cá nhân chỉ thao tác trong phạm vi trách nhiệm được giao.
 
-- Epic EP-02, nguồn RAW-015, RAW-016, RAW-056, phiên bản v1.0, Sprint 1.
-- Thay đổi: Bổ sung khóa/mở khóa và đặt lại mật khẩu (có trong UserController).
+- Epic EP-02, nguồn RAW-015, RAW-050, RAW-056, phiên bản v1.0, Sprint 1.
+- Thay đổi: Bổ sung khóa/mở khóa và đặt lại mật khẩu (có trong UserController). Đồng bộ nguồn với Client wishlist: thêm RAW-050, bỏ RAW-016 (nhu cầu tự sửa hồ sơ thuộc US-10).
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
@@ -163,8 +163,8 @@ As a kế toán hoặc ban quản trị, I want to tạo khoản thu bắt buộ
 
 As a kế toán, I want hệ thống tự động tính phí dịch vụ và phí quản lý theo diện tích từng căn hộ, so that loại bỏ công đoạn tính toán thủ công và tránh nhầm lẫn số liệu.
 
-- Epic EP-03, nguồn RAW-018, RAW-019, RAW-043, đề bài, phiên bản v1.0, Sprint 1.
-- Thay đổi: Sửa nguồn RAW cho đúng RawLog.
+- Epic EP-03, nguồn RAW-018, RAW-019, RAW-039, RAW-043, đề bài, phiên bản v1.0, Sprint 1.
+- Thay đổi: Sửa nguồn RAW cho đúng RawLog. Đồng bộ nguồn với Client wishlist: thêm RAW-039.
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
@@ -269,6 +269,7 @@ As a ban quản trị, I want to kiểm tra sao kê ngân hàng và xác nhận 
 
 - Epic EP-05, nguồn RAW-011, RAW-038, RAW-068, phiên bản v2.0, Chưa xếp.
 - Thay đổi: Có trong sheet User Story nhưng thiếu trong backlog; mã nguồn mới có PaymentMethod.TRANSFER, chưa có API xác nhận. Đưa vào backlog v2.0.
+- Acceptance criteria: chưa viết; sẽ bổ sung khi US được xếp vào sprint.
 
 ### US-24 · F06.1 · Should · Hoàn thành
 
@@ -333,6 +334,7 @@ As a ban quản trị, I want to quản lý phương tiện đăng ký của t�
 
 - Epic EP-07, nguồn RAW-006, đề bài, phiên bản v2.0, Chưa xếp.
 - Thay đổi: Có trong sheet User Story nhưng thiếu trong backlog. Hiện phí gửi xe được thu qua US-29 (nhập số lượng xe theo kỳ); chưa có danh mục phương tiện.
+- Acceptance criteria: chưa viết; sẽ bổ sung khi US được xếp vào sprint.
 
 ### US-29 · F07.2 · Should · Hoàn thành
 
@@ -398,8 +400,8 @@ As a ban quản trị, I want to tiếp nhận và cập nhật tiến độ x�
 
 As a cư dân, I want to gửi góp ý, khiếu nại hoặc đánh giá dịch vụ vận hành (kèm ảnh) và nhận phản hồi; ban quản trị tiếp nhận, phản hồi và cập nhật trạng thái xử lý, so that Ban quản trị lắng nghe và nâng cao chất lượng phục vụ.
 
-- Epic EP-08, nguồn RAW-009, RAW-017, RAW-058, phiên bản v1.0 (đưa sớm từ v3.0), Sprint 2.
-- Thay đổi: Bản gốc ghi “cư dân hoặc ban quản trị” gửi góp ý; API /me/feedbacks chỉ mở cho RESIDENT nên BQT/Kế toán chưa gửi được. Bổ sung phần BQT xử lý (đã làm).
+- Epic EP-08, nguồn RAW-007, RAW-009, RAW-017, RAW-058, RAW-061, RAW-072, phiên bản v1.0 (đưa sớm từ v3.0), Sprint 2.
+- Thay đổi: Bản gốc ghi “cư dân hoặc ban quản trị” gửi góp ý; API /me/feedbacks chỉ mở cho RESIDENT nên BQT/Kế toán chưa gửi được. Bổ sung phần BQT xử lý (đã làm). Đồng bộ nguồn với Client wishlist: thêm RAW-007, RAW-061 (đáp ứng tạm phần khiếu nại, theo dõi xử lý) và RAW-072.
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
@@ -458,8 +460,8 @@ As a ban quản trị, I want to thống kê khoản đóng góp theo đợt và
 
 As a cơ quan chức năng hoặc ban quản trị, I want to xem và xuất báo cáo cư trú, biến động và PCCC theo hộ, tầng, so that phục vụ quản lý cư trú, PCCC.
 
-- Epic EP-09, nguồn RAW-033, RAW-047, RAW-048, RAW-055, phiên bản v1.0, Sprint 2.
-- Thay đổi: Bổ sung báo cáo biến động và PCCC; BQT cũng được xem (SecurityConfig).
+- Epic EP-09, nguồn RAW-033, RAW-047, RAW-048, RAW-055, RAW-056, phiên bản v1.0, Sprint 2.
+- Thay đổi: Bổ sung báo cáo biến động và PCCC; BQT cũng được xem (SecurityConfig). Đồng bộ nguồn với Client wishlist: thêm RAW-056.
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|

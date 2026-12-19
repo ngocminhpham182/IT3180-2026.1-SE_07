@@ -2,7 +2,7 @@
 
 > Bản rà soát ngày 18/12/2026, đối chiếu với mã nguồn nhánh `sprint_1` (commit 48cf62c).
 > - 10.1 – 10.19 giữ nguyên từ `docs/UML/SequenceDiagram.md` (bản gốc không bị sửa), riêng **10.1** (điều hướng về dashboard `/`) và **10.6** (chọn căn hộ từ danh mục, kiểm tra căn hộ đã có hộ) đã được sửa cho khớp code.
-> - 10.20 – 10.37 là các luồng mới của Sprint 2, đánh số trùng với activity diagram 9.20 – 9.37.
+> - 10.20 – 10.37 là các luồng mới của Sprint 2, đánh số trùng với activity diagram 9.20 – 9.37. 10.38 (tổng quan thu phí, US-34) bổ sung sau, tương ứng phần "Tổng quan" của activity 9.34.
 > - SD-02 (10.2) là luồng xác thực JWT dùng chung, các sơ đồ khác không vẽ lại bước này.
 > - Ảnh PNG của từng sơ đồ nằm trong thư mục `png/` cùng cấp.
 
@@ -45,12 +45,13 @@
 | 10.35 | Cơ quan chức năng tra cứu xác thực cư trú (US-07) |
 | 10.36 | Báo cáo cư trú, biến động, PCCC (US-37) |
 | 10.37 | Tự động lập kỳ thu hằng tháng |
+| 10.38 | Tổng quan thu phí (US-34) |
 
 ### 10.1 Đăng nhập và khởi tạo phiên
 
 *Mã nguồn:* LoginPage.jsx · AuthContext.login() · AuthController.login() · AuthService.login() · JwtService.generateToken() · MeController.getMe() · UserService.getMe()
 
-POST /auth/login là endpoint duy nhất permitAll. Sau khi nhận token, FE gọi thêm GET /me để lấy hồ sơ đầy đủ (kèm householdId) trước khi coi là đăng nhập thành công.
+POST /auth/login là endpoint nghiệp vụ duy nhất permitAll (ngoài GET /health và các request OPTIONS). Sau khi nhận token, FE gọi thêm GET /me để lấy hồ sơ đầy đủ (kèm householdId) trước khi coi là đăng nhập thành công.
 
 ```mermaid
 sequenceDiagram
@@ -448,7 +449,7 @@ sequenceDiagram
         participant MR as ResidentMovement<br/>Repository
     end
 
-    FE->>C: GET /apartments (tải danh mục căn hộ để chọn — xem SD 10.20)
+    Note over FE: Tải danh mục căn hộ để chọn: GET /apartments<br/>(ApartmentController, xem SD 10.20)
     U->>FE: Nhập mã hộ, chọn căn hộ, nhập thông tin chủ hộ, bấm Lưu
     FE->>FE: validateHousehold(form, creating = true)
     FE->>+C: POST /households
@@ -459,14 +460,14 @@ sequenceDiagram
         S--xGEH: throw IllegalArgumentException
         GEH-->>FE: 400 VALIDATION_ERROR
     end
-    S->>HR: existsByHouseholdCodeAndDeletedAtIsNull(code)
-    HR-->>S: boolean
     S->>AR: findById(apartmentId)
     break Không có căn hộ
         S--xGEH: throw ResourceNotFoundException
         GEH-->>FE: 404 NOT_FOUND (Không tìm thấy căn hộ)
     end
-    S->>HR: Căn hộ đã có hộ gia đình (chưa xóa)?
+    S->>HR: existsByHouseholdCode(code)
+    HR-->>S: boolean
+    S->>HR: existsByApartment_Id(apartmentId)
     HR-->>S: boolean (trùng → "Căn hộ này đã có hộ gia đình sinh sống")
     opt Chủ hộ có CCCD/CMND
         S->>RR: existsByIdentityNumberAndDeletedAtIsNull(identityNumber)
@@ -1521,12 +1522,12 @@ sequenceDiagram
 
 ### 10.21 Thu tiền mặt và lập phiếu thu (US-15)
 
-*Mã nguồn:* CashPaymentPage.jsx · PaymentController.payCash() · PaymentService.payCash() — ACCOUNTANT
+*Mã nguồn:* CashPaymentPage.jsx · PaymentController.payCash() · PaymentService.payCash() — ACCOUNTANT, BQT
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Kế toán
+    actor U as Kế toán / BQT
     box rgb(231,246,238) Frontend · React
         participant FE as CashPaymentPage
     end
@@ -1540,15 +1541,19 @@ sequenceDiagram
         participant RR as ReceivableRepository
         participant PR as PaymentReceiptRepository
     end
-    U->>FE: Chọn hộ và kỳ thu
+    U->>FE: Chọn hộ (HouseholdPicker)
     FE->>+DC: GET /households/{id}/debt-details
-    DC-->>-FE: Các khoản còn nợ (kèm version)
-    U->>FE: Chọn khoản, nhập số tiền, ngày thu, người nộp
-    FE->>+C: POST /payments/cash {householdId, paymentDate, items[receivableId, amount, expectedVersion]}
+    DC-->>-FE: Các khoản còn nợ của hộ ở mọi kỳ (kèm version)
+    U->>FE: Chọn khoản, nhập số tiền, ngày thu, ghi chú
+    FE->>+C: POST /payments/cash {householdId, paymentDate, note, items[receivableId, amount, expectedVersion]}
     C->>+S: payCash(request, currentUser)
-    S->>S: Kiểm tra ngày thu không ở tương lai, không trùng receivableId
-    S->>HR: findById(householdId)
-    HR-->>S: Household
+    S->>S: Kiểm tra ngày thu không ở tương lai, không trùng receivableId (400)
+    S->>HR: findByIdAndDeletedAtIsNull(householdId)
+    HR-->>S: Optional Household
+    break Không tìm thấy hộ
+        S-->>C: ResourceNotFoundException
+        C-->>FE: 404 NOT_FOUND
+    end
     break Hộ không ACTIVE
         S-->>C: HouseholdInactiveException
         C-->>FE: 422 HOUSEHOLD_INACTIVE
@@ -1556,13 +1561,13 @@ sequenceDiagram
     loop Từng receivableId theo thứ tự tăng dần
         S->>RR: findByIdForUpdate(id) (SELECT … FOR UPDATE)
         RR-->>S: Receivable (đã khóa)
-        S->>S: Thuộc hộ? Kỳ chưa CLOSED? version == expectedVersion?<br/>outstanding > 0? 0 < amount ≤ outstanding?
+        S->>S: Thuộc hộ? Kỳ chưa CLOSED? version == expectedVersion?<br/>outstanding > 0? amount (làm tròn) > 0 và ≤ outstanding?
+        break Khoản vi phạm
+            S-->>C: 400 VALIDATION_ERROR / 422 PERIOD_CLOSED / 409 VERSION_CONFLICT<br/>409 RECEIVABLE_ALREADY_PAID / 422 INVALID_PAYMENT_AMOUNT
+            C-->>FE: ApiErrorResponse, cả giao dịch rollback
+        end
+        S->>RR: saveAndFlush(paidAmount mới, status PAID / PARTIALLY_PAID)
     end
-    break Có khoản vi phạm
-        S-->>C: VERSION_CONFLICT (409) / RECEIVABLE_ALREADY_PAID (409)<br/>INVALID_PAYMENT_AMOUNT (422) / PERIOD_CLOSED (422)
-        C-->>FE: ApiErrorResponse, cả giao dịch rollback
-    end
-    S->>RR: Cập nhật paidAmount, status PAID / PARTIALLY_PAID
     S->>PR: save(PaymentReceipt CASH + các PaymentReceiptDetail)
     PR-->>S: PaymentReceipt
     S-->>-C: CashPaymentResponse
@@ -1602,9 +1607,9 @@ sequenceDiagram
         FE-->>U: Thẻ tổng quan và bảng công nợ
     end
     opt Xem chi tiết một hộ
-        FE->>C: GET /households/{id}/debt-details?periodId
-        C->>S: getHouseholdDebtDetails
-        S-->>C: Các khoản và phiếu thu
+        FE->>C: GET /households/{id}/debt-details?billingPeriodId&status
+        C->>S: getHouseholdDebtDetails(id, billingPeriodId, status)
+        S-->>C: Các khoản phải thu của hộ (đã thu, còn nợ, quá hạn, version)
         C-->>FE: 200
     end
 ```
@@ -1623,7 +1628,7 @@ sequenceDiagram
     participant H as ResidentRepository
     participant DB as PostgreSQL
     U->>FE: Mở /cong-no-cua-toi
-    FE->>C: GET /me/receivables/summary, /me/receivables, /me/payments
+    FE->>C: GET /me/receivables/summary, /me/receivables?billingPeriodId&status, /me/payments?year
     C->>S: getMyReceivablesSummary / getMyReceivables / getMyPayments(currentUser)
     S->>H: resolveLinkedHousehold: findByIdAndDeletedAtIsNull(residentId)
     alt Tài khoản không gắn nhân khẩu / hộ
@@ -1637,6 +1642,21 @@ sequenceDiagram
         S-->>C: Response
         C-->>FE: 200 ApiResponse
         FE-->>U: Tổng còn nợ, khoản theo kỳ, lịch sử phiếu thu
+    end
+    opt Mở một phiếu thu
+        FE->>C: GET /me/payments/{id}
+        C->>S: getMyPaymentById(currentUser, id)
+        S->>DB: findByIdAndHouseholdIdWithDetails(id, hộ của tài khoản)
+        alt Phiếu thuộc hộ khác
+            S-->>C: AccessDeniedException
+            C-->>FE: 403 FORBIDDEN
+        else Phiếu không tồn tại
+            S-->>C: ResourceNotFoundException
+            C-->>FE: 404 NOT_FOUND
+        else Thuộc hộ mình
+            S-->>C: PaymentReceiptDetailResponse
+            C-->>FE: 200 ApiResponse
+        end
     end
 ```
 
@@ -1663,6 +1683,12 @@ sequenceDiagram
         S-->>C: ForbiddenException
         C-->>FE: 403 FORBIDDEN
     end
+    S->>S: resolvePeriod(periodId, household)
+    alt periodId truyền lên không tồn tại
+        S-->>C: ResourceNotFoundException
+        C-->>FE: 404 NOT_FOUND
+    end
+    Note over S: Không truyền kỳ: lấy kỳ OPEN gần nhất có khoản của hộ<br/>(không có kỳ nào → allPaid = true)
     S->>D: getHouseholdDue(periodId, household)
     D-->>S: outstandingAmount
     alt Không còn nợ
@@ -1675,7 +1701,7 @@ sequenceDiagram
             S-->>C: ResourceNotFoundException
             C-->>FE: 404 NOT_FOUND
         else Có cấu hình
-            S->>S: buildTransferSyntax(mẫu, mã hộ, mã kỳ)
+            S->>S: buildTransferSyntax(mẫu, số căn hộ / mã hộ, mã kỳ)
             S-->>C: Số tiền, ngân hàng, số TK, QR, nội dung CK
             C-->>FE: 200
             FE-->>U: Hiển thị QR và nút sao chép nội dung
@@ -1717,7 +1743,7 @@ sequenceDiagram
 
 ### 10.26 Lập biên bản bàn giao tiền đóng góp (US-36)
 
-*Mã nguồn:* DonationStatisticsPage.jsx · DonationStatisticsController · DonationHandoverService · export (POI / OpenPDF)
+*Mã nguồn:* DonationStatisticsPage.jsx · DonationStatisticsController.createHandover() · DonationHandoverController.export() · DonationHandoverService · ExportService (POI / OpenPDF)
 
 ```mermaid
 sequenceDiagram
@@ -1725,36 +1751,40 @@ sequenceDiagram
     actor U as BQT
     participant FE as DonationStatisticsPage
     participant C as DonationStatisticsController
+    participant HC as DonationHandoverController
     participant S as DonationHandoverService
     participant DB as Repositories / JDBC
-    participant X as Export engine
+    participant X as ExportService
     U->>FE: Nhập bên nhận, ngày giao, số tiền
     FE->>C: POST /donation-campaigns/{id}/handovers
-    C->>S: createHandover(...)
-    S->>DB: Đọc đợt và tổng đã nhận
-    alt Đợt chưa kết thúc
-        S-->>C: 422 CAMPAIGN_NOT_ENDED
-    else Không có đóng góp
+    C->>S: create(campaignId, request, user)
+    S->>DB: Khóa đợt (FOR UPDATE), tổng đã nhận
+    alt Không có đóng góp
         S-->>C: 422 NO_DONATIONS
-    else Số tiền > tổng đã nhận
+    else Đợt chưa kết thúc
+        S-->>C: 422 CAMPAIGN_NOT_ENDED
+    else Ngày giao ở tương lai / trước ngày bắt đầu, hoặc số tiền ≤ 0
+        S-->>C: 400 VALIDATION_ERROR
+    else Số tiền > số còn lại chưa bàn giao
         S-->>C: 422 HANDOVER_AMOUNT_EXCEEDED
     else Hợp lệ
-        S->>DB: INSERT donation_handover (ACTIVE)
-        S-->>C: HandoverResponse
+        S->>DB: INSERT donation_handover (ACTIVE, mã BBGN-yyyyMM-xxxx)
+        S-->>C: Biên bản (Map)
         C-->>FE: 201
         U->>FE: Tải biên bản
-        FE->>C: GET /donation-handovers/{id}/export?format=docx|pdf
-        C->>S: export(id, format, user)
-        S->>X: Sinh file
-        X-->>S: ExportFile
-        S-->>C: bytes
-        C-->>FE: 200 (file đính kèm)
+        FE->>HC: GET /donation-handovers/{id}/export?format=pdf|docx
+        HC->>S: export(id, format, user)
+        S->>X: render(document, format)
+        X-->>S: bytes
+        S->>DB: Ghi report_access_log (EXPORT)
+        S-->>HC: ExportFile
+        HC-->>FE: 200 (file đính kèm)
     end
 ```
 
 ### 10.27 Nhập khoản thu hộ bằng file Excel (US-29)
 
-*Mã nguồn:* UtilityChargesPage.jsx · UtilityChargeController.import() · UtilityImportService · UtilityChargeService
+*Mã nguồn:* UtilityChargesPage.jsx · UtilityChargeController.importFile() · UtilityImportService · UtilityChargeService
 
 ```mermaid
 sequenceDiagram
@@ -1771,25 +1801,37 @@ sequenceDiagram
     I-->>FE: File .xlsx liệt kê sẵn các hộ
     U->>FE: Chọn file đã điền, bấm Kiểm tra
     FE->>C: POST .../import (multipart, serviceType, dryRun=true)
-    C->>I: importFile(..., dryRun)
-    I->>S: openContext(periodId, serviceType)
+    C->>I: importFile(periodId, file, serviceType, dryRun, user)
+    alt Thiếu serviceType
+        I-->>FE: 400 VALIDATION_ERROR
+    end
+    I->>S: openContext(periodId, serviceType, user)
     alt Kỳ không OPEN / chưa có đơn giá
         S-->>FE: 422 PERIOD_CLOSED / PERIOD_NOT_OPEN / UTILITY_RATE_NOT_CONFIGURED
     end
-    I->>I: Kiểm tra .xlsx, ≤ 5 MB, đủ cột bắt buộc, đọc từng dòng
-    I->>S: Kiểm tra mã hộ, trùng, chỉ số, hộ ACTIVE, khoản chưa bị thu
-    alt dryRun = true
-        I-->>FE: Tổng dòng, thành công, lỗi theo dòng (không ghi DB)
-    else dryRun = false
-        S->>DB: Upsert utility_charge + receivable liên kết (một transaction)
-        I-->>FE: 200 Kết quả nhập
+    I->>I: Kiểm tra .xlsx, ≤ 5 MB, dòng tiêu đề, đủ cột bắt buộc
+    alt File sai định dạng / quá lớn / thiếu cột
+        I-->>FE: 400 VALIDATION_ERROR (errors.file)
     end
+    loop Từng dòng dữ liệu
+        I->>S: compute(ctx, item) — mã hộ tồn tại, không trùng, chỉ số hợp lệ, hộ ACTIVE
+        alt Dòng lỗi
+            I->>I: Ghi lỗi theo dòng, bỏ qua dòng
+        else Dòng hợp lệ và dryRun = false
+            S->>DB: persist — upsert utility_charge + receivable liên kết
+            Note over S,DB: Khoản đã thu mà số tiền đổi → UTILITY_CHARGE_LOCKED,<br/>ghi thành lỗi của dòng
+        else Dòng hợp lệ và dryRun = true
+            I->>I: Chỉ đếm thành công (không ghi DB, chưa kiểm tra khóa khoản đã thu)
+        end
+    end
+    I-->>C: totalRows, successCount, failedCount, errors[]
+    C-->>FE: 200 Kết quả nhập (lỗi theo dòng không làm hỏng request)
     FE-->>U: Bảng kết quả và lỗi theo dòng
 ```
 
 ### 10.28 Gửi thông báo thu phí (US-24)
 
-*Mã nguồn:* PeriodNotifications.jsx · BillingNotificationController · NotificationService · NotificationDispatcher · NotificationChannel (IN_APP)
+*Mã nguồn:* PeriodNotifications.jsx · BillingNotificationController · NotificationService · NotificationChannel (InAppNotificationChannel)
 
 ```mermaid
 sequenceDiagram
@@ -1798,30 +1840,35 @@ sequenceDiagram
     participant FE as PeriodDetailPage
     participant C as BillingNotificationController
     participant S as NotificationService
-    participant D as NotificationDispatcher
+    participant D as NotificationChannel
     participant DB as PostgreSQL
     U->>FE: Bấm Gửi thông báo thu phí
     FE->>C: POST /billing-periods/{id}/notifications/fee-notices
-    C->>S: sendFeeNotices(periodId, user)
+    C->>S: sendFeeNotices(periodId, request, user)
     S->>DB: SELECT billing_period FOR UPDATE
-    alt Kỳ chưa lập danh sách
+    alt Kỳ không tồn tại
+        S-->>C: 404 NOT_FOUND
+    else Kỳ chưa lập danh sách
         S-->>C: 422 PERIOD_NOT_GENERATED
     else Đã có batch FEE_NOTICE
         S-->>C: 409 ALREADY_NOTIFIED
-    else Không có hộ còn phải nộp
+    else Không có hộ ACTIVE có tổng phải thu > 0
         S-->>C: 422 NO_TARGET_HOUSEHOLDS
     else Hợp lệ
-        S->>DB: INSERT notification_batch, notification, notification_delivery
-        loop Từng hộ
-            S->>D: dispatch(delivery)
-            alt Không có kênh liên lạc
-                D-->>S: SKIPPED
-            else Kênh lỗi
-                D-->>S: FAILED (lưu lỗi)
-            else Thành công
-                D-->>S: SENT (sentAt)
+        S->>DB: INSERT notification_batch
+        loop Từng hộ (household_notification)
+            alt Không có kênh liên lạc (không có tài khoản cư dân / SĐT chủ hộ)
+                S->>S: SKIPPED (không gọi kênh)
+            else Có kênh liên lạc
+                S->>D: attemptDelivery → deliver(notification)
+                alt Kênh lỗi
+                    D-->>S: Exception → FAILED (lưu lỗi)
+                else Thành công
+                    D-->>S: SENT (sentAt)
+                end
             end
         end
+        S->>DB: INSERT household_notification (saveAll)
         S->>DB: Cập nhật batch COMPLETED / PARTIAL_FAILURE / FAILED
         S-->>C: NotificationBatchResponse
         C-->>FE: 201
@@ -1831,7 +1878,7 @@ sequenceDiagram
 
 ### 10.29 Nhắc nợ và gửi lại (US-25)
 
-*Mã nguồn:* BillingNotificationController.sendDebtReminders() · NotificationController.retry() · NotificationService
+*Mã nguồn:* PeriodNotifications.jsx · NotificationBatchDetailPage.jsx · BillingNotificationController.sendDebtReminders() · NotificationController.retry() · NotificationService
 
 ```mermaid
 sequenceDiagram
@@ -1840,23 +1887,29 @@ sequenceDiagram
     participant FE as Frontend
     participant C as Controllers
     participant S as NotificationService
-    participant D as NotificationDispatcher
+    participant D as NotificationChannel
     U->>FE: Nhắc nợ (overdueOnly mặc định true)
     FE->>C: POST /billing-periods/{id}/notifications/debt-reminders
-    C->>S: sendDebtReminders(periodId, overdueOnly)
-    alt Không có hộ phù hợp
+    C->>S: sendDebtReminders(periodId, request{overdueOnly, customMessage}, user)
+    alt Kỳ không tồn tại
+        S-->>FE: 404 NOT_FOUND
+    else Kỳ chưa lập danh sách
+        S-->>FE: 422 PERIOD_NOT_GENERATED
+    else Không có hộ còn nợ (quá hạn nếu overdueOnly)
         S-->>FE: 422 NO_OVERDUE_HOUSEHOLDS
     else Có hộ
-        S->>D: dispatch từng delivery (như 10.28)
+        S->>D: attemptDelivery cho từng hộ có kênh liên lạc (như 10.28)
         S-->>FE: 201 batch DEBT_REMINDER
     end
     U->>FE: Mở chi tiết đợt gửi, bấm Gửi lại
     FE->>C: POST /notifications/batches/{batchId}/retry
     C->>S: retry(batchId)
-    alt Không còn delivery FAILED
+    alt Không tìm thấy đợt gửi
+        S-->>FE: 404 NOT_FOUND
+    else Không còn hộ ở trạng thái FAILED
         S-->>FE: 422 NO_TARGET_HOUSEHOLDS
     else Có
-        S->>D: dispatch lại các delivery FAILED
+        S->>D: deliver lại các household_notification FAILED
         S-->>FE: 200 batch đã cập nhật
     end
 ```
@@ -1877,16 +1930,21 @@ sequenceDiagram
     FE->>C: POST /notifications/broadcast {type, targetType, householdIds / floors}
     C->>S: broadcast(request, user)
     S->>S: Kiểm tra loại (≠ FEE_NOTICE, DEBT_REMINDER) và tham số đối tượng
+    alt Loại không hợp lệ / thiếu householdIds, floors
+        S-->>FE: 400 VALIDATION_ERROR
+    end
     S->>DB: Tìm hộ đích (SINGLE_HOUSEHOLD / HOUSEHOLD_GROUP / BY_FLOOR / ALL_HOUSEHOLDS)
-    alt Hộ chọn không ACTIVE
+    alt Có householdId không tồn tại
+        S-->>FE: 400 VALIDATION_ERROR
+    else SINGLE_HOUSEHOLD: hộ không ACTIVE
         S-->>FE: 422 HOUSEHOLD_INACTIVE
-    else Không có hộ nhận
+    else Không có hộ nhận (nhóm / tầng chỉ lấy hộ ACTIVE)
         S-->>FE: 422 NO_TARGET_HOUSEHOLDS
     else Hợp lệ
-        S->>S: resolvePriority: GENERAL giữ nguyên, loại khác → IMPORTANT
+        S->>S: resolvePriority: GENERAL giữ mức đã chọn (mặc định NORMAL), loại khác → IMPORTANT
         S->>DB: Tạo NotificationBatch (targetType = request.targetType), gửi từng hộ
         S-->>FE: 201 NotificationBatchResponse
-        FE-->>U: Chuyển tới /thong-bao-da-gui/{id}
+        FE-->>U: Đóng form, hiện kết quả gửi, tải lại danh sách đợt gửi
     end
 ```
 
@@ -1902,24 +1960,31 @@ sequenceDiagram
     participant C as MeNotificationController
     participant S as ResidentNotificationService
     participant DB as PostgreSQL
-    U->>FE: Mở /thong-bao (lọc quan trọng / chưa đọc)
-    FE->>C: GET /me/notifications?importantOnly&unreadOnly&page
-    C->>S: list(user, filters)
-    S->>DB: delivery SENT của hộ tài khoản, mới nhất trước
-    DB-->>S: Trang kết quả + số chưa đọc
-    S-->>FE: 200
-    U->>FE: Mở một thông báo
-    FE->>C: GET /me/notifications/{id}
-    C->>S: get(user, id)
-    alt Không thuộc hộ
-        S-->>FE: 404 NOT_FOUND
-    else Thuộc hộ
-        S-->>FE: 200 nội dung
+    U->>FE: Mở /thong-bao (lọc quan trọng / loại / chưa đọc)
+    FE->>C: GET /me/notifications?importantOnly&type&unreadOnly&page&size
+    C->>S: list(user, importantOnly, type, unreadOnly, page, size)
+    S->>S: CurrentHouseholdResolver.resolve(user) (422 RESIDENT_LINK_REQUIRED nếu chưa liên kết)
+    S->>DB: household_notification SENT của hộ, mới nhất trước
+    DB-->>S: Trang kết quả
+    S-->>FE: 200 PageResponse
+    U->>FE: Mở một thông báo trong danh sách (hiện nội dung ngay)
+    opt Thông báo chưa đọc
         FE->>C: PATCH /me/notifications/{id}/read
-        C->>S: markRead → ghi readAt
+        C->>S: markRead(user, id)
+        S->>DB: findById(id)
+        alt Không tồn tại / không ở trạng thái SENT
+            S-->>FE: 404 NOT_FOUND
+        else Thuộc hộ khác
+            S-->>FE: 403 FORBIDDEN
+        else Thuộc hộ
+            S->>DB: read = true, readAt = now
+            S-->>FE: 200 thông báo đã cập nhật
+        end
     end
     opt Đánh dấu tất cả
         FE->>C: PATCH /me/notifications/read-all
+        C->>S: markAllRead(user)
+        S-->>FE: 200 updatedCount
     end
 ```
 
@@ -1938,13 +2003,20 @@ sequenceDiagram
     U->>FE: Chọn loại, nhập tiêu đề, nội dung (điểm nếu đánh giá dịch vụ)
     FE->>C: POST /me/feedbacks
     C->>S: create(request, user)
-    S->>S: Kiểm tra dữ liệu, SERVICE_RATING bắt buộc có rating
+    S->>S: Kiểm tra dữ liệu, SERVICE_RATING bắt buộc có rating, link đính kèm http(s)
+    alt Dữ liệu không hợp lệ
+        S-->>FE: 400 VALIDATION_ERROR
+    end
+    S->>S: CurrentHouseholdResolver.resolve(user) (người gửi RESIDENT)
+    alt Tài khoản chưa liên kết nhân khẩu / hộ
+        S-->>FE: 422 RESIDENT_LINK_REQUIRED
+    end
     S->>DB: Đếm góp ý người này gửi trong ngày
     alt Đã đủ 10 góp ý
         S-->>FE: 429 FEEDBACK_LIMIT_EXCEEDED
     else Còn lượt
-        S->>DB: INSERT feedback (NEW, household, sender)
-        S-->>FE: 201 FeedbackResponse
+        S->>DB: INSERT feedback (NEW, household, sender), sinh mã GY-yyyyMM-xxxx
+        S-->>FE: 201 chi tiết góp ý (Map)
         FE-->>U: Hiển thị trong danh sách góp ý của tôi
     end
 ```
@@ -2006,18 +2078,32 @@ sequenceDiagram
     participant FE as FeeReportPage
     participant C as FeeReportController
     participant S as FeeReportService
-    participant X as Export engine (POI / OpenPDF)
+    participant X as ExportService (POI / OpenPDF)
     participant L as ReportAccessLogService
     U->>FE: Chọn loại báo cáo và bộ lọc
-    FE->>C: GET /reports/fee-collection?type&periodId...
-    C->>S: getReport(filters)
-    S-->>FE: 200 dữ liệu xem trước
+    FE->>C: GET /reports/fee-collection?reportType&fromDate&toDate&asOfDate&feeCategoryId&paymentStatus&paymentMethod&floor&page&size
+    C->>S: generate(query, page, size, user)
+    alt Bộ lọc sai (ngày tương lai, from > to, > 366 ngày, trạng thái / hình thức sai)
+        S-->>FE: 400 VALIDATION_ERROR
+    else Số liệu không khớp giao dịch gốc
+        S-->>FE: 500 REPORT_RECONCILIATION_FAILED
+    else Hợp lệ
+        S-->>FE: 200 dữ liệu xem trước (phân trang)
+    end
     U->>FE: Bấm Xuất Excel / PDF
-    FE->>C: GET /reports/fee-collection/export?format
-    C->>S: export(filters, format, user)
-    S->>X: Sinh file
+    FE->>C: GET /reports/fee-collection/export?format&(cùng bộ lọc)
+    C->>S: export(query, format, user)
+    alt format không phải XLSX / PDF
+        S-->>FE: 400 VALIDATION_ERROR
+    end
+    S->>S: build(query) (cùng kiểm tra như xem trước)
+    S->>X: checkRowLimit(số dòng)
+    alt Vượt giới hạn dòng
+        X-->>FE: 422 REPORT_TOO_LARGE
+    end
+    S->>X: render(document, format)
     X-->>S: bytes
-    S->>L: Ghi report_access_log
+    S->>L: log(... EXPORT ...) vào report_access_log
     S-->>C: ExportFile
     C-->>FE: 200 Content-Disposition: attachment
     FE-->>U: Tải file
@@ -2069,8 +2155,11 @@ sequenceDiagram
     U->>FE: Chọn loại báo cáo, khoảng thời gian, mức chi tiết
     FE->>C: GET /authority/reports/{residence|fire-safety}?asOfDate&… hoặc /movements?fromDate&toDate&…<br/>(+ detailLevel, purpose, requestReference)
     C->>S: residence(...) / movements(...) / fireSafety(...)
-    alt Khoảng > 366 ngày hoặc PERSONAL thiếu mục đích / số văn bản
+    S->>S: validate(scope, user)
+    alt asOfDate ở tương lai, PERSONAL thiếu mục đích (5–255 ký tự), hoặc BQT xem PERSONAL thiếu số văn bản (AUTHORITY không bắt buộc), hoặc biến động: thiếu / sai khoảng ngày, > 366 ngày
         S-->>FE: 400 VALIDATION_ERROR
+    else Hộ / tầng được lọc không tồn tại
+        S-->>FE: 404 NOT_FOUND
     else Hợp lệ
         S->>DB: Tổng hợp số liệu (kèm danh sách cá nhân nếu PERSONAL)
         opt detailLevel = PERSONAL
@@ -2082,14 +2171,20 @@ sequenceDiagram
     opt Xuất file
         FE->>C: GET .../export?format
         C->>S: exportResidence / exportMovements / exportFireSafety
-        S->>L: log(EXPORT) — luôn ghi, mọi mức chi tiết
-        S-->>FE: 200 file đính kèm
+        alt format không phải XLSX / PDF (hoặc lỗi kiểm tra như trên)
+            S-->>FE: 400 VALIDATION_ERROR
+        else Vượt giới hạn dòng (checkRowLimit)
+            S-->>FE: 422 REPORT_TOO_LARGE
+        else Hợp lệ
+            S->>L: log(EXPORT) — luôn ghi, mọi mức chi tiết
+            S-->>FE: 200 file đính kèm
+        end
     end
 ```
 
 ### 10.37 Tự động lập kỳ thu hằng tháng
 
-*Mã nguồn:* MonthlyAutoBillingScheduler · MonthlyAutoBillingService · ReceivableRepository · NotificationService
+*Mã nguồn:* MonthlyAutoBillingScheduler.runMonthlyBilling() · MonthlyAutoBillingService · ReceivableRepository · NotificationService
 
 ```mermaid
 sequenceDiagram
@@ -2099,19 +2194,80 @@ sequenceDiagram
     participant BP as BillingPeriodRepository
     participant FC as FeeCategoryRepository
     participant RR as ReceivableRepository
+    participant NB as NotificationBatchRepository
     participant N as NotificationService
-    SCH->>S: runForCurrentMonth()
-    S->>S: resolveSystemActor() (tài khoản BQT active)
+    SCH->>S: runForCurrentMonth() (gọi từ runMonthlyBilling)
+    S->>S: resolveSystemActor() (BQT active, nếu không có thì Kế toán active)
+    alt Không có tài khoản BQT / Kế toán active
+        S-->>SCH: Bỏ qua tháng này (ghi log cảnh báo)
+    end
     S->>BP: findByCode(PERIOD-yyyyMM) hoặc kỳ trùng khoảng ngày
     alt Chưa có
         S->>BP: saveAndFlush(kỳ OPEN, ngày 1 → cuối tháng)
     end
-    alt Kỳ OPEN và chưa lập danh sách
+    opt Kỳ OPEN và chưa lập danh sách
         S->>FC: Khoản BẮT BUỘC, HẰNG THÁNG, active (phí quản lý / dịch vụ)
+        alt Không có khoản phù hợp
+            S-->>SCH: Kết thúc (0 khoản, không gửi thông báo)
+        end
         S->>RR: generateReceivablesForFeeCategories(periodId, actorId, ids)
         RR-->>S: Số receivable đã tạo
-        S->>BP: generatedAt, generatedBy
-        S->>N: sendFeeNotices(periodId) (một lần)
+        alt Tạo được 0 khoản
+            S-->>SCH: Kết thúc (không đặt generatedAt, không gửi thông báo)
+        else Tạo được > 0 khoản
+            S->>BP: saveAndFlush(generatedAt, generatedBy = actor)
+        end
+    end
+    S->>NB: Đã có batch FEE_NOTICE của kỳ?
+    opt Kỳ đã lập danh sách và chưa có FEE_NOTICE
+        S->>N: sendFeeNotices(periodId, FeeNoticeRequest(lời nhắn tự động), actor)
+        Note over S,N: ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log
     end
     S-->>SCH: AutoBillingResult
+```
+
+### 10.38 Tổng quan thu phí (US-34)
+
+*Mã nguồn:* FeeDashboardPage.jsx · DashboardController · FeeStatisticsService — BQT, ACCOUNTANT
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as BQT / Kế toán
+    participant FE as FeeDashboardPage
+    participant C as DashboardController
+    participant S as FeeStatisticsService
+    participant DB as PostgreSQL (Db / JDBC)
+    U->>FE: Mở /tong-quan-thu-phi, chọn phạm vi (kỳ gần nhất / kỳ thu / tháng / năm)
+    FE->>C: GET /dashboard/fee-overview?billingPeriodId hoặc ?year&month hoặc ?year
+    C->>S: overview(billingPeriodId, year, month)
+    S->>S: resolveScope(...)
+    alt Vừa chọn kỳ vừa chọn năm, có tháng mà thiếu năm, tháng ∉ 1..12, năm ∉ 2000..2100
+        S-->>FE: 400 VALIDATION_ERROR
+    else billingPeriodId không tồn tại
+        S-->>FE: 404 NOT_FOUND
+    else Hợp lệ
+        S->>DB: KPI phải thu / đã thu / còn nợ, so sánh kỳ trước,<br/>theo khoản thu, thu trong tháng, tuổi nợ
+        DB-->>S: Số liệu tổng hợp
+        S-->>C: Map (hasData, kpi, comparisonWithPrevious, byFeeCategory, collectionsThisMonth, debtAging)
+        C-->>FE: 200 (thông điệp «Chưa có dữ liệu thu» khi hasData = false)
+        FE-->>U: Thẻ KPI, biểu đồ theo khoản thu, tuổi nợ
+    end
+    FE->>C: GET /dashboard/fee-statistics?granularity=MONTH&year hoặc ?granularity=YEAR
+    C->>S: statistics(granularity, year, fromYear, toYear)
+    alt Thiếu granularity, năm không hợp lệ, fromYear > toYear hoặc > 10 năm
+        S-->>FE: 400 VALIDATION_ERROR
+    else Hợp lệ
+        S->>DB: Tổng phải thu / đã thu theo từng tháng (12 điểm) hoặc từng năm
+        S-->>FE: 200 items (điểm không có dữ liệu = 0)
+    end
+    FE->>C: GET /dashboard/top-debtors?limit=10
+    C->>S: topDebtors(limit)
+    alt limit ∉ 1..50
+        S-->>FE: 400 VALIDATION_ERROR
+    else Hợp lệ
+        S->>DB: Hộ còn nợ nhiều nhất
+        S-->>FE: 200 danh sách hộ nợ
+    end
+    FE-->>U: Bảng thống kê theo tháng / năm và top hộ nợ
 ```

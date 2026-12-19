@@ -10,7 +10,7 @@ rectangle BlueMoon {
   usecase "Mở / đóng đợt" as U261
   usecase "UC27 Ghi nhận đóng góp" as UC27
   usecase "UC28 Xem đóng góp của hộ" as UC28
-  usecase "UC29 Cấu hình đơn giá thu hộ\n(điện, nước, internet, gửi xe)" as UC29
+  usecase "UC29 Cấu hình đơn giá thu hộ" as UC29
   usecase "UC30 Nhập khoản thu hộ" as UC30
   usecase "Nhập từ file Excel" as U301
   usecase "Xóa khoản thu hộ chưa nộp" as U302

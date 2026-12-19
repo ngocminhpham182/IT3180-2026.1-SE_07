@@ -204,13 +204,13 @@ As a người dùng, I want to đăng nhập bằng tài khoản và mật khẩ
 
 - Ưu tiên: Must · Sprint: Sprint 1 · Use case: UC01, UC02
 - Hiện thực: POST /auth/login · AuthService, JwtService
-- Ghi chú rà soát: Giữ nguyên.
+- Ghi chú rà soát: Sửa AC3 cho khớp mã nguồn: tài khoản không tồn tại, bị khóa hay sai mật khẩu đều nhận cùng một thông báo; chưa có khóa tạm thời sau nhiều lần sai (NFR-07, BL-04).
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |-----|----------|-----------|------------|---------------|-------|
 | AC1 | Đăng nhập thành công | Người dùng có tài khoản hợp lệ, không bị khóa. | Nhập đúng tài khoản, mật khẩu và nhấn “Đăng nhập”. | Hệ thống cho phép đăng nhập và chuyển vào giao diện đúng vai trò. | Đáp ứng |
 | AC2 | Đăng nhập thất bại | Tài khoản tồn tại. | Nhập sai mật khẩu. | Hệ thống từ chối và báo “Sai tài khoản hoặc mật khẩu”. | Đáp ứng |
-| AC3 | Không xác thực được người dùng | Tài khoản không tồn tại hoặc bị khóa. | Người dùng đăng nhập. | Hệ thống từ chối và thông báo tài khoản bị khóa tạm thời (hoặc không hợp lệ). | Đáp ứng |
+| AC3 | Không xác thực được người dùng | Tài khoản không tồn tại hoặc bị khóa. | Người dùng đăng nhập. | Hệ thống từ chối với cùng thông báo “Sai tài khoản hoặc mật khẩu”, không tiết lộ tài khoản có tồn tại hay đang bị khóa. | Đáp ứng |
 | AC4 | Nhận diện đúng người dùng | Hệ thống nhận yêu cầu đăng nhập bằng mật khẩu. | Đối chiếu mật khẩu với thông tin xác thực (mật khẩu đã băm) của tài khoản. | Hệ thống xác định đúng tài khoản liên kết và chỉ xác thực thành công khi kết quả đối chiếu khớp. | Đáp ứng |
 
 ### US-09 – Hoàn thành
@@ -219,7 +219,7 @@ As a ban quản trị, I want to cấp tài khoản, gán vai trò, khóa/mở k
 
 - Ưu tiên: Must · Sprint: Sprint 1 · Use case: UC05
 - Hiện thực: /users, /roles · UserService
-- Ghi chú rà soát: Bổ sung khóa/mở khóa và đặt lại mật khẩu (có trong UserController).
+- Ghi chú rà soát: Bổ sung khóa/mở khóa và đặt lại mật khẩu (có trong UserController). Đồng bộ nguồn với Client wishlist: thêm RAW-050, bỏ RAW-016 (nhu cầu tự sửa hồ sơ thuộc US-10).
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|---------|----------|--------------|--------------|--------|
@@ -268,7 +268,7 @@ As a ban quản trị, I want to quản lý danh mục căn hộ (số căn hộ
 As a ban quản trị, I want to thêm mới, cập nhật và ngừng/kích hoạt lại hộ gia đình (mã hộ khẩu, căn hộ, chủ hộ), so that theo dõi chính xác danh sách hộ và lấy diện tích căn hộ làm căn cứ tính phí.
 
 - Ưu tiên: Must · Sprint: Sprint 1 · Use case: UC07
-- Hiện thực: POST/PUT /households, PATCH /households/{id}/status · HouseholdService
+- Hiện thực: POST /households, PUT /households/{id}, PATCH /households/{id}/status · HouseholdService
 - Ghi chú rà soát: Sửa mô tả: hộ gắn với Căn hộ (số căn hộ, tầng, diện tích nằm ở Căn hộ, không nằm ở hộ); không có xóa cứng, chỉ ngừng hoạt động.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
@@ -360,7 +360,7 @@ As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư t
 
 - Ưu tiên: Should · Sprint: Sprint 2 · Use case: UC15
 - Hiện thực: GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityService
-- Ghi chú rà soát: AC4 (ghi log mỗi lần cơ quan chức năng xem) chưa có trong AuthorityService; cần bổ sung ghi vào report_access_log.
+- Ghi chú rà soát: AC4 (ghi log mỗi lần cơ quan chức năng xem) chưa có trong AuthorityService; cần bổ sung ghi vào report_access_log. Đồng bộ nguồn với Client wishlist: thêm RAW-033.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|---------|-------------|-----------|--------------|--------|
@@ -396,7 +396,7 @@ As a kế toán, I want hệ thống tự động tính phí dịch vụ và ph�
 
 - Ưu tiên: Must · Sprint: Sprint 1 · Use case: UC17
 - Hiện thực: POST /fee-calculation/preview · FeeCalculationService
-- Ghi chú rà soát: Sửa nguồn RAW cho đúng RawLog.
+- Ghi chú rà soát: Sửa nguồn RAW cho đúng RawLog. Đồng bộ nguồn với Client wishlist: thêm RAW-039.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|----------|-------------|----------|-------------|--------|
@@ -491,6 +491,7 @@ As a ban quản trị, I want to kiểm tra sao kê ngân hàng và xác nhận 
 
 - Ưu tiên: Could · Sprint: Chưa xếp · Use case: —
 - Ghi chú rà soát: Có trong sheet User Story nhưng thiếu trong backlog; mã nguồn mới có PaymentMethod.TRANSFER, chưa có API xác nhận. Đưa vào backlog v2.0.
+- Acceptance criteria: chưa viết; sẽ bổ sung khi US được xếp vào sprint.
 
 
 ## 3.4 Đóng góp tự nguyện và thu hộ
@@ -519,6 +520,7 @@ As a ban quản trị, I want to quản lý phương tiện đăng ký của t�
 
 - Ưu tiên: Could · Sprint: Chưa xếp · Use case: —
 - Ghi chú rà soát: Có trong sheet User Story nhưng thiếu trong backlog. Hiện phí gửi xe được thu qua US-29 (nhập số lượng xe theo kỳ); chưa có danh mục phương tiện.
+- Acceptance criteria: chưa viết; sẽ bổ sung khi US được xếp vào sprint.
 
 ### US-29 – Hoàn thành
 
@@ -590,7 +592,7 @@ As a kế toán hoặc ban quản trị, I want to gửi thông báo nhắc nợ
 
 As a ban quản trị, I want to gửi các thông báo chung (bảo trì, điện/nước, an ninh, thông tin chung) đến một hộ, nhóm hộ, theo tầng hoặc toàn bộ, so that mọi người nắm bắt kịp thời các sự kiện trong chung cư.
 
-- Ưu tiên: Should · Sprint: Sprint 2 · Use case: UC33
+- Ưu tiên: Should · Sprint: Sprint 2 · Use case: UC33, UC34
 - Hiện thực: POST /notifications/broadcast · NotificationService.broadcast
 - Ghi chú rà soát: Bổ sung đối tượng nhận theo tầng (BY_FLOOR).
 
@@ -653,7 +655,7 @@ As a cư dân, I want to gửi góp ý, khiếu nại hoặc đánh giá dịch 
 
 - Ưu tiên: Could · Sprint: Sprint 2 · Use case: UC36, UC37
 - Hiện thực: /me/feedbacks, /feedbacks · FeedbackService
-- Ghi chú rà soát: Bản gốc ghi “cư dân hoặc ban quản trị” gửi góp ý; API /me/feedbacks chỉ mở cho RESIDENT nên BQT/Kế toán chưa gửi được. Bổ sung phần BQT xử lý (đã làm).
+- Ghi chú rà soát: Bản gốc ghi “cư dân hoặc ban quản trị” gửi góp ý; API /me/feedbacks chỉ mở cho RESIDENT nên BQT/Kế toán chưa gửi được. Bổ sung phần BQT xử lý (đã làm). Đồng bộ nguồn với Client wishlist: thêm RAW-007, RAW-061 (đáp ứng tạm phần khiếu nại, theo dõi xử lý) và RAW-072.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|---------|----------|------------|---------------|--------|
@@ -722,7 +724,7 @@ As a cơ quan chức năng hoặc ban quản trị, I want to xem và xuất bá
 
 - Ưu tiên: Should · Sprint: Sprint 2 · Use case: UC41
 - Hiện thực: GET /authority/reports/residence|movements|fire-safety (+/export) · AuthorityReportService
-- Ghi chú rà soát: Bổ sung báo cáo biến động và PCCC; BQT cũng được xem (SecurityConfig).
+- Ghi chú rà soát: Bổ sung báo cáo biến động và PCCC; BQT cũng được xem (SecurityConfig). Đồng bộ nguồn với Client wishlist: thêm RAW-056.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|---------|-------------|-----------|--------------|--------|
@@ -767,7 +769,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | UC17 | Tính thử phí cho một hộ | Kế toán, Ban quản trị | US-13 | Đã làm |
 | UC18 | Quản lý kỳ thu | Kế toán, Ban quản trị | US-14 | Đã làm |
 | UC19 | Lập danh sách khoản phải thu | Kế toán, Ban quản trị | US-14 | Đã làm |
-| UC20 | Thu tiền mặt | Kế toán | US-15 | Đã làm |
+| UC20 | Thu tiền mặt | Kế toán, Ban quản trị | US-15 | Đã làm |
 | UC21 | Xem phiếu thu | Kế toán, Ban quản trị | US-15 | Đã làm |
 | UC22 | Theo dõi công nợ | Kế toán, Ban quản trị | US-16 | Đã làm |
 | UC23 | Xem công nợ của hộ | Cư dân | US-17 | Đã làm |
@@ -777,11 +779,11 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | UC27 | Ghi nhận đóng góp | Kế toán, Ban quản trị | US-18 | Đã làm |
 | UC28 | Xem đóng góp của hộ | Cư dân | US-18 | Đã làm |
 | UC29 | Cấu hình đơn giá thu hộ | Ban quản trị | US-29 | Đã làm |
-| UC30 | Nhập khoản thu hộ | Kế toán | US-29 | Đã làm |
+| UC30 | Nhập khoản thu hộ | Kế toán, Ban quản trị | US-29 | Đã làm |
 | UC31 | Gửi thông báo thu phí | Kế toán, Ban quản trị | US-24 | Đã làm |
 | UC32 | Nhắc nợ | Kế toán, Ban quản trị | US-25 | Đã làm |
 | UC33 | Gửi thông báo chung | Ban quản trị | US-26 | Đã làm |
-| UC34 | Theo dõi đợt gửi, gửi lại | Kế toán, Ban quản trị | US-24, US-25 | Đã làm |
+| UC34 | Theo dõi đợt gửi, gửi lại | Kế toán, Ban quản trị | US-24, US-25, US-26 | Đã làm |
 | UC35 | Xem thông báo | Cư dân | US-27 | Đã làm |
 | UC36 | Gửi, theo dõi góp ý | Cư dân | US-33 | Một phần |
 | UC37 | Xử lý góp ý | Ban quản trị | US-33 | Đã làm |
@@ -822,7 +824,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 - 2a. Thiếu trường: báo lỗi tại form, không gọi API.
 - 3a. Sai tên đăng nhập, sai mật khẩu hoặc tài khoản bị khóa: 401 INVALID_CREDENTIALS, cùng một thông điệp để không lộ tài khoản tồn tại.
 - 5a. GET /me lỗi (khác 404): xóa phiên, báo lỗi.
-- 6a. Tài khoản phải đổi mật khẩu (mustChangePassword): giao diện nhắc đổi mật khẩu (UC04).
+- 6a. Tài khoản có mustChangePassword = true (tài khoản mới, vừa được đặt lại mật khẩu): API trả cờ này trong kết quả đăng nhập và GET /me nhưng không chặn thao tác; frontend hiện tại chưa nhắc và chưa bắt buộc đổi mật khẩu, người dùng tự đổi ở /ho-so (UC04). Khoảng trống, xem BL-07.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -944,6 +946,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 
 - Mỗi nhân khẩu có tối đa một tài khoản.
 - Không xóa tài khoản, chỉ khóa.
+- Lưu ý về 5a, 5b (đọc mã nguồn, chưa chạy kiểm thử): UserService so sánh username của tài khoản đích với getName() của Authentication, nhưng principal do JwtAuthenticationFilter đặt là đối tượng AppUser (không implement UserDetails / Principal), nên getName() không trả username và điều kiện "chính mình" gần như không bao giờ đúng. Hiện chỉ frontend chặn (isSelf, canAssignRoles); cần sửa phép so sánh và viết test API (BL-08).
 
 ### 2. Cư trú: căn hộ, hộ gia đình, nhân khẩu
 
@@ -1080,7 +1083,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 |------------|--------------------------------------------------|
 | Mã, tên | UC10 – Ghi nhận biến động nhân khẩu |
 | Tác nhân chính | Ban quản trị |
-| Tác nhân phụ | — |
+| Tác nhân phụ | Kế toán (chỉ xem lịch sử biến động) |
 | User story | US-03 |
 | Mô tả | BQT ghi các biến động: chuyển đến, chuyển đi, chuyển hộ, mất, tạm vắng, tạm trú, trở về; hệ thống lưu lịch sử. |
 | Tiền điều kiện | Nhân khẩu tồn tại. |
@@ -1093,7 +1096,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 1. BQT mở chi tiết nhân khẩu, chọn loại biến động, nhập ngày hiệu lực và thông tin theo loại.
 2. Frontend gọi POST /residents/{id}/movements.
 3. Hệ thống kiểm tra loại hợp lệ, trường bắt buộc theo loại, trạng thái hiện tại được phép chuyển, ngày hợp lệ (không tương lai, không trước ngày sinh / biến động gần nhất).
-4. Nếu người rời hộ là chủ hộ: kiểm tra chủ hộ mới (hoặc tự chọn ứng viên).
+4. Nếu người rời hộ (chuyển đi, mất, chuyển hộ) là chủ hộ và hộ còn nhân khẩu khác đang cư trú: BQT phải chọn chủ hộ mới (newHeadResidentId); hệ thống kiểm tra chủ hộ mới rồi chuyển vai trò chủ hộ. Nếu hộ không còn ai khác, hệ thống chỉ bỏ vai trò chủ hộ của người rời đi.
 5. Hệ thống lưu biến động, cập nhật trạng thái cư trú, hộ (khi chuyển hộ).
 
 **Luồng thay thế / ngoại lệ**
@@ -1102,7 +1105,8 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 - 3b. Nhân khẩu đã chuyển đi / mất mà ghi loại khác MOVE_IN: 422 RESIDENT_NOT_RESIDING.
 - 3c. Chuyển trạng thái không cho phép: 422 INVALID_TRANSITION.
 - 3d. Hộ đích không ACTIVE: 422 HOUSEHOLD_INACTIVE.
-- 4a. Chủ hộ mới không hợp lệ: 422 INVALID_NEW_HEAD.
+- 4a. Chưa chọn chủ hộ mới trong khi hộ còn ứng viên: 422 HEAD_REQUIRED kèm danh sách ứng viên (details.candidates); frontend hiển thị danh sách để BQT chọn rồi gửi lại.
+- 4b. Chủ hộ mới không hợp lệ (không tồn tại, không thuộc hộ, không đang cư trú, đã là chủ hộ, trùng người rời đi): 422 INVALID_NEW_HEAD.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -1375,8 +1379,8 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | Mục | Nội dung |
 |------------|--------------------------------------------------|
 | Mã, tên | UC20 – Thu tiền mặt |
-| Tác nhân chính | Kế toán |
-| Tác nhân phụ | Ban quản trị |
+| Tác nhân chính | Kế toán, Ban quản trị |
+| Tác nhân phụ | — |
 | User story | US-15 |
 | Mô tả | Ghi nhận tiền mặt nộp tại quầy cho một hoặc nhiều khoản phải thu của một hộ, lập phiếu thu và cập nhật công nợ. |
 | Tiền điều kiện | Hộ ACTIVE; có khoản còn nợ; kỳ chưa CLOSED. |
@@ -1478,7 +1482,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 **Luồng thay thế / ngoại lệ**
 
 - 2a. Chưa gắn nhân khẩu: 422 RESIDENT_LINK_REQUIRED.
-- 3a. Phiếu không thuộc hộ: 404.
+- 3a. Phiếu thu của hộ khác: 403 FORBIDDEN. Phiếu thu không tồn tại: 404.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -1650,8 +1654,8 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | Mục | Nội dung |
 |------------|--------------------------------------------------|
 | Mã, tên | UC30 – Nhập khoản thu hộ |
-| Tác nhân chính | Kế toán |
-| Tác nhân phụ | Ban quản trị |
+| Tác nhân chính | Kế toán, Ban quản trị |
+| Tác nhân phụ | — |
 | User story | US-29 |
 | Mô tả | Nhập chỉ số / số lượng / số tiền điện, nước, internet, gửi xe theo kỳ (nhập tay hoặc Excel), sinh khoản phải thu tương ứng. |
 | Tiền điều kiện | Kỳ OPEN; đơn giá đã cấu hình. |
@@ -1772,7 +1776,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | Mã, tên | UC34 – Theo dõi đợt gửi, gửi lại |
 | Tác nhân chính | Kế toán, Ban quản trị |
 | Tác nhân phụ | — |
-| User story | US-24, US-25 |
+| User story | US-24, US-25, US-26 |
 | Mô tả | Xem danh sách đợt gửi, chi tiết từng hộ, gửi lại các delivery lỗi. |
 | Tiền điều kiện | Có batch. |
 | Hậu điều kiện | Delivery FAILED được gửi lại. |
@@ -1813,7 +1817,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 
 **Luồng thay thế / ngoại lệ**
 
-- 3a. Không thuộc hộ: 404.
+- 3a. Thông báo của hộ khác: 403 FORBIDDEN. Thông báo không tồn tại hoặc chưa gửi thành công tới hộ (delivery FAILED / SKIPPED): 404.
 
 #### UC36 – Gửi, theo dõi góp ý
 
@@ -1891,7 +1895,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | Mô tả | Dashboard: đã thu, còn thiếu, tỷ lệ hoàn thành, top hộ nợ, thống kê theo tháng / năm. |
 | Tiền điều kiện | Đăng nhập BQT / ACCOUNTANT. |
 | Hậu điều kiện | Không thay đổi dữ liệu. |
-| Sơ đồ liên quan | AD 9.34 |
+| Sơ đồ liên quan | AD 9.34 · SD 10.38 |
 | Trạng thái triển khai | Đã làm |
 
 **Luồng sự kiện chính**
@@ -2001,22 +2005,22 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | /ho-gia-dinh, /ho-gia-dinh/:id | Hộ gia đình | BQT, Kế toán |
 | /nhan-khau, /nhan-khau/:id | Nhân khẩu, biến động | BQT, Kế toán |
 | /tim-kiem | Tìm kiếm nhanh | BQT, Kế toán |
-| /duyet-de-nghi | Duyệt đề nghị | BQT |
+| /duyet-de-nghi, /duyet-de-nghi/:id | Duyệt đề nghị | BQT |
 | /tai-khoan | Tài khoản người dùng | BQT |
 | /khoan-thu, /ky-thu, /ky-thu/:id | Khoản thu, kỳ thu, lập danh sách, thông báo kỳ | BQT, Kế toán |
-| /thu-tien, /phieu-thu | Thu tiền mặt, phiếu thu | BQT, Kế toán |
+| /thu-tien, /phieu-thu, /phieu-thu/:id | Thu tiền mặt, phiếu thu | BQT, Kế toán |
 | /cong-no | Theo dõi công nợ | BQT, Kế toán |
 | /thu-ho | Đơn giá và khoản thu hộ | BQT, Kế toán |
 | /van-dong, /van-dong/:id | Đợt vận động, đóng góp | BQT, Kế toán, Cư dân (chỉ xem) |
 | /van-dong/:id/thong-ke | Thống kê, biên bản giao nhận | BQT, Kế toán |
-| /thong-bao-da-gui | Thông báo đã gửi, soạn thông báo chung | BQT, Kế toán |
+| /thong-bao-da-gui, /thong-bao-da-gui/:id | Thông báo đã gửi, soạn thông báo chung, chi tiết đợt gửi | BQT, Kế toán |
 | /tai-khoan-ngan-hang | Cấu hình tài khoản nhận tiền | BQT (sửa), Kế toán (chỉ xem) |
-| /quan-ly-gop-y | Xử lý góp ý | BQT |
+| /quan-ly-gop-y, /quan-ly-gop-y/:id | Xử lý góp ý | BQT |
 | /tong-quan-thu-phi, /bao-cao-thu-phi | Tổng quan, báo cáo thu phí | BQT, Kế toán |
-| /ho-cua-toi, /de-nghi | Hộ của tôi, đề nghị | Cư dân |
+| /ho-cua-toi, /de-nghi, /de-nghi/:id | Hộ của tôi, đề nghị | Cư dân |
 | /cong-no-cua-toi, /chuyen-khoan | Công nợ, QR chuyển khoản | Cư dân |
-| /thong-bao, /gop-y | Thông báo, góp ý | Cư dân |
-| /tra-cuu-cu-tru | Tra cứu xác thực cư trú | CQCN |
+| /thong-bao, /gop-y, /gop-y/:id | Thông báo, góp ý | Cư dân |
+| /tra-cuu-cu-tru, /tra-cuu-cu-tru/ho/:id, /tra-cuu-cu-tru/nhan-khau/:id | Tra cứu xác thực cư trú | CQCN |
 | /bao-cao-cu-tru | Báo cáo cư trú, biến động, PCCC | CQCN, BQT |
 
 Thiết kế giao diện chi tiết: tệp Figma của nhóm (Sprint 1, Sprint 2).
@@ -2093,18 +2097,18 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 
 | US | Epic / Feature | Nguồn (RAW) | Use case | Activity | Sequence | API / Service | Trạng thái |
 |------|-------|---------|------|------|------|-------------|-------|
-| US-01 | EP-01 / F01.1 | RAW-027, đề bài | UC07 | 9.6 | 10.6 | POST/PUT /households, PATCH /households/{id}/status · HouseholdService | Hoàn thành |
+| US-01 | EP-01 / F01.1 | RAW-027, đề bài | UC07 | 9.6 | 10.6 | POST /households, PUT /households/{id}, PATCH /households/{id}/status · HouseholdService | Hoàn thành |
 | US-02 | EP-01 / F01.2 | RAW-027, đề bài | UC08, UC09 | 9.7, 9.8, 9.9 | 10.7, 10.8, 10.9 | POST/GET /households/{id}/residents, PUT/DELETE /residents/{id}, PUT /households/{id}/head · ResidentService | Hoàn thành |
 | US-03 | EP-01 / F01.3 | RAW-028, RAW-029, RAW-048 | UC10 | 9.10b, 9.10a | 10.10 | POST/GET /residents/{id}/movements · ResidentService.recordMovement | Hoàn thành |
 | US-04 | EP-01 / F01.4 | RAW-030 | UC11 | 9.11 | 10.11 | GET /search · SearchService | Hoàn thành |
-| US-05 | EP-01 / F01.5 | RAW-001, RAW-005 | UC12, UC13, UC14 | 9.12, 9.13, 9.14 | 10.12, 10.13, 10.14 | GET /me/household, POST /me/resident-requests, POST /resident-requests/{id}/approve/reject · ResidentRequestService | Hoàn thành |
+| US-05 | EP-01 / F01.5 | RAW-001, RAW-005 | UC12, UC13, UC14 | 9.12, 9.13, 9.14 | 10.12, 10.13, 10.14 | GET /me/household, POST /me/resident-requests, POST /resident-requests/{id}/approve, POST /resident-requests/{id}/reject · ResidentRequestService | Hoàn thành |
 | US-06 | EP-01 / F01.5 | RAW-010 | UC13, UC14 | 9.12, 9.13, 9.14 | 10.12, 10.13, 10.14 | POST /me/resident-requests (TEMPORARY_ABSENCE/RESIDENCE) · ResidentRequestService | Hoàn thành |
-| US-07 | EP-01 / F01.6 | RAW-046, RAW-047, RAW-050, RAW-056 | UC15 | 9.35 | 10.35 | GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityService | Hoàn thành một phần |
+| US-07 | EP-01 / F01.6 | RAW-033, RAW-046, RAW-047, RAW-050, RAW-056 | UC15 | 9.35 | 10.35 | GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityService | Hoàn thành một phần |
 | US-08 | EP-02 / F02.1 | RAW-015, đề bài | UC01, UC02 | 9.1, 9.2 | 10.1, 10.2 | POST /auth/login · AuthService, JwtService | Hoàn thành |
-| US-09 | EP-02 / F02.2 | RAW-015, RAW-016, RAW-056 | UC05 | 9.3, 9.4 | 10.3, 10.4 | /users, /roles · UserService | Hoàn thành |
+| US-09 | EP-02 / F02.2 | RAW-015, RAW-050, RAW-056 | UC05 | 9.3, 9.4 | 10.3, 10.4 | /users, /roles · UserService | Hoàn thành |
 | US-10 | EP-02 / F02.3 | RAW-005, RAW-016 | UC03, UC04 | 9.5 | 10.5 | GET/PUT /me, PATCH /me/password · MeService | Hoàn thành |
 | US-12 | EP-03 / F03.1 | RAW-020, RAW-021, RAW-034, RAW-042 | UC16 | 9.15 | 10.15 | /fee-categories · FeeCategoryService | Hoàn thành |
-| US-13 | EP-03 / F03.2 | RAW-018, RAW-019, RAW-043, đề bài | UC17 | 9.16 | 10.16 | POST /fee-calculation/preview · FeeCalculationService | Hoàn thành |
+| US-13 | EP-03 / F03.2 | RAW-018, RAW-019, RAW-039, RAW-043, đề bài | UC17 | 9.16 | 10.16 | POST /fee-calculation/preview · FeeCalculationService | Hoàn thành |
 | US-14 | EP-03 / F03.3 | RAW-035, đề bài | UC18, UC19 | 9.17, 9.18, 9.19, 9.37 | 10.17, 10.18, 10.19, 10.37 | POST /billing-periods/{id}/generate · BillingGenerationService; MonthlyAutoBillingService | Hoàn thành |
 | US-15 | EP-03 / F03.4 | RAW-023, RAW-026, RAW-044, đề bài | UC20, UC21 | 9.21 | 10.21 | POST /payments/cash · PaymentService.payCash | Hoàn thành |
 | US-16 | EP-03 / F03.5 | RAW-024, RAW-037 | UC22 | 9.22 | 10.22 | GET /billing-periods/{id}/household-debts, /debt-summary · DebtTrackingService | Hoàn thành |
@@ -2114,18 +2118,18 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | US-22 | EP-05 / F05.2 | RAW-011, RAW-038, RAW-068 | — | — | — | — | Chưa làm |
 | US-24 | EP-06 / F06.1 | RAW-002, RAW-022, RAW-036 | UC31, UC34 | 9.28, 9.29 | 10.28, 10.29 | POST /billing-periods/{id}/notifications/fee-notices · NotificationService | Hoàn thành |
 | US-25 | EP-06 / F06.2 | RAW-037, RAW-063 | UC32, UC34 | 9.29 | 10.29 | POST /billing-periods/{id}/notifications/debt-reminders, POST /notifications/batches/{id}/retry | Hoàn thành |
-| US-26 | EP-06 / F06.3 | RAW-004, RAW-006, RAW-053, RAW-054 | UC33 | 9.30 | 10.30 | POST /notifications/broadcast · NotificationService.broadcast | Hoàn thành |
+| US-26 | EP-06 / F06.3 | RAW-004, RAW-006, RAW-053, RAW-054 | UC33, UC34 | 9.30 | 10.30 | POST /notifications/broadcast · NotificationService.broadcast | Hoàn thành |
 | US-27 | EP-06 / F06.4 | RAW-004, RAW-013 | UC35 | 9.31 | 10.31 | GET /me/notifications, PATCH /me/notifications/{id}/read · ResidentNotificationService | Hoàn thành |
 | US-28 | EP-07 / F07.1 | RAW-006, đề bài | — | — | — | — | Chưa làm |
 | US-29 | EP-07 / F07.2 | RAW-003, RAW-053, RAW-054 | UC29, UC30 | 9.27 | 10.27 | /billing-periods/{id}/utility-charges, /utility-rates · UtilityChargeService, UtilityImportService | Hoàn thành |
 | US-30 | EP-07 / F07.3 | RAW-003, RAW-006 | — | — | — | — | Chưa làm |
 | US-31 | EP-08 / F08.1 | RAW-007, RAW-061 | — | — | — | — | Chưa làm |
 | US-32 | EP-08 / F08.1 | RAW-007, RAW-061 | — | — | — | — | Chưa làm |
-| US-33 | EP-08 / F08.2 | RAW-009, RAW-017, RAW-058 | UC36, UC37 | 9.32, 9.33 | 10.32, 10.33 | /me/feedbacks, /feedbacks · FeedbackService | Hoàn thành một phần |
-| US-34 | EP-09 / F09.1 | RAW-031, RAW-040, RAW-049 | UC38 | 9.34 | — | GET /dashboard/fee-overview, /fee-statistics, /top-debtors · FeeStatisticsService | Hoàn thành |
+| US-33 | EP-08 / F08.2 | RAW-007, RAW-009, RAW-017, RAW-058, RAW-061, RAW-072 | UC36, UC37 | 9.32, 9.33 | 10.32, 10.33 | /me/feedbacks, /feedbacks · FeedbackService | Hoàn thành một phần |
+| US-34 | EP-09 / F09.1 | RAW-031, RAW-040, RAW-049 | UC38 | 9.34 | 10.38 | GET /dashboard/fee-overview, /fee-statistics, /top-debtors · FeeStatisticsService | Hoàn thành |
 | US-35 | EP-09 / F09.1 | RAW-039, RAW-040 | UC39 | 9.34 | 10.34 | GET /reports/fee-collection, /export · FeeReportService | Hoàn thành |
 | US-36 | EP-09 / F09.2 | RAW-032, RAW-051 | UC40 | 9.26 | 10.26 | /donation-campaigns/{id}/statistics, /handovers, /donation-handovers/{id} · DonationHandoverService | Hoàn thành |
-| US-37 | EP-09 / F09.3 | RAW-033, RAW-047, RAW-048, RAW-055 | UC41 | 9.36 | 10.36 | GET /authority/reports/residence, /movements, /fire-safety (+/export), /dashboard · AuthorityReportService, ResidencyDashboardService | Hoàn thành |
+| US-37 | EP-09 / F09.3 | RAW-033, RAW-047, RAW-048, RAW-055, RAW-056 | UC41 | 9.36 | 10.36 | GET /authority/reports/residence, /movements, /fire-safety (+/export), /dashboard · AuthorityReportService, ResidencyDashboardService | Hoàn thành |
 | US-38 | EP-01 / F01.1 | RAW-027, đề bài | UC06 | 9.20 | 10.20 | /apartments · ApartmentService | Hoàn thành |
 
 
@@ -2134,14 +2138,15 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | # | Vấn đề | Ảnh hưởng | Đề xuất |
 |---|---|---|---|
 | 1 | US-07 AC4: lượt tra cứu xác thực cư trú của cơ quan chức năng chưa ghi nhật ký truy cập (chỉ báo cáo US-37 có ghi). | Không kiểm soát được ai đã xem dữ liệu cá nhân. | Ghi report_access_log trong AuthorityService (BL-01). |
-| 2 | US-22 (xác nhận chuyển khoản theo sao kê) chưa làm. | Kế toán vẫn phải lập phiếu thu tay cho tiền chuyển khoản. | Xếp vào Sprint 3. |
-| 3 | US-33: chỉ cư dân gửi được góp ý (BQT / kế toán bị chặn ở SecurityConfig); chưa đính kèm ảnh. | Lệch so với mô tả US. | Mở quyền hoặc sửa US; thêm upload ảnh (BL-03). |
+| 2 | US-22 (xác nhận chuyển khoản theo sao kê) chưa làm. | Kế toán vẫn phải lập phiếu thu tay cho tiền chuyển khoản. | Giữ trong backlog (Chưa xếp, v2.0). |
+| 3 | US-33: chỉ cư dân gửi được góp ý (BQT / kế toán bị chặn ở SecurityConfig); chưa đính kèm ảnh. | Lệch so với mô tả US. | Mở quyền hoặc sửa US; thêm tải ảnh đính kèm (BL-03). |
 | 4 | Chưa khóa tài khoản sau nhiều lần đăng nhập sai (NFR-07). | Rủi ro dò mật khẩu. | Thêm bộ đếm lần sai và khóa tạm thời. |
 | 5 | Chưa có bảng nhật ký thao tác (audit log) chung cho thao tác ghi. | Khó truy vết ai sửa dữ liệu. | Thêm audit log ở tầng service. |
 | 6 | Chưa có script sao lưu / phục hồi CSDL. | Mất dữ liệu khi hỏng volume. | Thêm pg_dump định kỳ. |
 | 7 | US-28, US-30, US-31, US-32 (gửi xe, sự cố kỹ thuật) chưa làm; phí gửi xe hiện nhập qua thu hộ. | — | Giữ trong backlog. |
 | 8 | Cư dân muốn xem công khai thu chi quỹ (góp ý nhóm SE_04) nằm ngoài phạm vi 1.0. | — | Ghi nhận cho phiên bản sau. |
-| 9 | Kiểm tra "chính mình" khi khóa / gỡ vai trò dùng getName() trong khi principal là AppUser (ghi chú ở AD 9.4). | Có thể không chặn đúng ở tầng API. | Viết test API cho SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED. |
+| 9 | UC05 luồng 5a, 5b: kiểm tra "chính mình" khi gỡ vai trò BQT, khóa tài khoản, đặt lại mật khẩu so sánh username với getName() trong khi principal là AppUser (ghi chú ở AD 9.4); theo đọc mã nguồn, điều kiện gần như không bao giờ đúng, hiện chỉ frontend chặn. | BQT có thể tự khóa, tự gỡ quyền hoặc tự đặt lại mật khẩu của mình khi gọi thẳng API. | Sửa phép so sánh theo AppUser và viết test API cho SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED (BL-08). |
+| 10 | UC01 luồng 6a: API trả cờ mustChangePassword (tài khoản mới, vừa được đặt lại mật khẩu) nhưng frontend chưa nhắc, chưa bắt buộc đổi mật khẩu; API cũng không chặn thao tác khi cờ còn bật. | Mật khẩu tạm do BQT cấp có thể được dùng lâu dài. | Sau đăng nhập, chuyển người dùng tới màn hình đổi mật khẩu khi cờ bật (BL-07). |
 
 # Phụ lục A. Danh mục activity diagram
 
@@ -2229,3 +2234,4 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | 10.35 | Cơ quan chức năng tra cứu xác thực cư trú (US-07) | `../06_Sequence/png/10.35.png` |
 | 10.36 | Báo cáo cư trú, biến động, PCCC (US-37) | `../06_Sequence/png/10.36.png` |
 | 10.37 | Tự động lập kỳ thu hằng tháng | `../06_Sequence/png/10.37.png` |
+| 10.38 | Tổng quan thu phí (US-34) | `../06_Sequence/png/10.38.png` |

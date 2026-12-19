@@ -40,7 +40,9 @@
 | US-38 | EP-01 | ban quản trị, quản lý danh mục căn hộ (số căn hộ, tầng, diện tích) | Must | Sprint 2 | v1.0 | Hoàn thành |
 | BL-01 | Kỹ thuật | Ghi report_access_log khi cơ quan chức năng xem hộ/nhân khẩu (US-07 AC4). (liên quan US-07) | Must | Sprint 3 | v1.1 | Chưa làm |
 | BL-02 | Kỹ thuật | Điều chỉnh/hủy phiếu thu có ghi log khi kỳ đã đóng hoặc ghi nhầm. (liên quan US-15) | Should | Sprint 3 | v1.1 | Chưa làm |
-| BL-03 | Kỹ thuật | Mở API gửi góp ý cho BQT/Kế toán (đúng user story gốc) hoặc sửa story chỉ còn cư dân. (liên quan US-33) | Could | Sprint 3 | v1.1 | Chưa làm |
+| BL-03 | Kỹ thuật | Mở API gửi góp ý cho BQT/Kế toán (đúng user story gốc) hoặc sửa story chỉ còn cư dân; bổ sung tải ảnh đính kèm góp ý. (liên quan US-33) | Could | Sprint 3 | v1.1 | Chưa làm |
 | BL-04 | Kỹ thuật | Khóa tài khoản tạm thời sau 5 lần đăng nhập sai. (liên quan NFR-07) | Should | Sprint 3 | v1.1 | Chưa làm |
 | BL-05 | Kỹ thuật | Bảng audit log cho thao tác tài khoản và dữ liệu quan trọng (NFR-09). (liên quan US-09) | Could | Sprint 3 | v1.1 | Chưa làm |
 | BL-06 | Kỹ thuật | Script sao lưu/khôi phục pg_dump định kỳ. (liên quan NFR-18) | Should | Sprint 3 | v1.1 | Chưa làm |
+| BL-07 | Kỹ thuật | Sau đăng nhập, nếu mustChangePassword = true thì chuyển người dùng tới màn hình đổi mật khẩu và chặn chức năng khác cho tới khi đổi. (liên quan US-08, US-10) | Should | Sprint 3 | v1.1 | Chưa làm |
+| BL-08 | Kỹ thuật | Sửa kiểm tra “chính mình” ở UserService (SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED) để so sánh theo AppUser thay vì getName(), kèm test API. (liên quan US-09) | Must | Sprint 3 | v1.1 | Chưa làm |

@@ -949,7 +949,7 @@ flowchart TD
     S((" ")):::start --> A1["BQT mở trang Căn hộ (/can-ho)"]:::user
     A1 --> A2["GET /apartments?keyword&page<br/>hiển thị danh sách"]:::fe
     A2 --> D0{"BQT muốn<br/>thêm hay sửa?"}
-    D0 -- "Thêm" --> A3["Nhập số căn hộ, tầng, diện tích, ghi chú"]:::user
+    D0 -- "Thêm" --> A3["Nhập số căn hộ, tầng, diện tích"]:::user
     D0 -- "Sửa" --> A3b["Chọn căn hộ, sửa thông tin"]:::user
     A3 --> A4["POST /apartments"]:::fe
     A3b --> A4b["PUT /apartments/{id}"]:::fe
@@ -972,28 +972,31 @@ flowchart TD
 
 ### 9.21 Thu tiền mặt và lập phiếu thu (US-15)
 
-*Mã nguồn:* CashPaymentPage.jsx · PaymentController.payCash() · PaymentService.payCash() — ACCOUNTANT (BQT xem)
+*Mã nguồn:* CashPaymentPage.jsx · PaymentController.payCash() · PaymentService.payCash() — ACCOUNTANT, BQT
 
-Các khoản phải thu được khóa theo thứ tự id tăng dần (SELECT … FOR UPDATE) để hai kế toán không thu trùng cùng một khoản. Mỗi khoản gửi kèm expectedVersion để phát hiện dữ liệu đã bị người khác thay đổi.
+Các khoản phải thu được khóa theo thứ tự id tăng dần (SELECT … FOR UPDATE) để hai người thu không thu trùng cùng một khoản. Mỗi khoản gửi kèm expectedVersion để phát hiện dữ liệu đã bị người khác thay đổi. Màn hình liệt kê mọi khoản còn nợ của hộ ở tất cả các kỳ, không chọn kỳ riêng.
 
 ```mermaid
 flowchart TD
-    S((" ")):::start --> A1["Kế toán chọn hộ (HouseholdPicker)<br/>và kỳ thu"]:::user
-    A1 --> A2["GET /households/{id}/debt-details<br/>hiển thị các khoản còn nợ"]:::fe
-    A2 --> A3["Chọn các khoản, nhập số tiền từng khoản,<br/>ngày thu, người nộp, ghi chú"]:::user
-    A3 --> A4["POST /payments/cash<br/>(items: receivableId, amount, expectedVersion)"]:::fe
+    S((" ")):::start --> A1["Kế toán / BQT chọn hộ (HouseholdPicker)"]:::user
+    A1 --> A2["GET /households/{id}/debt-details<br/>hiển thị các khoản còn nợ (mọi kỳ)"]:::fe
+    A2 --> A3["Chọn các khoản, nhập số tiền từng khoản,<br/>ngày thu, ghi chú"]:::user
+    A3 --> A4["POST /payments/cash<br/>(householdId, paymentDate, note,<br/>items: receivableId, amount, expectedVersion)"]:::fe
     A4 --> D1{"Ngày thu ở tương lai<br/>hoặc trùng receivableId?"}
     D1 -- "Có" --> X1("400 VALIDATION_ERROR"):::err
-    D1 -- "Không" --> D2{"Hộ đang ACTIVE?"}
-    D2 -- "Không" --> X2("422 HOUSEHOLD_INACTIVE"):::err
-    D2 -- "Có" --> A5["Khóa các receivable theo id tăng dần"]:::be
+    D1 -- "Không" --> D2{"Hộ tồn tại và ACTIVE?"}
+    D2 -- "Không tồn tại" --> X2b("404 NOT_FOUND"):::err
+    D2 -- "Không ACTIVE" --> X2("422 HOUSEHOLD_INACTIVE"):::err
+    D2 -- "Có" --> A5["Khóa từng receivable theo id tăng dần<br/>(findByIdForUpdate)"]:::be
     A5 --> L1{"Với mỗi khoản:<br/>thuộc hộ, kỳ chưa CLOSED,<br/>version khớp, còn nợ?"}
     L1 -- "Không thuộc hộ / kỳ đã đóng" --> X3("400 VALIDATION_ERROR /<br/>422 PERIOD_CLOSED"):::err
     L1 -- "Version lệch" --> X4("409 VERSION_CONFLICT<br/>FE tải lại số liệu mới"):::err
     L1 -- "Đã thu đủ" --> X5("409 RECEIVABLE_ALREADY_PAID"):::err
-    L1 -- "Hợp lệ" --> D3{"0 < số tiền (làm tròn)<br/>≤ còn nợ?"}
-    D3 -- "Không" --> X6("422 INVALID_PAYMENT_AMOUNT"):::err
-    D3 -- "Có" --> A6["Cộng paidAmount, đặt trạng thái<br/>PAID hoặc PARTIALLY_PAID"]:::be
+    L1 -- "Hợp lệ" --> D3{"Số tiền (làm tròn) > 0?"}
+    D3 -- "Không" --> X6b("400 VALIDATION_ERROR"):::err
+    D3 -- "Có" --> D4{"Số tiền ≤ còn nợ?"}
+    D4 -- "Không" --> X6("422 INVALID_PAYMENT_AMOUNT"):::err
+    D4 -- "Có" --> A6["Cộng paidAmount, đặt trạng thái<br/>PAID hoặc PARTIALLY_PAID"]:::be
     A6 --> A7["Tạo PaymentReceipt (CASH)<br/>+ PaymentReceiptDetail cho từng khoản"]:::be
     A7 --> A8["201 CashPaymentResponse"]:::be
     A8 --> A9["Chuyển tới /phieu-thu/{id},<br/>cho phép in / xuất phiếu thu"]:::fe
@@ -1019,7 +1022,7 @@ flowchart TD
     D1 -- "Rồi" --> A3["Tổng hợp theo hộ: phải thu, đã thu,<br/>còn nợ, trạng thái (đủ / một phần / chưa / quá hạn)"]:::be
     A3 --> A4["Hiển thị thẻ tổng quan + bảng công nợ,<br/>lọc theo trạng thái, tìm theo mã hộ / căn hộ"]:::fe
     A4 --> D2{"Xem chi tiết<br/>một hộ?"}
-    D2 -- "Có" --> A5["GET /households/{id}/debt-details<br/>các khoản và lịch sử phiếu thu"]:::fe
+    D2 -- "Có" --> A5["GET /households/{id}/debt-details?billingPeriodId&status<br/>các khoản phải thu của hộ (đã thu, còn nợ, quá hạn)"]:::fe
     D2 -- "Không" --> E
     A5 --> D3{"Thu tiền ngay?"}
     D3 -- "Có" --> A6["Chuyển sang luồng thu tiền mặt (9.21)"]:::fe
@@ -1042,15 +1045,16 @@ Hộ luôn được xác định từ tài khoản đăng nhập (residentId →
 ```mermaid
 flowchart TD
     S((" ")):::start --> A1["Cư dân mở /cong-no-cua-toi"]:::user
-    A1 --> A2["GET /me/receivables/summary,<br/>/me/receivables?periodId&status, /me/payments"]:::fe
-    A2 --> D1{"Tài khoản gắn với nhân khẩu<br/>đang cư trú của một hộ?"}
+    A1 --> A2["GET /me/receivables/summary,<br/>/me/receivables?billingPeriodId&status, /me/payments?year"]:::fe
+    A2 --> D1{"Tài khoản có residentId trỏ tới<br/>nhân khẩu chưa xóa và thuộc một hộ?"}
     D1 -- "Không" --> X1("422 RESIDENT_LINK_REQUIRED"):::err
     D1 -- "Có" --> A3["Đọc các khoản phải thu và phiếu thu<br/>chỉ của hộ đó"]:::be
     A3 --> A4["Hiển thị tổng còn nợ, danh sách khoản theo kỳ,<br/>lịch sử phiếu thu"]:::fe
     A4 --> D2{"Mở một phiếu thu?"}
     D2 -- "Có" --> A5["GET /me/payments/{id}"]:::fe
-    A5 --> D3{"Phiếu thuộc hộ mình?"}
-    D3 -- "Không" --> X2("404 NOT_FOUND"):::err
+    A5 --> D3{"Phiếu tồn tại và<br/>thuộc hộ mình?"}
+    D3 -- "Không tồn tại" --> X2("404 NOT_FOUND"):::err
+    D3 -- "Thuộc hộ khác" --> X3("403 FORBIDDEN"):::err
     D3 -- "Có" --> A6["Hiển thị chi tiết phiếu thu"]:::fe
     D2 -- "Không" --> E(((" "))):::stop
     A6 --> E
@@ -1139,20 +1143,23 @@ flowchart TD
 flowchart TD
     S((" ")):::start --> A1["Mở /van-dong/{id}/thong-ke"]:::user
     A1 --> A2["GET /donation-campaigns/{id}/statistics?topLimit"]:::fe
-    A2 --> A3["Tổng tiền, số lượt, số hộ, top người góp,<br/>phân bố theo ngày"]:::be
+    A2 --> A3["Tổng tiền, số lượt, số hộ, top người góp,<br/>phân bố theo tầng và theo ngày,<br/>đã bàn giao, còn có thể bàn giao"]:::be
     A3 --> D0{"Thao tác tiếp?"}
-    D0 -- "Xuất thống kê / bản nháp" --> A4["GET .../statistics/export hoặc<br/>.../handover-draft/export (xlsx / pdf / docx)"]:::fe
+    D0 -- "Xuất thống kê / bản nháp" --> A4["GET .../statistics/export (xlsx / pdf) hoặc<br/>.../handover-draft/export (pdf / docx)"]:::fe
     A4 --> E(((" "))):::stop
-    D0 -- "Lập biên bản" --> A5["Nhập bên nhận, ngày giao, số tiền"]:::user
+    D0 -- "Lập biên bản" --> A5["Nhập ngày giao, số tiền, địa điểm,<br/>đại diện bên giao / bên nhận, người chứng kiến"]:::user
     A5 --> A6["POST /donation-campaigns/{id}/handovers"]:::fe
-    A6 --> D1{"Đợt đã kết thúc?"}
-    D1 -- "Chưa" --> X1("422 CAMPAIGN_NOT_ENDED"):::err
-    D1 -- "Rồi" --> D2{"Đợt có đóng góp?"}
+    A6 --> A6b["Khóa dòng đợt vận động (FOR UPDATE)"]:::be
+    A6b --> D2{"Đợt có đóng góp?"}
     D2 -- "Không" --> X2("422 NO_DONATIONS"):::err
-    D2 -- "Có" --> D3{"0 < số tiền ≤ tổng đã nhận<br/>và ngày không ở tương lai?"}
-    D3 -- "Không" --> X3("400 / 422 HANDOVER_AMOUNT_EXCEEDED"):::err
-    D3 -- "Có" --> A7["Lưu biên bản ACTIVE"]:::be
-    A7 --> A8["GET /donation-handovers/{id}/export<br/>tải biên bản đã ký"]:::fe
+    D2 -- "Có" --> D1{"Đợt đã kết thúc<br/>(CLOSED hoặc quá endDate)?"}
+    D1 -- "Chưa" --> X1("422 CAMPAIGN_NOT_ENDED<br/>chỉ xuất được bản nháp"):::err
+    D1 -- "Rồi" --> D3{"Ngày giao không ở tương lai,<br/>không trước ngày bắt đầu,<br/>số tiền > 0?"}
+    D3 -- "Không" --> X3("400 VALIDATION_ERROR"):::err
+    D3 -- "Có" --> D5{"Số tiền ≤ số còn lại chưa bàn giao<br/>(tổng đã nhận − các biên bản ACTIVE)?"}
+    D5 -- "Không" --> X5("422 HANDOVER_AMOUNT_EXCEEDED"):::err
+    D5 -- "Có" --> A7["Lưu biên bản ACTIVE, sinh mã BBGN-yyyyMM-xxxx"]:::be
+    A7 --> A8["GET /donation-handovers/{id}/export?format=pdf|docx<br/>tải biên bản"]:::fe
     A8 --> D4{"Cần hủy biên bản?"}
     D4 -- "Có" --> A9["PATCH /donation-handovers/{id}/cancel<br/>(chỉ khi đang ACTIVE)"]:::fe
     D4 -- "Không" --> E
@@ -1167,32 +1174,38 @@ flowchart TD
 
 ### 9.27 Cấu hình đơn giá và nhập khoản thu hộ điện, nước, internet (US-29)
 
-*Mã nguồn:* UtilityChargesPage.jsx · UtilityRateController · UtilityChargeController · UtilityChargeService · UtilityImportService — ACCOUNTANT (BQT cấu hình đơn giá)
+*Mã nguồn:* UtilityChargesPage.jsx · UtilityRateController · UtilityChargeController · UtilityChargeService · UtilityImportService — ACCOUNTANT, BQT (chỉ BQT cấu hình đơn giá)
+
+Nhập tay (PUT, cả lô một transaction) và nhập Excel (POST .../import) xử lý lỗi khác nhau: nhập tay gặp lỗi ở bất kỳ dòng nào thì cả lô thất bại; nhập Excel ghi lỗi theo từng dòng, các dòng hợp lệ vẫn được lưu.
 
 ```mermaid
 flowchart TD
-    S((" ")):::start --> A0["Cấu hình đơn giá: PUT /utility-rates/{serviceType}<br/>(cách nhập, đơn giá hoặc bậc thang)"]:::user
-    A0 --> A1["Kế toán chọn kỳ thu và loại dịch vụ"]:::user
-    A1 --> D1{"Kỳ đang OPEN và<br/>đơn giá đã cấu hình, active?"}
+    S((" ")):::start --> A0["BQT cấu hình đơn giá: PUT /utility-rates/{serviceType}<br/>(cách nhập, đơn giá hoặc bậc thang)"]:::user
+    A0 --> A1["Kế toán / BQT chọn kỳ thu và loại dịch vụ"]:::user
+    A1 --> D2{"Cách nhập?"}
+    D2 -- "Nhập tay" --> B1["Nhập chỉ số / số lượng / số tiền từng hộ<br/>PUT .../utility-charges (tối đa 500 hộ, kèm expectedVersion)"]:::fe
+    D2 -- "Excel" --> C1["Tải file mẫu GET .../import-template?serviceType"]:::fe
+    C1 --> C2["Điền file, POST .../import?serviceType&dryRun"]:::fe
+    B1 --> D1{"Kỳ đang OPEN và<br/>đơn giá đã cấu hình, active?"}
+    C2 --> D1
     D1 -- "Kỳ đã đóng / chưa mở" --> X1("422 PERIOD_CLOSED / PERIOD_NOT_OPEN"):::err
     D1 -- "Chưa có đơn giá" --> X1b("422 UTILITY_RATE_NOT_CONFIGURED"):::err
-    D1 -- "Có" --> D2{"Cách nhập?"}
-    D2 -- "Nhập tay" --> B1["Nhập chỉ số / số lượng / số tiền từng hộ<br/>PUT .../utility-charges (tối đa 500 dòng)"]:::fe
-    D2 -- "Excel" --> C1["Tải file mẫu GET .../import-template"]:::fe
-    C1 --> C2["Điền file, POST .../import (dryRun = true để kiểm tra)"]:::fe
-    C2 --> DC{"File .xlsx ≤ 5 MB,<br/>đủ cột bắt buộc?"}
-    DC -- "Không" --> X2("400 lỗi file"):::err
-    DC -- "Có" --> C3["Kiểm tra từng dòng: mã hộ, trùng hộ,<br/>chỉ số mới ≥ chỉ số cũ, số không âm"]:::be
-    C3 --> C4["Trả tổng dòng, dòng thành công,<br/>danh sách lỗi theo dòng"]:::be
-    C4 --> DC2{"dryRun?"}
-    DC2 -- "Có" --> C5["Người dùng sửa file rồi nhập thật"]:::user
+    D1 -- "Có, nhập tay" --> B2{"Mỗi dòng: dữ liệu hợp lệ, hộ ACTIVE,<br/>version khớp, khoản chưa được thu tiền?"}
+    D1 -- "Có, Excel" --> DC{"File .xlsx ≤ 5 MB,<br/>đủ cột bắt buộc?"}
+    DC -- "Không" --> X2("400 VALIDATION_ERROR (lỗi file)"):::err
+    DC -- "Có" --> C3["Từng dòng: mã hộ tồn tại, không trùng trong file,<br/>hộ ACTIVE, chỉ số mới ≥ chỉ số cũ, số không âm<br/>(không kiểm tra version)"]:::be
+    C3 --> DC2{"dryRun?"}
+    DC2 -- "Có" --> C4["200: tổng dòng, dòng hợp lệ, lỗi theo dòng<br/>(không ghi DB, chưa phát hiện khoản đã thu)"]:::be
+    C4 --> C5["Người dùng sửa file rồi nhập thật"]:::user
     C5 --> C2
-    DC2 -- "Không" --> B2
-    B1 --> B2{"Mỗi dòng: hộ ACTIVE,<br/>version khớp, chưa được thu tiền?"}
+    DC2 -- "Không" --> C6["Lưu các dòng hợp lệ (UtilityCharge + Receivable);<br/>dòng lỗi hoặc khoản đã thu tiền được ghi vào danh sách lỗi"]:::be
+    C6 --> C7["200: tổng dòng, thành công, lỗi theo dòng"]:::be
+    C7 --> B4
+    B2 -- "Dữ liệu sai" --> X2b("400 VALIDATION_ERROR (lỗi theo items[i])"):::err
     B2 -- "Hộ không hoạt động" --> X3("422 HOUSEHOLD_INACTIVE"):::err
     B2 -- "Version lệch" --> X4("409 VERSION_CONFLICT"):::err
-    B2 -- "Đã thu tiền" --> X5("409 UTILITY_CHARGE_LOCKED"):::err
-    B2 -- "Hợp lệ" --> B3["Tính tiền theo đơn giá / bậc thang,<br/>lưu UtilityCharge + Receivable liên kết"]:::be
+    B2 -- "Đã thu tiền, số tiền đổi" --> X5("409 UTILITY_CHARGE_LOCKED"):::err
+    B2 -- "Hợp lệ" --> B3["Tính tiền theo đơn giá / bậc thang,<br/>lưu UtilityCharge + Receivable liên kết (cả lô)"]:::be
     B3 --> B4["Cập nhật bảng và GET .../summary"]:::fe
     B4 --> E(((" "))):::stop
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
@@ -1205,9 +1218,9 @@ flowchart TD
 
 ### 9.28 Gửi thông báo thu phí cho một kỳ (US-24)
 
-*Mã nguồn:* PeriodNotifications.jsx · BillingNotificationController.sendFeeNotices() · NotificationService · NotificationDispatcher
+*Mã nguồn:* PeriodNotifications.jsx · BillingNotificationController.sendFeeNotices() · NotificationService (dispatch, attemptDelivery) · NotificationChannel (InAppNotificationChannel)
 
-Thông báo được ghi vào hệ thống (kênh IN_APP). Một hộ được coi là không liên lạc được khi không có tài khoản cư dân đang hoạt động và chủ hộ không có số điện thoại.
+Thông báo được ghi vào hệ thống qua kênh trong ứng dụng (InAppNotificationChannel). Một hộ được coi là không liên lạc được khi không có tài khoản cư dân đang hoạt động và chủ hộ không có số điện thoại. Đối tượng nhận là các hộ ACTIVE có tổng phải thu bắt buộc của kỳ > 0 (kể cả hộ đã nộp đủ).
 
 ```mermaid
 flowchart TD
@@ -1218,17 +1231,17 @@ flowchart TD
     D1 -- "Chưa" --> X1("422 PERIOD_NOT_GENERATED"):::err
     D1 -- "Rồi" --> D2{"Đã có đợt FEE_NOTICE<br/>cho kỳ này?"}
     D2 -- "Có" --> X2("409 ALREADY_NOTIFIED"):::err
-    D2 -- "Chưa" --> A4["Chọn các hộ ACTIVE còn phải nộp > 0"]:::be
+    D2 -- "Chưa" --> A4["Chọn các hộ ACTIVE có tổng phải thu<br/>bắt buộc của kỳ > 0 (HouseholdDueService)"]:::be
     A4 --> D3{"Có hộ nào?"}
     D3 -- "Không" --> X3("422 NO_TARGET_HOUSEHOLDS"):::err
-    D3 -- "Có" --> A5["Tạo NotificationBatch + Notification<br/>+ NotificationDelivery cho từng hộ"]:::be
+    D3 -- "Có" --> A5["Tạo NotificationBatch,<br/>dựng HouseholdNotification cho từng hộ"]:::be
     A5 --> L1{"Với mỗi hộ:<br/>có kênh liên lạc?"}
-    L1 -- "Không" --> A6["Delivery = SKIPPED"]:::be
-    L1 -- "Có, gửi lỗi" --> A7["Delivery = FAILED"]:::be
-    L1 -- "Có, gửi được" --> A8["Delivery = SENT"]:::be
+    L1 -- "Không" --> A6["deliveryStatus = SKIPPED"]:::be
+    L1 -- "Có, kênh ném lỗi" --> A7["deliveryStatus = FAILED"]:::be
+    L1 -- "Có, gửi được" --> A8["deliveryStatus = SENT, sentAt"]:::be
     A6 --> A9
     A7 --> A9
-    A8 --> A9["Batch = COMPLETED / PARTIAL_FAILURE / FAILED"]:::be
+    A8 --> A9["Lưu household_notification;<br/>batch = COMPLETED / PARTIAL_FAILURE / FAILED"]:::be
     A9 --> A10["Hiển thị số đã gửi, lỗi, bỏ qua"]:::fe
     A10 --> E(((" "))):::stop
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
@@ -1253,7 +1266,7 @@ flowchart TD
     A3 --> D2{"Có hộ nào?"}
     D2 -- "Không" --> X2("422 NO_OVERDUE_HOUSEHOLDS"):::err
     D2 -- "Có" --> A4["Tạo batch DEBT_REMINDER, gửi từng hộ<br/>(như 9.28: SENT / FAILED / SKIPPED)"]:::be
-    A4 --> A5["Mở /thong-bao-da-gui/{batchId},<br/>xem danh sách delivery"]:::fe
+    A4 --> A5["Hiển thị kết quả; người dùng mở /thong-bao-da-gui/{batchId}<br/>để xem danh sách hộ nhận"]:::fe
     A5 --> D3{"Có delivery FAILED?"}
     D3 -- "Không" --> E(((" "))):::stop
     D3 -- "Có" --> A6["Bấm Gửi lại: POST /notifications/batches/{id}/retry"]:::user
@@ -1287,13 +1300,19 @@ flowchart TD
     T4 --> A2["POST /notifications/broadcast"]:::fe
     A2 --> D1{"Loại hợp lệ (không phải FEE_NOTICE /<br/>DEBT_REMINDER), đủ tham số đối tượng?"}
     D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
-    D1 -- "Có" --> D2{"Hộ được chọn<br/>tồn tại và ACTIVE?"}
-    D2 -- "Không" --> X2("422 HOUSEHOLD_INACTIVE / 404"):::err
-    D2 -- "Có" --> D3{"Có hộ nhận nào?"}
+    D1 -- "Có" --> DT{"Chọn theo hộ<br/>(SINGLE / GROUP)?"}
+    DT -- "Có" --> D2{"Mọi householdId<br/>đều tồn tại?"}
+    D2 -- "Không" --> X2("400 VALIDATION_ERROR<br/>Không tìm thấy hộ gia đình có ID"):::err
+    D2 -- "Có" --> D2b{"SINGLE_HOUSEHOLD mà<br/>hộ không ACTIVE?"}
+    D2b -- "Có" --> X2b("422 HOUSEHOLD_INACTIVE"):::err
+    D2b -- "Không" --> A2c["Giữ các hộ ACTIVE<br/>(nhóm hộ bỏ qua hộ ngừng hoạt động)"]:::be
+    DT -- "Không (BY_FLOOR / ALL)" --> A2d["Lấy các hộ ACTIVE theo tầng / toàn bộ"]:::be
+    A2c --> D3{"Có hộ nhận nào?"}
+    A2d --> D3
     D3 -- "Không" --> X3("422 NO_TARGET_HOUSEHOLDS"):::err
-    D3 -- "Có" --> A3["Độ ưu tiên: GENERAL giữ nguyên,<br/>loại khác thành IMPORTANT"]:::be
+    D3 -- "Có" --> A3["Độ ưu tiên: GENERAL dùng mức đã chọn (mặc định NORMAL),<br/>loại khác luôn IMPORTANT"]:::be
     A3 --> A4["Tạo NotificationBatch (targetType theo yêu cầu)<br/>và gửi từng hộ"]:::be
-    A4 --> A5["Hiển thị kết quả, chuyển tới chi tiết đợt gửi"]:::fe
+    A4 --> A5["201: đóng form, hiển thị kết quả gửi<br/>và tải lại danh sách đợt gửi"]:::fe
     A5 --> E(((" "))):::stop
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
@@ -1310,13 +1329,14 @@ flowchart TD
 ```mermaid
 flowchart TD
     S((" ")):::start --> A1["Cư dân mở /thong-bao"]:::user
-    A1 --> A2["GET /me/notifications?importantOnly&unreadOnly&page"]:::fe
-    A2 --> A3["Chỉ lấy delivery SENT của hộ mình,<br/>sắp xếp mới nhất trước, kèm số chưa đọc"]:::be
-    A3 --> A4["Hiển thị danh sách, đánh dấu quan trọng"]:::fe
+    A1 --> A2["GET /me/notifications?importantOnly&type&unreadOnly&page"]:::fe
+    A2 --> A3["Chỉ lấy thông báo SENT của hộ mình,<br/>sắp xếp mới nhất trước (PageResponse)"]:::be
+    A3 --> A4["Hiển thị danh sách, đánh dấu quan trọng / chưa đọc"]:::fe
     A4 --> D1{"Thao tác?"}
     D1 -- "Mở một thông báo" --> A5["GET /me/notifications/{id}"]:::fe
-    A5 --> D2{"Thuộc hộ mình?"}
-    D2 -- "Không" --> X1("404 NOT_FOUND"):::err
+    A5 --> D2{"Thông báo tồn tại, đã SENT<br/>và thuộc hộ mình?"}
+    D2 -- "Không tồn tại / chưa SENT" --> X1("404 NOT_FOUND"):::err
+    D2 -- "Thuộc hộ khác" --> X2("403 FORBIDDEN"):::err
     D2 -- "Có" --> A6["PATCH /me/notifications/{id}/read<br/>ghi readAt"]:::be
     D1 -- "Đánh dấu tất cả" --> A7["PATCH /me/notifications/read-all"]:::be
     A6 --> E(((" "))):::stop
@@ -1331,7 +1351,7 @@ flowchart TD
 
 ### 9.32 Cư dân gửi góp ý / phản ánh (US-33)
 
-*Mã nguồn:* FeedbackPage.jsx · MeFeedbackController · FeedbackService.submit() — RESIDENT
+*Mã nguồn:* FeedbackPage.jsx · MeFeedbackController · FeedbackService.create() · CurrentHouseholdResolver — RESIDENT
 
 Service có hỗ trợ người gửi là BQT/ACCOUNTANT nhưng SecurityConfig chỉ mở /me/feedbacks cho RESIDENT, nên hiện chỉ cư dân gửi được.
 
@@ -1341,7 +1361,9 @@ flowchart TD
     A1 --> A2["POST /me/feedbacks"]:::fe
     A2 --> D1{"Dữ liệu hợp lệ? (SERVICE_RATING<br/>phải có điểm 1-5)"}
     D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
-    D1 -- "Có" --> D2{"Đã gửi 10 góp ý<br/>trong hôm nay?"}
+    D1 -- "Có" --> DL{"Tài khoản cư dân liên kết<br/>nhân khẩu thuộc một hộ?"}
+    DL -- "Không" --> XL("422 RESIDENT_LINK_REQUIRED"):::err
+    DL -- "Có" --> D2{"Đã gửi 10 góp ý<br/>trong hôm nay?"}
     D2 -- "Có" --> X2("429 FEEDBACK_LIMIT_EXCEEDED"):::err
     D2 -- "Chưa" --> A3["Lưu Feedback status = NEW<br/>gắn hộ và người gửi"]:::be
     A3 --> A4["Hiển thị trong danh sách góp ý của tôi"]:::fe
@@ -1361,7 +1383,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    S((" ")):::start --> A1["Mở /quan-ly-gop-y, lọc theo trạng thái,<br/>loại, thời gian (≤ 366 ngày)"]:::user
+    S((" ")):::start --> A1["Mở /quan-ly-gop-y, lọc theo trạng thái,<br/>loại, thời gian (từ ngày ≤ đến ngày)"]:::user
     A1 --> A2["Mở chi tiết GET /feedbacks/{id}"]:::fe
     A2 --> D0{"Thao tác?"}
     D0 -- "Phản hồi" --> B1["Nhập nội dung, chọn công khai / nội bộ,<br/>có thể kèm trạng thái mới<br/>POST /feedbacks/{id}/responses"]:::fe
@@ -1453,23 +1475,30 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    S((" ")):::start --> A1["Chọn báo cáo: cư trú / biến động / PCCC,<br/>khoảng thời gian, mức chi tiết"]:::user
-    A1 --> D1{"Khoảng thời gian ≤ 366 ngày<br/>và từ ngày ≤ đến ngày?"}
+    S((" ")):::start --> A1["Chọn báo cáo: cư trú / PCCC (ngày báo cáo asOfDate)<br/>hoặc biến động (fromDate, toDate); hộ / tầng; mức chi tiết"]:::user
+    A1 --> A2["GET /authority/reports/{residence | movements | fire-safety}"]:::fe
+    A2 --> D0{"asOfDate không ở tương lai?"}
+    D0 -- "Không" --> X0("400 VALIDATION_ERROR"):::err
+    D0 -- "Có" --> D2{"detailLevel = PERSONAL?"}
+    D2 -- "Có" --> D3{"Có mục đích (5-255 ký tự);<br/>BQT phải có số văn bản yêu cầu<br/>(AUTHORITY không bắt buộc)?"}
+    D3 -- "Không" --> X2("400 VALIDATION_ERROR<br/>Thiếu mục đích / số văn bản"):::err
+    D3 -- "Có" --> D1
+    D2 -- "Không (SUMMARY)" --> D1{"Báo cáo biến động: có fromDate, toDate,<br/>từ ngày ≤ đến ngày, khoảng ≤ 366 ngày?<br/>(cư trú / PCCC bỏ qua bước này)"}
     D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
-    D1 -- "Có" --> D2{"detailLevel = PERSONAL?"}
-    D2 -- "Có" --> D3{"Có mục đích và<br/>số văn bản yêu cầu?"}
-    D3 -- "Không" --> X2("400 Thiếu mục đích / số văn bản"):::err
-    D3 -- "Có" --> A2
-    D2 -- "Không (SUMMARY)" --> A2["GET /authority/reports/{loại}"]:::fe
-    A2 --> A3["Tổng hợp số liệu; PERSONAL kèm danh sách cá nhân"]:::be
+    D1 -- "Có" --> DT{"Hộ / tầng được chọn tồn tại?"}
+    DT -- "Không" --> XT("404 NOT_FOUND"):::err
+    DT -- "Có" --> A3["Tổng hợp số liệu; PERSONAL kèm danh sách cá nhân"]:::be
     A3 --> DL{"detailLevel = PERSONAL?"}
     DL -- "Có" --> A4["Ghi report_access_log VIEW<br/>(người xem, loại, mức chi tiết, mục đích)"]:::be
     DL -- "Không (SUMMARY)" --> A5
     A4 --> A5["Hiển thị báo cáo"]:::fe
     A5 --> DX{"Xuất file?"}
-    DX -- "Có" --> A6["GET .../{loại}/export?format,<br/>luôn ghi report_access_log EXPORT, tải file"]:::fe
+    DX -- "Có" --> A6["GET .../{loại}/export?format=xlsx|pdf"]:::fe
     DX -- "Không" --> E(((" "))):::stop
-    A6 --> E
+    A6 --> DS{"Số dòng trong giới hạn xuất?"}
+    DS -- "Không" --> XS("422 REPORT_TOO_LARGE"):::err
+    DS -- "Có" --> A7["Luôn ghi report_access_log EXPORT<br/>(mọi mức chi tiết), sinh file, tải về"]:::be
+    A7 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
     classDef user fill:#e8f0fe,stroke:#3b6fd4,color:#12284d
@@ -1485,18 +1514,23 @@ flowchart TD
 ```mermaid
 flowchart TD
     S((" ")):::start --> A1["00:00 ngày 1 hằng tháng,<br/>bộ lập lịch kích hoạt"]:::be
-    A1 --> D0{"Có tài khoản BQT active<br/>làm người thực hiện?"}
+    A1 --> D0{"Có tài khoản active làm người thực hiện?<br/>(ưu tiên BQT, không có thì Kế toán)"}
     D0 -- "Không" --> X0("Bỏ qua, ghi log"):::err
     D0 -- "Có" --> D1{"Đã có kỳ PERIOD-yyyyMM<br/>hoặc kỳ trùng khoảng ngày?"}
     D1 -- "Có" --> A3
     D1 -- "Không" --> A2["Tạo kỳ OPEN: ngày 1 đến cuối tháng"]:::be
     A2 --> A3{"Kỳ OPEN và<br/>chưa lập danh sách?"}
-    A3 -- "Không" --> E(((" "))):::stop
+    A3 -- "Không" --> DN
     A3 -- "Có" --> A4["Lấy khoản thu BẮT BUỘC, HẰNG THÁNG, active:<br/>phí quản lý / phí dịch vụ chung cư"]:::be
     A4 --> D2{"Có khoản phù hợp?"}
-    D2 -- "Không" --> E
-    D2 -- "Có" --> A5["Sinh receivable cho các hộ ACTIVE,<br/>ghi generatedAt / generatedBy"]:::be
-    A5 --> A6["Gửi thông báo thu phí một lần (9.28)"]:::be
+    D2 -- "Không" --> E(((" "))):::stop
+    D2 -- "Có" --> A5["Sinh receivable cho các hộ ACTIVE"]:::be
+    A5 --> D3{"Số receivable tạo được > 0?"}
+    D3 -- "Không" --> E
+    D3 -- "Có" --> A5b["Ghi generatedAt / generatedBy cho kỳ"]:::be
+    A5b --> DN{"Kỳ đã lập danh sách và<br/>chưa có đợt FEE_NOTICE?"}
+    DN -- "Không" --> E
+    DN -- "Có" --> A6["Gửi thông báo thu phí (9.28);<br/>ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log"]:::be
     A6 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px

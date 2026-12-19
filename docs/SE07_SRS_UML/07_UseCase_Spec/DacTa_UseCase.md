@@ -25,7 +25,7 @@
 | UC17 | Tính thử phí cho một hộ | Kế toán, Ban quản trị | US-13 | Đã làm |
 | UC18 | Quản lý kỳ thu | Kế toán, Ban quản trị | US-14 | Đã làm |
 | UC19 | Lập danh sách khoản phải thu | Kế toán, Ban quản trị | US-14 | Đã làm |
-| UC20 | Thu tiền mặt | Kế toán | US-15 | Đã làm |
+| UC20 | Thu tiền mặt | Kế toán, Ban quản trị | US-15 | Đã làm |
 | UC21 | Xem phiếu thu | Kế toán, Ban quản trị | US-15 | Đã làm |
 | UC22 | Theo dõi công nợ | Kế toán, Ban quản trị | US-16 | Đã làm |
 | UC23 | Xem công nợ của hộ | Cư dân | US-17 | Đã làm |
@@ -35,11 +35,11 @@
 | UC27 | Ghi nhận đóng góp | Kế toán, Ban quản trị | US-18 | Đã làm |
 | UC28 | Xem đóng góp của hộ | Cư dân | US-18 | Đã làm |
 | UC29 | Cấu hình đơn giá thu hộ | Ban quản trị | US-29 | Đã làm |
-| UC30 | Nhập khoản thu hộ | Kế toán | US-29 | Đã làm |
+| UC30 | Nhập khoản thu hộ | Kế toán, Ban quản trị | US-29 | Đã làm |
 | UC31 | Gửi thông báo thu phí | Kế toán, Ban quản trị | US-24 | Đã làm |
 | UC32 | Nhắc nợ | Kế toán, Ban quản trị | US-25 | Đã làm |
 | UC33 | Gửi thông báo chung | Ban quản trị | US-26 | Đã làm |
-| UC34 | Theo dõi đợt gửi, gửi lại | Kế toán, Ban quản trị | US-24, US-25 | Đã làm |
+| UC34 | Theo dõi đợt gửi, gửi lại | Kế toán, Ban quản trị | US-24, US-25, US-26 | Đã làm |
 | UC35 | Xem thông báo | Cư dân | US-27 | Đã làm |
 | UC36 | Gửi, theo dõi góp ý | Cư dân | US-33 | Một phần |
 | UC37 | Xử lý góp ý | Ban quản trị | US-33 | Đã làm |
@@ -80,7 +80,7 @@
 - 2a. Thiếu trường: báo lỗi tại form, không gọi API.
 - 3a. Sai tên đăng nhập, sai mật khẩu hoặc tài khoản bị khóa: 401 INVALID_CREDENTIALS, cùng một thông điệp để không lộ tài khoản tồn tại.
 - 5a. GET /me lỗi (khác 404): xóa phiên, báo lỗi.
-- 6a. Tài khoản phải đổi mật khẩu (mustChangePassword): giao diện nhắc đổi mật khẩu (UC04).
+- 6a. Tài khoản có mustChangePassword = true (tài khoản mới, vừa được đặt lại mật khẩu): API trả cờ này trong kết quả đăng nhập và GET /me nhưng không chặn thao tác; frontend hiện tại chưa nhắc và chưa bắt buộc đổi mật khẩu, người dùng tự đổi ở /ho-so (UC04). Khoảng trống, xem BL-07.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -202,6 +202,7 @@
 
 - Mỗi nhân khẩu có tối đa một tài khoản.
 - Không xóa tài khoản, chỉ khóa.
+- Lưu ý về 5a, 5b (đọc mã nguồn, chưa chạy kiểm thử): UserService so sánh username của tài khoản đích với getName() của Authentication, nhưng principal do JwtAuthenticationFilter đặt là đối tượng AppUser (không implement UserDetails / Principal), nên getName() không trả username và điều kiện "chính mình" gần như không bao giờ đúng. Hiện chỉ frontend chặn (isSelf, canAssignRoles); cần sửa phép so sánh và viết test API (BL-08).
 
 ## 2. Cư trú: căn hộ, hộ gia đình, nhân khẩu
 
@@ -338,7 +339,7 @@
 |------------|--------------------------------------------------|
 | Mã, tên | UC10 – Ghi nhận biến động nhân khẩu |
 | Tác nhân chính | Ban quản trị |
-| Tác nhân phụ | — |
+| Tác nhân phụ | Kế toán (chỉ xem lịch sử biến động) |
 | User story | US-03 |
 | Mô tả | BQT ghi các biến động: chuyển đến, chuyển đi, chuyển hộ, mất, tạm vắng, tạm trú, trở về; hệ thống lưu lịch sử. |
 | Tiền điều kiện | Nhân khẩu tồn tại. |
@@ -351,7 +352,7 @@
 1. BQT mở chi tiết nhân khẩu, chọn loại biến động, nhập ngày hiệu lực và thông tin theo loại.
 2. Frontend gọi POST /residents/{id}/movements.
 3. Hệ thống kiểm tra loại hợp lệ, trường bắt buộc theo loại, trạng thái hiện tại được phép chuyển, ngày hợp lệ (không tương lai, không trước ngày sinh / biến động gần nhất).
-4. Nếu người rời hộ là chủ hộ: kiểm tra chủ hộ mới (hoặc tự chọn ứng viên).
+4. Nếu người rời hộ (chuyển đi, mất, chuyển hộ) là chủ hộ và hộ còn nhân khẩu khác đang cư trú: BQT phải chọn chủ hộ mới (newHeadResidentId); hệ thống kiểm tra chủ hộ mới rồi chuyển vai trò chủ hộ. Nếu hộ không còn ai khác, hệ thống chỉ bỏ vai trò chủ hộ của người rời đi.
 5. Hệ thống lưu biến động, cập nhật trạng thái cư trú, hộ (khi chuyển hộ).
 
 **Luồng thay thế / ngoại lệ**
@@ -360,7 +361,8 @@
 - 3b. Nhân khẩu đã chuyển đi / mất mà ghi loại khác MOVE_IN: 422 RESIDENT_NOT_RESIDING.
 - 3c. Chuyển trạng thái không cho phép: 422 INVALID_TRANSITION.
 - 3d. Hộ đích không ACTIVE: 422 HOUSEHOLD_INACTIVE.
-- 4a. Chủ hộ mới không hợp lệ: 422 INVALID_NEW_HEAD.
+- 4a. Chưa chọn chủ hộ mới trong khi hộ còn ứng viên: 422 HEAD_REQUIRED kèm danh sách ứng viên (details.candidates); frontend hiển thị danh sách để BQT chọn rồi gửi lại.
+- 4b. Chủ hộ mới không hợp lệ (không tồn tại, không thuộc hộ, không đang cư trú, đã là chủ hộ, trùng người rời đi): 422 INVALID_NEW_HEAD.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -633,8 +635,8 @@
 | Mục | Nội dung |
 |------------|--------------------------------------------------|
 | Mã, tên | UC20 – Thu tiền mặt |
-| Tác nhân chính | Kế toán |
-| Tác nhân phụ | Ban quản trị |
+| Tác nhân chính | Kế toán, Ban quản trị |
+| Tác nhân phụ | — |
 | User story | US-15 |
 | Mô tả | Ghi nhận tiền mặt nộp tại quầy cho một hoặc nhiều khoản phải thu của một hộ, lập phiếu thu và cập nhật công nợ. |
 | Tiền điều kiện | Hộ ACTIVE; có khoản còn nợ; kỳ chưa CLOSED. |
@@ -736,7 +738,7 @@
 **Luồng thay thế / ngoại lệ**
 
 - 2a. Chưa gắn nhân khẩu: 422 RESIDENT_LINK_REQUIRED.
-- 3a. Phiếu không thuộc hộ: 404.
+- 3a. Phiếu thu của hộ khác: 403 FORBIDDEN. Phiếu thu không tồn tại: 404.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -908,8 +910,8 @@
 | Mục | Nội dung |
 |------------|--------------------------------------------------|
 | Mã, tên | UC30 – Nhập khoản thu hộ |
-| Tác nhân chính | Kế toán |
-| Tác nhân phụ | Ban quản trị |
+| Tác nhân chính | Kế toán, Ban quản trị |
+| Tác nhân phụ | — |
 | User story | US-29 |
 | Mô tả | Nhập chỉ số / số lượng / số tiền điện, nước, internet, gửi xe theo kỳ (nhập tay hoặc Excel), sinh khoản phải thu tương ứng. |
 | Tiền điều kiện | Kỳ OPEN; đơn giá đã cấu hình. |
@@ -1030,7 +1032,7 @@
 | Mã, tên | UC34 – Theo dõi đợt gửi, gửi lại |
 | Tác nhân chính | Kế toán, Ban quản trị |
 | Tác nhân phụ | — |
-| User story | US-24, US-25 |
+| User story | US-24, US-25, US-26 |
 | Mô tả | Xem danh sách đợt gửi, chi tiết từng hộ, gửi lại các delivery lỗi. |
 | Tiền điều kiện | Có batch. |
 | Hậu điều kiện | Delivery FAILED được gửi lại. |
@@ -1071,7 +1073,7 @@
 
 **Luồng thay thế / ngoại lệ**
 
-- 3a. Không thuộc hộ: 404.
+- 3a. Thông báo của hộ khác: 403 FORBIDDEN. Thông báo không tồn tại hoặc chưa gửi thành công tới hộ (delivery FAILED / SKIPPED): 404.
 
 ### UC36 – Gửi, theo dõi góp ý
 
@@ -1149,7 +1151,7 @@
 | Mô tả | Dashboard: đã thu, còn thiếu, tỷ lệ hoàn thành, top hộ nợ, thống kê theo tháng / năm. |
 | Tiền điều kiện | Đăng nhập BQT / ACCOUNTANT. |
 | Hậu điều kiện | Không thay đổi dữ liệu. |
-| Sơ đồ liên quan | AD 9.34 |
+| Sơ đồ liên quan | AD 9.34 · SD 10.38 |
 | Trạng thái triển khai | Đã làm |
 
 **Luồng sự kiện chính**

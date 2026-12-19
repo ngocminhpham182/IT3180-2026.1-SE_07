@@ -8,14 +8,14 @@ actor "Cư dân" as CD
 actor "Bộ lập lịch" as TM <<system>>
 rectangle BlueMoon {
   usecase "UC16 Quản lý khoản thu" as UC16
-  usecase "UC17 Tính thử phí" as UC17
+  usecase "UC17 Tính thử phí cho một hộ" as UC17
   usecase "UC18 Quản lý kỳ thu" as UC18
   usecase "Đóng / mở lại kỳ" as U181
-  usecase "UC19 Lập danh sách phải thu" as UC19
+  usecase "UC19 Lập danh sách khoản phải thu" as UC19
   usecase "Chạy thử (dry-run)" as U191
   usecase "UC20 Thu tiền mặt" as UC20
   usecase "Lập phiếu thu" as U201
-  usecase "UC21 Tra cứu phiếu thu" as UC21
+  usecase "UC21 Xem phiếu thu" as UC21
   usecase "UC22 Theo dõi công nợ" as UC22
   usecase "UC23 Xem công nợ của hộ" as UC23
   usecase "UC24 Cấu hình tài khoản nhận tiền" as UC24

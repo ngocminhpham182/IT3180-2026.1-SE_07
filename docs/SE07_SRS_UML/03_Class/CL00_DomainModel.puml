@@ -149,6 +149,7 @@ package "Thu hộ" {
     previousIndex, currentIndex, quantity: BigDecimal
     subtotal, vatAmount, amount: BigDecimal
     pricingSnapshot: JSON
+    note: String
     version: Long
   }
 }
@@ -173,8 +174,11 @@ package "Đóng góp" {
     handoverDate: LocalDate
     amount: BigDecimal
     location, receiverOrganization: String
-    deliverer/receiver representative, position
+    delivererRepresentative, delivererPosition: String
+    receiverRepresentative, receiverPosition: String
+    receiverPhone: String
     witnesses, statsSnapshot: JSON
+    note: String
     status: ACTIVE | CANCELLED
     cancelReason: String
     cancelledAt: Instant
@@ -193,7 +197,9 @@ package "Thông báo & góp ý" {
   }
   class HouseholdNotification {
     id: Long
-    type, priority, title, content
+    type: NotificationType
+    priority: IMPORTANT | NORMAL
+    title, content: String
     amountDue: BigDecimal
     dueDate: LocalDate
     deliveryStatus: SENT | FAILED | SKIPPED
@@ -219,7 +225,8 @@ package "Thông báo & góp ý" {
   class ReportAccessLog <<bảng report_access_log>> {
     reportCode: String
     action: VIEW | EXPORT
-    format, detailLevel: String
+    format: ExportFormat
+    detailLevel: ReportDetailLevel
     params: JSON
     rowCount: int
     purpose, requestReference: String
@@ -232,31 +239,38 @@ AppUser "0..1" ..> "0..1" Resident : residentId\n(liên kết tài khoản cư d
 Household "0..1" -- "1" Apartment : ở tại >
 Household "1" *-- "1..*" Resident : thành viên >
 Resident "1" *-- "0..*" ResidentMovement : lịch sử >
-ResidentMovement "0..*" --> "0..1" Household : hộ cũ / hộ mới
+ResidentMovement "0..*" --> "0..1" Household : hộ cũ (old_household_id)
+ResidentMovement "0..*" --> "0..1" Household : hộ mới (new_household_id)
 ResidentMovement "0..*" --> "1" AppUser : ghi bởi
 ResidentRequest "0..*" --> "1" Household
 ResidentRequest "0..*" --> "0..1" Resident
-ResidentRequest "0..*" --> "1" AppUser : gửi bởi / quyết định bởi
+ResidentRequest "0..*" --> "1" AppUser : gửi bởi (submitted_by)
+ResidentRequest "0..*" --> "0..1" AppUser : quyết định bởi (decided_by)
 Receivable "0..*" --> "1" Household : tính cho
 Receivable "0..*" --> "1" FeeCategory : theo khoản
 Receivable "0..*" --> "1" BillingPeriod : thuộc kỳ
 Receivable "0..*" --> "0..1" AppUser : created_by
-BillingPeriod --> AppUser : lập / đóng bởi
+BillingPeriod "0..*" --> "0..1" AppUser : lập bởi (generated_by)
+BillingPeriod "0..*" --> "0..1" AppUser : đóng bởi (closed_by)
 PaymentReceipt "0..*" --> "1" Household
 PaymentReceipt "1" *-- "1..*" PaymentReceiptDetail
 PaymentReceiptDetail "0..*" --> "1" Receivable : gạch nợ
-PaymentReceipt --> AppUser : thu bởi
+PaymentReceipt "0..*" --> "1" AppUser : thu bởi (created_by)
 UtilityRate "0..*" --> "1" FeeCategory
 UtilityRate "1" *-- "0..*" UtilityRateTier
 UtilityCharge "0..*" --> "1" BillingPeriod
 UtilityCharge "0..*" --> "1" Household
 UtilityCharge "0..1" --> "0..1" Receivable : sinh công nợ
+UtilityCharge "0..*" --> "1" AppUser : created_by
+UtilityCharge "0..*" --> "0..1" AppUser : updated_by
+UtilityRate "0..*" --> "0..1" AppUser : updated_by
 DonationCampaign "1" *-- "0..*" DonationRecord
 DonationRecord "0..*" --> "0..1" Household
 DonationRecord "0..*" --> "0..1" Resident
 DonationCampaign "1" -- "0..*" DonationHandover
 DonationCampaign "0..*" --> "1" AppUser : created_by
 DonationRecord "0..*" --> "1" AppUser : recorded_by
+DonationHandover "0..*" --> "1" AppUser : created_by
 DonationHandover "0..*" --> "0..1" AppUser : cancelled_by
 NotificationBatch "1" *-- "1..*" HouseholdNotification
 NotificationBatch "0..*" --> "0..1" BillingPeriod
@@ -268,5 +282,5 @@ Feedback "0..*" --> "0..1" Household
 Feedback "0..*" --> "0..1" Resident : resident_id
 FeedbackResponse "0..*" --> "1" AppUser : responder_id
 ReportAccessLog "0..*" --> "1" AppUser : người truy cập
-BankPaymentConfig --> AppUser : cập nhật bởi
+BankPaymentConfig "0..*" --> "0..1" AppUser : cập nhật bởi (updated_by)
 @enduml

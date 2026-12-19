@@ -11,7 +11,7 @@ Ngày 18/12/2026 · Đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c
 | `03_Class/` | Mô hình miền + 9 sơ đồ lớp theo phân hệ | `CL00`–`CL09` `.puml` + `.png` |
 | `04_Component_Deployment/` | Sơ đồ thành phần, sơ đồ triển khai (Docker Compose) | `CP01`, `DP01` |
 | `05_Activity/` | 38 activity diagram (9.1–9.37) | `ActivityDiagram_DayDu.md` + `png/` |
-| `06_Sequence/` | 37 sequence diagram (10.1–10.37) | `SequenceDiagram_DayDu.md` + `png/` |
+| `06_Sequence/` | 38 sequence diagram (10.1–10.38) | `SequenceDiagram_DayDu.md` + `png/` |
 | `07_UseCase_Spec/` | Đặc tả 41 use case | `DacTa_UseCase.md`, `.docx` |
 | `08_SRS/` | Tài liệu SRS hoàn chỉnh | `SRS_BlueMoon.docx`, `.md` |
 

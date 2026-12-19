@@ -15,7 +15,7 @@ rectangle BlueMoon {
   usecase "UC01 Đăng nhập" as UC01
   usecase "Xác thực JWT\nmỗi request" as JWT
   usecase "UC02 Đăng xuất" as UC02
-  usecase "UC03 Quản lý hồ sơ cá nhân" as UC03
+  usecase "UC03 Xem, sửa hồ sơ cá nhân" as UC03
   usecase "UC04 Đổi mật khẩu" as UC04
   usecase "Đổi mật khẩu lần đầu\n(mustChangePassword)" as FIRST
   usecase "UC05 Quản lý tài khoản\nngười dùng" as UC05
@@ -32,6 +32,11 @@ BQT --> UC05
 UC03 ..> JWT : <<include>>
 UC05 ..> JWT : <<include>>
 FIRST .> UC04 : <<extend>>
+note right of FIRST
+  Chưa bắt buộc: API chỉ trả cờ
+  mustChangePassword, frontend chưa
+  nhắc / chặn (BL-07)
+end note
 U51 .> UC05 : <<extend>>
 U52 .> UC05 : <<extend>>
 U53 .> UC05 : <<extend>>

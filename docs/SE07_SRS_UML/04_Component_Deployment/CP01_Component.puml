@@ -24,7 +24,7 @@ package "Backend – Spring Boot 4.1 / Java 25 (backend/)" {
   component "Security\n(SecurityConfig, JwtAuthenticationFilter,\nJwtService)" as Sec
   portin "REST /…" as REST
   package "REST Controllers (32)" {
-    component "Tài khoản\n(Auth, User, Role, Me)" as C1
+    component "Tài khoản & hệ thống\n(Auth, User, Role, Me, Health)" as C1
     component "Cư trú\n(Apartment, Household, Resident,\nSearch, ResidentRequest, Authority)" as C2
     component "Thu phí & công nợ\n(FeeCategory, FeeCalculation, BillingPeriod,\nBillingGeneration, Payment, DebtTracking,\nMePayment, PaymentConfig)" as C3
     component "Đóng góp & thu hộ\n(DonationCampaign, DonationStatistics,\nDonationHandover, UtilityRate, UtilityCharge)" as C4
@@ -59,7 +59,7 @@ package "Backend – Spring Boot 4.1 / Java 25 (backend/)" {
 }
 database "PostgreSQL 17\n(25 bảng)" as DB
 Api --> Nginx : HTTP/JSON /api/v1/…\nAuthorization: Bearer JWT
-Nginx --> REST : HTTP :8080 (bỏ tiền tố /api/v1)
+Nginx --> REST : HTTP :8080 (bỏ tiền tố /api/v1 hoặc /api)
 Repo --> DB : JDBC
 Init --> DB : DDL khi khởi động
 @enduml

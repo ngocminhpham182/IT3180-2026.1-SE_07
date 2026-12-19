@@ -3,7 +3,8 @@
 show methods
 title Lớp thiết kế – Xác thực & phân quyền (US-08)
 class SecurityConfig <<@Configuration>> {
-  + securityFilterChain(http): SecurityFilterChain
+  ~ securityFilterChain(http): SecurityFilterChain
+  + corsConfigurationSource(): CorsConfigurationSource
 }
 class PasswordConfig <<@Configuration>> {
   + passwordEncoder(): PasswordEncoder (BCrypt)
@@ -15,6 +16,8 @@ class JwtService {
   - key: SecretKey
   - expirationSeconds: long
   + generateToken(user): String
+  + getExpiresAt(): Instant
+  + getExpirationSeconds(): long
   + extractUsername(token): String
   + extractIssuedAt(token): Instant
   + extractRoles(token): List<String>

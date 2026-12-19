@@ -9,7 +9,6 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 3. Đối chiếu từng US / AC / sơ đồ với code; chỗ nào tài liệu sai so với code thì sửa theo code, chỗ nào code thiếu so với yêu cầu thì ghi là khoảng trống (không tự ý đổi yêu cầu).
 4. Các file gốc **không bị sửa hay xóa**. Bản mới nằm ở:
    - Repo: thư mục `docs/SE07_SRS_UML/` (trên nhánh `sprint_1`).
-   - File nén `SE07_SRS_UML.zip` chứa toàn bộ thư mục.
    - Drive: thư mục mới **"SE_07 – SRS & UML đã rà soát (18-12-2026)"** nằm trong thư mục gốc của dự án.
 
 ## 2. Đã làm gì, nằm ở đâu
@@ -17,20 +16,20 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 | # | Hạng mục | Kết quả | Vị trí |
 |---|---|---|---|
 | 1 | As-Is | Gộp Sheet1 (4 bước) + Sheet2 (11 bước) thành 12 bước, tách vai trò Kế toán, thêm bước tiếp nhận góp ý, thêm cột US giải quyết | `01_Requirements/01_AsIs_Scenarios.md`, sheet "1. As-Is" |
-| 2 | Visionary | Gộp 2 sheet thành 15 bước; sửa người thực hiện theo phân quyền thật; chuyển quản lý chi, thuế sang Ngoài phạm vi; thêm trạng thái | `02_Visionary_Scenarios.md`, sheet "2. Visionary" |
-| 3 | Client wishlist | Gộp thành CW01–CW24; sửa ánh xạ RAW sai (US-11 không tồn tại, RAW-021/022 gán nhầm US-04...) | `03_Client_Wishlist.md`, sheet "3", "3b" |
-| 4 | User story | 34 US (thêm US-38 Quản lý căn hộ); thống nhất độ ưu tiên giữa sheet US và backlog; sửa mô tả cho khớp code; ghi trạng thái thực tế | `04_User_Stories_Acceptance_Criteria.md`, sheet "5" |
-| 5 | Acceptance criteria | Kiểm chứng 137 AC gốc với code: sửa 16, thêm 9, tổng 146; mỗi AC có cột "Kiểm chứng" và bằng chứng (API / service) | cùng file trên, sheet "6" |
-| 6 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 bị thiếu; cập nhật trạng thái (bản gốc ghi tất cả "Chưa bắt đầu"); thêm 6 hạng mục kỹ thuật BL-01..06 cho Sprint 3 | `05_Product_Backlog.md`, sheet "7" |
-| 7 | NFR | Chuẩn hóa 27 NFR; sửa dòng ghi MySQL / ứng dụng desktop thành PostgreSQL / web; đánh giá mức đáp ứng | `06_NFR.md`, sheet "8" |
-| 8 | Nhật ký thay đổi | Liệt kê mọi chỗ đã sửa so với bản gốc | `07_Nhat_ky_thay_doi.md`, sheet "9" |
+| 2 | Visionary | Gộp 2 sheet thành 15 bước; sửa người thực hiện theo phân quyền thật; chuyển quản lý chi, thuế sang Ngoài phạm vi; thêm trạng thái | `01_Requirements/02_Visionary_Scenarios.md`, sheet "2. Visionary" |
+| 3 | Client wishlist | Gộp thành CW01–CW24; sửa ánh xạ RAW sai (US-11 không tồn tại, RAW-021/022 gán nhầm US-04...) | `01_Requirements/03_Client_Wishlist.md`, sheet "3", "3b" |
+| 4 | User story | 34 US (thêm US-38 Quản lý căn hộ); thống nhất độ ưu tiên giữa sheet US và backlog; sửa mô tả cho khớp code; ghi trạng thái thực tế | `01_Requirements/04_User_Stories_Acceptance_Criteria.md`, sheet "5" |
+| 5 | Acceptance criteria | Kiểm chứng 137 AC gốc với code: sửa 17, thêm 9, tổng 146 (15 AC chưa đáp ứng: US-07 AC4 và 14 AC của US-30, 31, 32); mỗi AC có cột "Kiểm chứng" và bằng chứng (API / service) | cùng file trên, sheet "6" |
+| 6 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 bị thiếu; cập nhật trạng thái (bản gốc ghi tất cả "Chưa bắt đầu"); thêm 8 hạng mục kỹ thuật BL-01..08 cho Sprint 3 | `01_Requirements/05_Product_Backlog.md`, sheet "7" |
+| 7 | NFR | Chuẩn hóa 27 NFR; sửa dòng ghi MySQL / ứng dụng desktop thành PostgreSQL / web; đánh giá mức đáp ứng | `01_Requirements/06_NFR.md`, sheet "8" |
+| 8 | Nhật ký thay đổi | Liệt kê mọi chỗ đã sửa so với bản gốc | `01_Requirements/07_Nhat_ky_thay_doi.md`, sheet "9" |
 | 9 | Use case diagram | Vẽ lại: 1 sơ đồ tổng quan + 6 sơ đồ phân hệ, 41 use case, đủ 4 vai trò + Bộ lập lịch (bản Astah cũ thiếu Cơ quan chức năng và toàn bộ Sprint 2) | `02_UseCase/` |
 | 10 | Use case specification | Đặc tả 41 use case: tác nhân, tiền / hậu điều kiện, luồng chính, luồng ngoại lệ kèm mã lỗi thật, quy tắc nghiệp vụ, sơ đồ liên quan | `07_UseCase_Spec/DacTa_UseCase.docx` |
 | 11 | Class diagram | Mô hình miền đủ 25 bảng + 9 sơ đồ lớp theo phân hệ (bản cũ chỉ có Sprint 1) | `03_Class/` |
 | 12 | Component diagram | Vẽ lại theo cấu trúc thật của frontend2 và backend | `04_Component_Deployment/CP01_Component.png` |
 | 13 | Deployment diagram | Vẽ lại theo Docker Compose (nginx :3000, backend :8080, PostgreSQL 17); bản cũ ghi cổng 5173 của môi trường dev | `04_Component_Deployment/DP01_Deployment.png` |
 | 14 | Activity diagram | Giữ 9.1–9.19, sửa 9.1 (sau đăng nhập về dashboard `/`) và 9.6 (hộ chọn căn hộ từ danh mục); thêm 18 sơ đồ Sprint 2 (9.20–9.37) | `05_Activity/` (38 PNG) |
-| 15 | Sequence diagram | Giữ 10.1–10.19, sửa 10.1, 10.6; thêm 18 sơ đồ Sprint 2 (10.20–10.37) | `06_Sequence/` (37 PNG) |
+| 15 | Sequence diagram | Giữ 10.1–10.19, sửa 10.1, 10.6; thêm 19 sơ đồ Sprint 2 (10.20–10.38; 10.38 là tổng quan thu phí US-34) | `06_Sequence/` (38 PNG) |
 | 16 | SRS | Tài liệu SRS đầy đủ theo cấu trúc IEEE 830: giới thiệu, tổng quan, yêu cầu chức năng (US + AC + use case), giao diện, NFR, dữ liệu, kiến trúc, ma trận truy vết, khoảng trống | `08_SRS/SRS_BlueMoon.docx` (68 trang) |
 
 ## 3. Những lỗi chính đã sửa trong tài liệu gốc
@@ -48,13 +47,14 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 | # | Vấn đề | Đề xuất |
 |---|---|---|
 | 1 | US-07 AC4: tra cứu cư trú của cơ quan chức năng chưa ghi nhật ký truy cập | Ghi report_access_log trong AuthorityService (BL-01) |
-| 2 | US-22 xác nhận chuyển khoản theo sao kê chưa làm | Xếp Sprint 3 |
-| 3 | US-33: BQT / kế toán chưa gửi được góp ý (bị chặn ở SecurityConfig); chưa đính kèm ảnh | Mở quyền hoặc sửa US; thêm upload ảnh |
-| 4 | UC05 luồng 5a (422 SELF_LOCKOUT) và SELF_RESET_NOT_ALLOWED: kiểm tra "tự khóa / tự gỡ quyền / tự đặt lại mật khẩu của chính mình" dùng getName() trong khi principal là AppUser (ghi chú AD 9.4), cần kiểm thử lại ở tầng API | Viết test API |
+| 2 | US-22 xác nhận chuyển khoản theo sao kê chưa làm | Giữ trong backlog (Chưa xếp, v2.0) |
+| 3 | US-33: BQT / kế toán chưa gửi được góp ý (bị chặn ở SecurityConfig); chưa đính kèm ảnh | Mở quyền hoặc sửa US; thêm tải ảnh đính kèm (BL-03) |
+| 4 | UC05 luồng 5a, 5b (422 SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED): kiểm tra "tự khóa / tự gỡ quyền / tự đặt lại mật khẩu của chính mình" so sánh username với getName() trong khi principal là AppUser (ghi chú AD 9.4); theo đọc mã nguồn, điều kiện gần như không bao giờ đúng, hiện chỉ frontend chặn | Sửa phép so sánh theo AppUser, viết test API (BL-08) |
 | 5 | Chưa khóa tài khoản sau nhiều lần đăng nhập sai (NFR-07) | Thêm bộ đếm |
 | 6 | Chưa có audit log chung, chưa có script sao lưu CSDL | Bổ sung Sprint 3 |
 | 7 | US-28, 30, 31, 32 (gửi xe, sự cố kỹ thuật) chưa làm | Giữ trong backlog |
 | 8 | Cư dân muốn xem công khai thu chi quỹ (góp ý của nhóm SE_04) | Ngoài phạm vi v1.0 |
+| 9 | UC01 luồng 6a: API trả cờ mustChangePassword nhưng frontend chưa nhắc, chưa bắt buộc đổi mật khẩu; API cũng không chặn thao tác khi cờ còn bật | Chuyển người dùng tới màn hình đổi mật khẩu sau đăng nhập (BL-07) |
 
 ## 5. Quyết định tự đưa ra (Panh xem lại nếu muốn khác)
 

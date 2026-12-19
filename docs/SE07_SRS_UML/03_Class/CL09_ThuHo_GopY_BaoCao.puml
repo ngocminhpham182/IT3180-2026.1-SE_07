@@ -12,8 +12,8 @@ package "Thu hộ (US-29)" {
   }
   class UtilityRateService
   class UtilityChargeService {
-  + saveBatch
-  + delete  // PeriodClosed, UtilityChargeLocked, VersionConflict
+  + saveBatch(periodId, req, actor)  // PeriodClosed/NotOpen, UtilityRateNotConfigured, VersionConflict, UtilityChargeLocked
+  + delete(periodId, chargeId)  // PeriodClosed/NotOpen, UtilityChargeLocked
 }
   class UtilityImportService {
   + template
@@ -58,7 +58,14 @@ package "Thống kê & báo cáo (US-34, 35, 37)" {
 class ExportService
 class ReportAccessLogService
 class NotificationService
-class Db <<NamedParameterJdbcTemplate>>
+class Db <<@Component (NamedParameterJdbcTemplate)>>
+class CurrentHouseholdResolver <<@Component>>
+note bottom of Db
+  Truy vấn SQL qua Db (JDBC) gồm:
+  UtilityRateService, UtilityChargeService, UtilityImportService,
+  FeedbackService, FeeStatisticsService, FeeReportService,
+  AuthorityReportService, ResidencyDashboardService
+end note
 UtilityRateController --> UtilityRateService
 UtilityChargeController --> UtilityChargeService
 UtilityChargeController --> UtilityImportService
@@ -69,10 +76,12 @@ MeFeedbackController --> FeedbackService
 FeedbackController --> FeedbackService
 FeedbackService --> NotificationService : báo người gửi
 FeedbackService --> Db
+FeedbackService --> CurrentHouseholdResolver : hộ của cư dân gửi
 DashboardController --> FeeStatisticsService
 FeeReportController --> FeeReportService
 AuthorityReportController --> AuthorityReportService
 AuthorityReportController --> ResidencyDashboardService
+FeeReportService --> FeeStatisticsService : dùng lại truy vấn tổng hợp
 FeeReportService --> ExportService
 FeeReportService --> ReportAccessLogService
 AuthorityReportService --> ExportService

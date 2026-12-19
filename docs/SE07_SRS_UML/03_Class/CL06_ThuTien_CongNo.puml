@@ -9,14 +9,14 @@ class PaymentController <<@RestController /payments>> {
 class DebtTrackingController <<@RestController>> {
   + getHouseholdDebts(periodId, status, keyword, page, size)
   + getDebtSummary(periodId)
-  + getHouseholdDebtDetails(householdId)
+  + getHouseholdDebtDetails(householdId, billingPeriodId, status)
 }
 class MeController <<@RestController /me>> {
   + getMyReceivables(...) + getMyReceivablesSummary()
   + getMyPayments(...) + getMyPaymentById(id)
 }
 class MePaymentController <<@RestController /me>> {
-  + getPaymentInfo(householdId, billingPeriodId)
+  + getPaymentInfo(billingPeriodId, householdId)
 }
 class PaymentConfigController <<@RestController /payment-settings/bank-transfer>> {
   + get()
@@ -28,14 +28,21 @@ class PaymentService {
 }
 class DebtTrackingService
 class MeFinanceService {
+  + getMyReceivables(user, status, billingPeriodId, page, size)
+  + getMyReceivablesSummary(user) + getMyPayments(user, year, page, size)
+  + getMyPaymentById(user, id)
   + resolveLinkedHousehold(user)
 }
 class PaymentInfoService {
-  + getMyPaymentInfo(user, householdId, periodId)
+  + getMyPaymentInfo(user, periodId, householdId)
   + getBankTransferConfig() + updateBankTransferConfig(req, actor)
 }
 class HouseholdDueService {
   + getActiveHouseholdDues(periodId): List<HouseholdDue>
+  + getHouseholdDue(periodId, household): HouseholdDue
+}
+class CurrentHouseholdResolver <<@Component>> {
+  + resolve(user): Household  // RESIDENT_LINK_REQUIRED
 }
 PaymentController --> PaymentService
 DebtTrackingController --> DebtTrackingService
@@ -45,12 +52,22 @@ PaymentConfigController --> PaymentInfoService
 PaymentService --> ReceivableRepository : findByIdForUpdate (khóa theo id tăng dần)
 PaymentService --> PaymentReceiptRepository
 PaymentService --> HouseholdRepository
+PaymentService --> ResidentRepository
 DebtTrackingService --> ReceivableRepository
 DebtTrackingService --> BillingPeriodRepository
+DebtTrackingService --> HouseholdRepository
+DebtTrackingService --> ResidentRepository
 MeFinanceService --> ReceivableRepository
 MeFinanceService --> PaymentReceiptRepository
+MeFinanceService --> PaymentReceiptDetailRepository
+MeFinanceService --> BillingPeriodRepository
+MeFinanceService --> ResidentRepository : resolveLinkedHousehold
 PaymentInfoService --> BankPaymentConfigRepository
 PaymentInfoService --> HouseholdDueService
+PaymentInfoService --> CurrentHouseholdResolver
+PaymentInfoService --> BillingPeriodRepository
+PaymentInfoService --> ReceivableRepository : kỳ mặc định của hộ
+HouseholdDueService --> ReceivableRepository
 PaymentReceiptRepository --> PaymentReceipt
 PaymentReceipt *-- PaymentReceiptDetail
 PaymentReceiptDetail --> Receivable

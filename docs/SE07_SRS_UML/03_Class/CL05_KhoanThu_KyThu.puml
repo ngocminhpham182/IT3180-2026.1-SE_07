@@ -17,7 +17,7 @@ class BillingGenerationController <<@RestController>> {
   + generate(id, dryRun)
 }
 class MonthlyAutoBillingScheduler <<@Component>> {
-  + run()  // cron 0 0 0 1 * *
+  + runMonthlyBilling()  // cron 0 0 0 1 * *, Asia/Ho_Chi_Minh
 }
 class FeeCategoryService
 class FeeCalculationService {
@@ -40,7 +40,10 @@ BillingPeriodController --> BillingPeriodService
 BillingGenerationController --> BillingGenerationService
 MonthlyAutoBillingScheduler --> MonthlyAutoBillingService
 MonthlyAutoBillingService --> BillingPeriodRepository
-MonthlyAutoBillingService --> ReceivableRepository
+MonthlyAutoBillingService --> ReceivableRepository : generateReceivablesForFeeCategories
+MonthlyAutoBillingService --> FeeCategoryRepository : phí quản lý / dịch vụ
+MonthlyAutoBillingService --> NotificationBatchRepository : đã có FEE_NOTICE?
+MonthlyAutoBillingService --> AppUserRepository : resolveSystemActor
 MonthlyAutoBillingService --> NotificationService : sendFeeNotices
 FeeCategoryService --> FeeCategoryRepository
 FeeCategoryService --> ReceivableRepository : kiểm tra đã phát sinh

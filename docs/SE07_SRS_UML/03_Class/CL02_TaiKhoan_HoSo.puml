@@ -8,7 +8,7 @@ class UserController <<@RestController /users>> {
   + getUserById(id)
   + updateUserRoles(id, UpdateUserRolesRequest)
   + updateUserStatus(id, UpdateUserStatusRequest)
-  + resetPassword(id): PasswordResetResponse
+  + resetPassword(id, ResetPasswordRequest): PasswordResetResponse
 }
 class RoleController <<@RestController /roles>> {
   + getRoles()
@@ -45,6 +45,7 @@ UserService --> AppRoleRepository
 UserService --> ResidentRepository : kiểm tra liên kết residentId\n(vai trò RESIDENT)
 UserService ..> UserSpecification
 MeService --> AppUserRepository
+MeService --> ResidentRepository : householdId trong UserResponse
 AppUserRepository --> AppUser
 AppRoleRepository --> AppRole
 AppUser "0..*" -- "1..*" AppRole

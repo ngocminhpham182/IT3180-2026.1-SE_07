@@ -8,7 +8,7 @@ actor "Cư dân" as CD
 actor "Bộ lập lịch" as TM <<system>>
 rectangle BlueMoon {
   usecase "UC31 Gửi thông báo thu phí" as UC31
-  usecase "UC32 Gửi nhắc nợ" as UC32
+  usecase "UC32 Nhắc nợ" as UC32
   usecase "UC33 Gửi thông báo chung" as UC33
   usecase "Phát thông báo tới hộ\n(ghi SENT/FAILED/SKIPPED)" as DISP
   usecase "UC34 Theo dõi đợt gửi, gửi lại" as UC34

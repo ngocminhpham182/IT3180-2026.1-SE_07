@@ -40,7 +40,7 @@
 | RAW-003 | Cư dân | Tôi muốn đăng ký/ xem thông tin về các dịch vụ của tòa nhà: gửi xe, sửa chữa,… | EP-07 | US-29, US-30 | Đưa vào một phần | Gửi xe: thu theo số lượng xe ở US-29 (đã làm); đăng ký/xem phương tiện US-30 (v2.0). Sửa chữa: xem EP-08. |
 | RAW-004 | Cư dân | Thông báo thông tin: Tôi muốn nhận thông báo kịp thời, rõ ràng khi có các thông tin quan trọng, lịch bảo trì, cắt điện/ nước,… | EP-06 | US-26, US-27 | Đã đưa vào |  |
 | RAW-005 | Cư dân | Tôi muốn xem và cập nhật thông tin cá nhân. Sửa được tên, tuổi, ngày sinh, ảnh, .... Mọi thông tin liên quan tới hộ gia đình cũng có thể được sửa đổi | EP-01, EP-02 | US-05, US-10 | Đã đưa vào |  |
-| RAW-006 | Cư dân | Tôi muốn được thông báo các vấn đề liên quan tới chỗ để xe của căn hộ/nhà mình đang sở hữu. | EP-06, EP-07 | US-26, US-30 | Đã đưa vào | Thông báo về chỗ để xe gửi qua US-26 loại GENERAL/SECURITY. |
+| RAW-006 | Cư dân | Tôi muốn được thông báo các vấn đề liên quan tới chỗ để xe của căn hộ/nhà mình đang sở hữu. | EP-06, EP-07 | US-26, US-28, US-30 | Đã đưa vào | Thông báo về chỗ để xe gửi qua US-26 loại GENERAL/SECURITY; quản lý phương tiện, chỗ để xe ở US-28, US-30 (v2.0, chưa làm). |
 | RAW-007 | Cư dân | Tôi muốn được báo cáo sự cố đang/đã xảy ra trong chung cư để cho ban quản trị có thể xử lí. | EP-08 | US-31, US-32 (v3.0); tạm qua US-33 | Đưa vào một phần | Tạm thời cư dân gửi khiếu nại kèm ảnh qua US-33 (loại COMPLAINT). |
 | RAW-008 | Cư dân | Tôi muốn có mã QR để quét thanh toán | EP-05 | US-21 | Đã đưa vào | Cung cấp mã QR tĩnh tài khoản BQT để cư dân quét chuyển khoản; không sinh QR động theo số tiền. |
 | RAW-009 | Cư dân | Tôi muốn được nêu ý kiến, đánh giá, phản hồi đối với ban quản lí/hệ thống | EP-08 | US-33 | Đã đưa vào |  |
@@ -61,7 +61,7 @@
 | RAW-024 | Ban quản trị | Tôi muốn biết hộ nào đã đóng và hộ nào còn nợ trong tháng, để nhắc đúng người. | EP-03 | US-16 | Đã đưa vào |  |
 | RAW-025 | Ban quản trị | Tôi muốn ghi nhận các khoản đóng góp theo đợt, để quản lý từng đợt quyên góp riêng biệt. | EP-03 | US-18 | Đã đưa vào |  |
 | RAW-026 | Ban quản trị | Tôi muốn ghi nhận rõ ai đóng, số tiền và ngày đóng, để có căn cứ đối chiếu khi cần. | EP-03 | US-15 | Đã đưa vào |  |
-| RAW-027 | Ban quản trị | Tôi muốn biết chính xác mỗi hộ có những ai đang sinh sống, để không phải lục sổ hộ khẩu giấy. | EP-01 | US-01, US-02 | Đã đưa vào |  |
+| RAW-027 | Ban quản trị | Tôi muốn biết chính xác mỗi hộ có những ai đang sinh sống, để không phải lục sổ hộ khẩu giấy. | EP-01 | US-01, US-02, US-38 | Đã đưa vào | Hộ gắn với căn hộ trong danh mục căn hộ (US-38). |
 | RAW-028 | Ban quản trị | Tôi muốn cập nhật nhanh khi có người chuyển đến, chuyển đi, sinh, mất, tạm vắng hoặc tạm trú, để dữ liệu luôn mới. | EP-01 | US-03 | Đã đưa vào |  |
 | RAW-029 | Ban quản trị | Tôi muốn lưu lại lịch sử biến động nhân khẩu, để có thể truy xuất khi cơ quan chức năng hỏi. | EP-01 | US-03 | Đã đưa vào |  |
 | RAW-030 | Ban quản trị | Tôi muốn tìm nhanh một hộ hoặc một nhân khẩu theo tên, căn hộ hoặc số hộ khẩu, để trả lời cư dân ngay tại chỗ. | EP-01 | US-04 | Đã đưa vào |  |
@@ -92,7 +92,7 @@
 | RAW-055 | Các bên liên quan | PCCC: quản lý danh sách số lượng ngừoi trong 1 khu dân cư, tình trạng, công tác PCCC. | EP-09 | US-37 | Đưa vào một phần | PCCC không phải người dùng; chỉ cung cấp số liệu dân cư qua báo cáo cư trú. |
 | RAW-056 | Các bên liên quan | Tôi muốn thông tin của cư dân phải được bảo mật hoàn toàn, chỉ được cung cấp cho các cơ quan chức năng thuộc thẩm quyền nhà nước | EP-01, EP-02 | US-07, US-09, US-37 | Đã đưa vào | Sửa “US-11” (không tồn tại). Xử lý qua phân quyền, detailLevel SUMMARY/PERSONAL và report_access_log. |
 | RAW-057 | Cư dân | Tích hợp kênh hỏi đáp | — | — | Won't – trao đổi lại với bên liên quan | Cần kênh chat/hỏi đáp riêng, ngoài phạm vi phần mềm thu phí. |
-| RAW-058 | Cư dân | Tôi muốn được nêu ý kiến, đánh giá, phản hồi đối với ban quản lí/hệ thống | — | — | Won't – trao đổi lại với bên liên quan | Trùng nội dung RAW-009 (đã xử lý ở US-33); cần xác nhận có phải dòng trùng không. |
+| RAW-058 | Cư dân | Tôi muốn được nêu ý kiến, đánh giá, phản hồi đối với ban quản lí/hệ thống | EP-08 | US-33 | Đã đưa vào | Trùng nội dung RAW-009; gộp xử lý ở US-33. |
 | RAW-059 | Cư dân | Tôi cần có thể xem lại các camera hành lang trong trường hợp có mất mát tài sản | — | — | Won't – trao đổi lại với bên liên quan | Cần tích hợp hệ thống camera, ngoài phạm vi. |
 | RAW-060 | Cư dân | Tôi muốn có thể báo trước cho ban quản trị, bảo vệ khi có khách tới chơi | — | — | Won't – trao đổi lại với bên liên quan | Thuộc nghiệp vụ an ninh, ngoài phạm vi thu phí. |
 | RAW-061 | Cư dân | Tôi muốn được phép xem tiến độ báo cáo sự cố cũng như ai chịu trách nhiệm cho vấn đề đó. | EP-08 | US-31, US-32 (v3.0); một phần US-33 | Đưa vào một phần | Theo dõi trạng thái xử lý góp ý đã có ở US-33. |

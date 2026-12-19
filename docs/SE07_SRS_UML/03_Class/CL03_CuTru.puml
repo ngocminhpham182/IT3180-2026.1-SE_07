@@ -24,7 +24,7 @@ class ResidentController <<@RestController>> {
   + getMovements(id)
 }
 class SearchController <<@RestController /search>> {
-  + search(keyword, type, page, size)
+  + search(keyword, type, limit)
 }
 class ApartmentService
 class HouseholdService {
@@ -44,19 +44,27 @@ HouseholdController --> HouseholdService
 ResidentController --> ResidentService
 SearchController --> SearchService
 ApartmentService --> ApartmentRepository
+ApartmentService --> HouseholdRepository : căn hộ đang có hộ ở
 HouseholdService --> HouseholdRepository
 HouseholdService --> ApartmentRepository
 HouseholdService --> ResidentRepository
+HouseholdService --> ResidentMovementRepository : biến động ban đầu
 ResidentService --> ResidentRepository
 ResidentService --> ResidentMovementRepository
 ResidentService --> HouseholdRepository
+ResidentService --> AppUserRepository : tài khoản liên kết nhân khẩu
 SearchService --> HouseholdRepository
 SearchService --> ResidentRepository
 ApartmentRepository --> Apartment
 HouseholdRepository --> Household
 ResidentRepository --> Resident
 ResidentMovementRepository --> ResidentMovement
-Household "0..1" -- "1" Apartment
+Household "0..*" --> "0..1" Apartment : @ManyToOne (apartment_id)
+note on link
+  Mỗi căn hộ tối đa một hộ:
+  kiểm tra existsByApartment_Id
+  trong HouseholdService
+end note
 Household "1" *-- "1..*" Resident
 Resident "1" *-- "0..*" ResidentMovement
 @enduml

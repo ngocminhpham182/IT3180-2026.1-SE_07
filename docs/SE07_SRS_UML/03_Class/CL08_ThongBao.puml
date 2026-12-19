@@ -12,19 +12,27 @@ class NotificationController <<@RestController /notifications>> {
   + retry(batchId)
 }
 class MeNotificationController <<@RestController /me/notifications>> {
-  + list(type, importantOnly, unreadOnly, page, size)
+  + list(importantOnly, type, unreadOnly, page, size)
   + get(id) + markRead(id) + markAllRead()
 }
 class NotificationService {
-  + sendFeeNotices(periodId, req, actor)    // AlreadyNotified, NoTargetHouseholds
-  + sendDebtReminders(periodId, req, actor)  // NoOverdueHouseholds
-  + broadcast(req, actor)
+  + sendFeeNotices(periodId, req, actor)    // PeriodNotGenerated, AlreadyNotified, NoTargetHouseholds
+  + sendDebtReminders(periodId, req, actor)  // PeriodNotGenerated, NoOverdueHouseholds
+  + broadcast(req, actor)   // HouseholdInactive, NoTargetHouseholds
   + retry(batchId)
   + notifyHousehold(...)
+  + listBatches(type, periodId, status, page, size)
+  + getBatch(batchId) + listDeliveries(batchId, ...)
   - dispatch(...)
   - attemptDelivery(n): boolean
 }
-class ResidentNotificationService
+class ResidentNotificationService {
+  + list(user, importantOnly, type, unreadOnly, page, size)
+  + get(user, id) + markRead(user, id) + markAllRead(user)
+}
+class CurrentHouseholdResolver <<@Component>> {
+  + resolve(user): Household
+}
 interface NotificationChannel {
   + deliver(HouseholdNotification)
 }
@@ -38,7 +46,10 @@ InAppNotificationChannel ..|> NotificationChannel
 NotificationService --> HouseholdDueService
 NotificationService --> NotificationBatchRepository
 NotificationService --> HouseholdNotificationRepository
+NotificationService --> BillingPeriodRepository : khóa kỳ (FOR UPDATE)
+NotificationService --> HouseholdRepository : hộ đích, hộ liên lạc được
 ResidentNotificationService --> HouseholdNotificationRepository
+ResidentNotificationService --> CurrentHouseholdResolver : hộ của tài khoản
 NotificationBatchRepository --> NotificationBatch
 HouseholdNotificationRepository --> HouseholdNotification
 NotificationBatch *-- HouseholdNotification
