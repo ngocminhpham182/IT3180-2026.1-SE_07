@@ -280,6 +280,24 @@ export async function download(path, params = {}, { timeoutMs = 60000 } = {}) {
     documentStatus: headerOf(response, "X-Document-Status") || null,
   };
 }
+/** Lấy nội dung nhị phân (ảnh) cần kèm token; trả Blob để hiển thị bằng URL.createObjectURL. */
+export async function fetchBlob(path, { timeoutMs = 30000 } = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await rawFetch(
+    buildUrl(path),
+    { method: "GET", headers },
+    timeoutMs,
+  );
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    const error = new ApiError(body || {}, response.status);
+    notifyExpired(error, response.status, token);
+    throw error;
+  }
+  return response.blob();
+}
 /** Gửi FormData: không tự đặt Content-Type để trình duyệt thêm boundary. */
 export async function upload(path, formData, { timeoutMs = 60000 } = {}) {
   const token = sessionStorage.getItem(TOKEN_KEY);

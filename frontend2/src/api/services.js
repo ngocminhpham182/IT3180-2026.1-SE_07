@@ -1,4 +1,4 @@
-import { api, download, upload } from "./http";
+import { api, download, fetchBlob, upload } from "./http";
 export const meApi = {
   household: (opts) => api.get("/me/household", undefined, opts),
   requests: (params, opts) => api.get("/me/resident-requests", params, opts),
@@ -171,6 +171,9 @@ export const utilityApi = {
     api.get(`/billing-periods/${periodId}/utility-charges`, params, opts),
   saveCharges: (periodId, data) =>
     api.put(`/billing-periods/${periodId}/utility-charges`, data),
+  // US-28: lập khoản thu hộ gửi xe của kỳ từ danh sách xe đang gửi.
+  generateParking: (periodId) =>
+    api.post(`/billing-periods/${periodId}/utility-charges/parking/generate`),
   deleteCharge: (periodId, chargeId) =>
     api.delete(`/billing-periods/${periodId}/utility-charges/${chargeId}`),
   downloadTemplate: (periodId, serviceType) =>
@@ -208,11 +211,18 @@ export const meRepairApi = {
   create: (data) => api.post("/me/repair-requests", data),
   list: (params, opts) => api.get("/me/repair-requests", params, opts),
   get: (id, opts) => api.get(`/me/repair-requests/${id}`, undefined, opts),
+  uploadAttachment: (file) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return upload("/me/repair-requests/attachments", fd);
+  },
+  attachmentBlob: (id) => fetchBlob(`/me/repair-requests/attachments/${id}`),
 };
 export const repairApi = {
   list: (params, opts) => api.get("/repair-requests", params, opts),
   get: (id, opts) => api.get(`/repair-requests/${id}`, undefined, opts),
   updateStatus: (id, data) => api.patch(`/repair-requests/${id}/status`, data),
+  attachmentBlob: (id) => fetchBlob(`/repair-requests/attachments/${id}`),
 };
 // US-28, US-30: đăng ký gửi xe.
 export const meVehicleApi = {

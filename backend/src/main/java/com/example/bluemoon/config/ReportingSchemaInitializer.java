@@ -230,6 +230,23 @@ public class ReportingSchemaInitializer implements ApplicationRunner {
             )
             """,
             "CREATE INDEX IF NOT EXISTS idx_repair_history ON repair_request_history (repair_request_id, changed_at)",
+            "CREATE INDEX IF NOT EXISTS idx_repair_household ON repair_request (household_id, created_at DESC)",
+            // Ảnh đính kèm yêu cầu sửa chữa, lưu trong CSDL; repair_request_id trống cho tới khi gửi yêu cầu.
+            """
+            CREATE TABLE IF NOT EXISTS repair_attachment (
+                id                 BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                repair_request_id  BIGINT       REFERENCES repair_request (id) ON DELETE CASCADE,
+                household_id       BIGINT       NOT NULL REFERENCES household (id) ON DELETE RESTRICT,
+                uploaded_by        BIGINT       NOT NULL REFERENCES app_user (id) ON DELETE RESTRICT,
+                file_name          VARCHAR(200) NOT NULL,
+                content_type       VARCHAR(50)  NOT NULL CHECK (content_type IN ('image/jpeg','image/png','image/webp')),
+                size_bytes         BIGINT       NOT NULL CHECK (size_bytes > 0),
+                content            BYTEA        NOT NULL,
+                created_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """,
+            "CREATE INDEX IF NOT EXISTS idx_repair_attachment_request ON repair_attachment (repair_request_id)",
+            "CREATE INDEX IF NOT EXISTS idx_repair_attachment_uploader ON repair_attachment (uploaded_by, repair_request_id)",
 
             // ----- US-28, US-30: phương tiện đăng ký gửi -----
             """
@@ -313,6 +330,8 @@ public class ReportingSchemaInitializer implements ApplicationRunner {
             "CREATE INDEX IF NOT EXISTS idx_access_log_personal ON report_access_log (accessed_at DESC) WHERE detail_level = 'PERSONAL'",
             // Một biển số chỉ có tối đa một đăng ký đang chờ duyệt hoặc đang gửi (US-30 AC2).
             "CREATE UNIQUE INDEX IF NOT EXISTS uq_vehicle_plate_live ON vehicle (license_plate) WHERE status IN ('PENDING','ACTIVE')",
+            // Một chỗ để xe chỉ xếp cho một xe đang gửi, không phân biệt hoa thường.
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_vehicle_slot_active ON vehicle (LOWER(parking_slot)) WHERE status = 'ACTIVE' AND parking_slot IS NOT NULL",
             """
             CREATE OR REPLACE FUNCTION trg_feedback_immutable() RETURNS trigger AS $$
             BEGIN
@@ -370,6 +389,7 @@ public class ReportingSchemaInitializer implements ApplicationRunner {
             return statement;
         }
         return statement
+                .replace(" BYTEA ", " VARBINARY(6000000) ")
                 .replace(" JSONB ", " VARCHAR(8000) ")
                 .replace(" TEXT ", " VARCHAR(8000) ")
                 .replace(" TEXT,", " VARCHAR(8000),");

@@ -22,6 +22,9 @@ public record CreateRepairRequest(
         String location,
         LocalDateTime occurredAt,
         @Size(max = 5, message = "Tối đa 5 tệp đính kèm")
-        List<String> attachmentUrls
+        List<String> attachmentUrls,
+        /** Mã ảnh đã tải lên trước qua POST /me/repair-requests/attachments. */
+        @Size(max = 5, message = "Tối đa 5 ảnh đính kèm")
+        List<Long> attachmentIds
 ) {
 }

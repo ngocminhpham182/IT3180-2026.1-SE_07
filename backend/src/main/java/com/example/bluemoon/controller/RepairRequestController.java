@@ -1,5 +1,9 @@
 package com.example.bluemoon.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import com.example.bluemoon.dto.PageResponse;
 import com.example.bluemoon.dto.RepairStatusRequest;
 import com.example.bluemoon.model.AppUser;
@@ -53,5 +57,19 @@ public class RepairRequestController {
                 "Đã cập nhật trạng thái yêu cầu sửa chữa",
                 repairRequestService.updateStatus(id, request, currentUser)
         );
+    }
+
+    @GetMapping("/attachments/{attachmentId:[0-9]+}")
+    public ResponseEntity<byte[]> attachment(
+            @PathVariable Long attachmentId,
+            @AuthenticationPrincipal AppUser currentUser
+    ) {
+        RepairRequestService.AttachmentContent file =
+                repairRequestService.loadAttachment(attachmentId, currentUser, true);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(file.contentType()))
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "private, max-age=3600")
+                .body(file.content());
     }
 }

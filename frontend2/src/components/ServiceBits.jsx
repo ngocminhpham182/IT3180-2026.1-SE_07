@@ -1,5 +1,10 @@
-import React, { useState } from "react";
-import { meRepairApi, meVehicleApi, vehicleApi } from "../api/services";
+import React, { useEffect, useState } from "react";
+import {
+  meRepairApi,
+  meVehicleApi,
+  repairApi,
+  vehicleApi,
+} from "../api/services";
 import {
   Alert,
   Field,
@@ -11,6 +16,7 @@ import {
   TextInput,
 } from "./UI";
 import {
+  repairAttachmentError,
   repairBody,
   repairCategoryLabel,
   repairStatusLabel,
@@ -18,12 +24,12 @@ import {
   validateRepair,
   validateVehicle,
   validateVehicleReview,
-  vehicleActionLabel,
   vehicleBody,
   vehicleReviewBody,
+  vehicleReviewChoices,
+  vehicleReviewLabel,
   vehicleStatusLabel,
   vehicleStatusTone,
-  vehicleTransitions,
   vehicleTypeLabel,
 } from "../utils/services";
 
@@ -58,11 +64,42 @@ export function RepairForm({ onClose, onSaved }) {
     description: "",
     location: "",
     occurredAt: "",
+    attachments: [],
   });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  async function addFiles(e) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    let count = form.attachments.length;
+    setErrors((x) => ({ ...x, attachmentIds: undefined }));
+    setUploading(true);
+    try {
+      for (const file of files) {
+        const problem = repairAttachmentError(file, count);
+        if (problem) {
+          setErrors((x) => ({
+            ...x,
+            attachmentIds: `${file.name}: ${problem}`,
+          }));
+          break;
+        }
+        const saved = await meRepairApi.uploadAttachment(file);
+        count += 1;
+        setForm((f) => ({ ...f, attachments: [...f.attachments, saved] }));
+      }
+    } catch (err) {
+      setErrors((x) => ({
+        ...x,
+        attachmentIds: err.fields?.file || err.message,
+      }));
+    } finally {
+      setUploading(false);
+    }
+  }
   async function submit(e) {
     e.preventDefault();
     const v = validateRepair(form);
@@ -89,7 +126,7 @@ export function RepairForm({ onClose, onSaved }) {
           <button className="btn btn-ghost" onClick={onClose} disabled={busy}>
             Hủy
           </button>
-          <SaveButton busy={busy} form="repair-form">
+          <SaveButton busy={busy || uploading} form="repair-form">
             Gửi yêu cầu
           </SaveButton>
         </>
@@ -169,13 +206,83 @@ export function RepairForm({ onClose, onSaved }) {
               onChange={(e) => set("description", e.target.value)}
             />
           </Field>
+          <Field
+            label="Ảnh sự cố"
+            name="attachments"
+            wide
+            error={errors.attachmentIds}
+          >
+            <input
+              id="attachments"
+              name="attachments"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={uploading || busy || form.attachments.length >= 5}
+              onChange={addFiles}
+            />
+            {uploading && <span className="muted">Đang tải ảnh lên…</span>}
+            {form.attachments.length > 0 && (
+              <ul className="attachment-list">
+                {form.attachments.map((a) => (
+                  <li key={a.id}>
+                    <span>{a.fileName}</span>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-small"
+                      aria-label={`Bỏ ảnh ${a.fileName}`}
+                      onClick={() =>
+                        set(
+                          "attachments",
+                          form.attachments.filter((x) => x.id !== a.id),
+                        )
+                      }
+                    >
+                      Bỏ
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Field>
         </div>
         <HelpText>
-          Yêu cầu được gửi tới Ban quản trị. Bạn sẽ nhận thông báo mỗi khi trạng
-          thái xử lý thay đổi.
+          Tối đa 5 ảnh JPG, PNG hoặc WEBP, mỗi ảnh không quá 5 MB. Yêu cầu được
+          gửi tới Ban quản trị. Bạn sẽ nhận thông báo mỗi khi trạng thái xử lý
+          thay đổi.
         </HelpText>
       </form>
     </Modal>
+  );
+}
+
+/** Ảnh đính kèm của yêu cầu sửa chữa: tải bằng token rồi hiển thị qua object URL. */
+export function RepairAttachment({ attachment, management = false }) {
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let url = "";
+    let alive = true;
+    (management ? repairApi : meRepairApi)
+      .attachmentBlob(attachment.id)
+      .then((blob) => {
+        if (!alive) return;
+        url = URL.createObjectURL(blob);
+        setSrc(url);
+      })
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [attachment.id, management]);
+  if (failed)
+    return <span className="muted">Không tải được {attachment.fileName}</span>;
+  if (!src) return <span className="muted">Đang tải ảnh…</span>;
+  return (
+    <a href={src} target="_blank" rel="noreferrer" title={attachment.fileName}>
+      <img className="attachment-thumb" src={src} alt={attachment.fileName} />
+    </a>
   );
 }
 
@@ -292,7 +399,7 @@ export function VehicleForm({ onClose, onSaved }) {
 
 /** US-30 AC4: Ban quản trị / Kế toán duyệt (xếp chỗ), từ chối hoặc ngừng gửi xe. */
 export function VehicleReviewModal({ vehicle, onClose, onSaved }) {
-  const choices = vehicleTransitions(vehicle.status);
+  const choices = vehicleReviewChoices(vehicle.status);
   const [form, setForm] = useState({
     status: choices[0] || "",
     parkingSlot: vehicle.parkingSlot || "",
@@ -345,7 +452,7 @@ export function VehicleReviewModal({ vehicle, onClose, onSaved }) {
             >
               {choices.map((s) => (
                 <option key={s} value={s}>
-                  {vehicleActionLabel[s]}
+                  {vehicleReviewLabel(vehicle.status, s)}
                 </option>
               ))}
             </SelectInput>

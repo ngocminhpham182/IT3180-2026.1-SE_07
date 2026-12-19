@@ -1,0 +1,144 @@
+package com.example.bluemoon.service;
+
+import com.example.bluemoon.dto.UtilityChargeBatchRequest;
+import com.example.bluemoon.exception.AppValidationException;
+import com.example.bluemoon.model.AppUser;
+import com.example.bluemoon.model.enums.UtilityInputMode;
+import com.example.bluemoon.model.enums.UtilityServiceType;
+import com.example.bluemoon.model.enums.VehicleType;
+import com.example.bluemoon.repository.AppUserRepository;
+import com.example.bluemoon.support.Db;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * US-28: tự động đưa phí gửi xe hằng tháng vào kỳ thu.
+ * <p>
+ * Với mỗi loại xe có đơn giá gửi xe đang bật (nhập theo số lượng), đếm số xe {@code ACTIVE} của
+ * từng hộ đang hoạt động rồi lưu thành khoản thu hộ của kỳ, dùng chung đường tính tiền và lập
+ * khoản phải thu với nhập tay (US-29). Chạy lại nhiều lần cho cùng một kỳ không sinh trùng:
+ * khoản đã đúng số lượng thì giữ nguyên, khoản đã có tiền nộp thì không sửa.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ParkingBillingService {
+
+    static final String AUTO_NOTE = "Tự động từ danh sách xe đăng ký gửi";
+
+    private final Db db;
+    private final UtilityChargeService utilityChargeService;
+    private final AppUserRepository appUserRepository;
+
+    @Transactional
+    public Map<String, Object> generate(Long periodId, AppUser actor) {
+        // Kiểm tra kỳ thu tồn tại và đang mở trước, kể cả khi chưa loại xe nào có đơn giá.
+        Map<String, Object> period = utilityChargeService.loadPeriod(periodId, true);
+        utilityChargeService.requireOpen(period);
+
+        int created = 0;
+        int updated = 0;
+        int unchanged = 0;
+        int skippedPaid = 0;
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<String> skippedServiceTypes = new ArrayList<>();
+        Map<String, String> errors = new LinkedHashMap<>();
+
+        for (VehicleType type : VehicleType.values()) {
+            UtilityServiceType serviceType = UtilityServiceType.valueOf(type.rateServiceType());
+            Map<String, Object> rate = utilityChargeService.findRate(serviceType)
+                    .filter(r -> Boolean.TRUE.equals(r.get("isActive")))
+                    .filter(r -> UtilityInputMode.QUANTITY.name().equals(r.get("inputMode")))
+                    .filter(r -> r.get("unitPrice") != null)
+                    .orElse(null);
+            if (rate == null) {
+                skippedServiceTypes.add(serviceType.name());
+                continue;
+            }
+            UtilityChargeService.Context ctx = utilityChargeService.openContext(periodId, serviceType, actor);
+
+            List<Map<String, Object>> rows = db.list("""
+                    SELECT v.household_id AS "householdId", COUNT(*) AS "vehicleCount",
+                           MAX(uc.quantity) AS "currentQuantity", MAX(COALESCE(rv.paid_amount, 0)) AS "paidAmount",
+                           MAX(uc.id) AS "chargeId"
+                    FROM vehicle v
+                    JOIN household h ON h.id = v.household_id AND h.status = 'ACTIVE'
+                    LEFT JOIN utility_charge uc ON uc.household_id = v.household_id
+                         AND uc.billing_period_id = :periodId AND uc.service_type = :serviceType
+                    LEFT JOIN receivable rv ON rv.id = uc.receivable_id
+                    WHERE v.status = 'ACTIVE' AND v.vehicle_type = :vehicleType
+                    GROUP BY v.household_id
+                    ORDER BY v.household_id
+                    """, Map.of(
+                    "periodId", periodId,
+                    "serviceType", serviceType.name(),
+                    "vehicleType", type.name()
+            ));
+
+            for (Map<String, Object> row : rows) {
+                BigDecimal count = Db.decimal(row.get("vehicleCount"));
+                boolean exists = row.get("chargeId") != null;
+                if (exists && row.get("currentQuantity") != null
+                        && Db.decimal(row.get("currentQuantity")).compareTo(count) == 0) {
+                    unchanged++;
+                    continue;
+                }
+                if (exists && Db.decimal(row.get("paidAmount")).signum() > 0) {
+                    skippedPaid++;
+                    continue;
+                }
+                Long householdId = Db.longValue(row.get("householdId"));
+                UtilityChargeBatchRequest.Item item = new UtilityChargeBatchRequest.Item(
+                        householdId, null, count, null, null, null, AUTO_NOTE, null);
+                UtilityChargeService.Computed computed = utilityChargeService.compute(
+                        ctx, item, serviceType.name() + "[" + householdId + "].", errors, false);
+                if (computed == null) {
+                    continue;
+                }
+                Map<String, Object> saved = utilityChargeService.persist(ctx, computed);
+                totalAmount = totalAmount.add(Db.decimal(saved.get("amount")));
+                if (exists) {
+                    updated++;
+                } else {
+                    created++;
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            throw new AppValidationException(errors);
+        }
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("billingPeriodId", periodId);
+        data.put("billingPeriodCode", period.get("code"));
+        data.put("createdCount", created);
+        data.put("updatedCount", updated);
+        data.put("unchangedCount", unchanged);
+        data.put("skippedPaidCount", skippedPaid);
+        data.put("skippedServiceTypes", skippedServiceTypes);
+        data.put("totalAmount", totalAmount);
+        return data;
+    }
+
+    /** Dùng cho tác vụ đầu tháng: người thực hiện là tài khoản BQT (hoặc Kế toán) đang hoạt động đầu tiên. */
+    @Transactional
+    public Map<String, Object> generateAsSystem(Long periodId) {
+        List<AppUser> actors = appUserRepository.findActiveByRoleCode("BQT");
+        if (actors.isEmpty()) {
+            actors = appUserRepository.findActiveByRoleCode("ACCOUNTANT");
+        }
+        if (actors.isEmpty()) {
+            log.warn("Bỏ qua tính phí gửi xe tự động: không có tài khoản BQT/Kế toán đang hoạt động.");
+            return Map.of();
+        }
+        return generate(periodId, actors.get(0));
+    }
+}

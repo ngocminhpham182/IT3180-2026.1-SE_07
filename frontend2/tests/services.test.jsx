@@ -4,12 +4,15 @@ import { account, app, fail, fill, ok, page, server, writes } from "./helpers";
 import { buildMenu } from "../src/components/navigation";
 import {
   normalizePlate,
+  repairAttachmentError,
   repairBody,
   repairTransitions,
   validateRepair,
   validateVehicle,
   validateVehicleReview,
   vehicleReviewBody,
+  vehicleReviewChoices,
+  vehicleReviewLabel,
   vehicleTransitions,
 } from "../src/utils/services";
 
@@ -311,6 +314,98 @@ describe("đăng ký gửi xe", () => {
     expect(JSON.parse(writes(fetcher)[0][1].body)).toEqual({
       status: "ACTIVE",
       parkingSlot: "B1-012",
+      reason: null,
+    });
+  });
+});
+
+describe("phần bổ sung: ảnh đính kèm, đổi chỗ, phí gửi xe", () => {
+  it("kiểm tra ảnh và thao tác đổi chỗ", () => {
+    const png = { type: "image/png", size: 1000, name: "a.png" };
+    expect(repairAttachmentError(png, 0)).toBe("");
+    expect(repairAttachmentError(png, 5)).toMatch(/Tối đa 5 ảnh/);
+    expect(repairAttachmentError({ ...png, type: "application/pdf" })).toMatch(
+      /JPG, PNG hoặc WEBP/,
+    );
+    expect(repairAttachmentError({ ...png, size: 6 * 1024 * 1024 })).toMatch(
+      /5 MB/,
+    );
+    expect(repairBody({ attachments: [{ id: 4 }, { id: 9 }] })).toMatchObject({
+      attachmentIds: [4, 9],
+    });
+    expect(vehicleReviewChoices("ACTIVE")).toEqual(["ACTIVE", "CANCELLED"]);
+    expect(vehicleReviewChoices("REJECTED")).toEqual([]);
+    expect(vehicleReviewLabel("ACTIVE", "ACTIVE")).toBe("Đổi chỗ để xe");
+    expect(vehicleReviewLabel("PENDING", "ACTIVE")).toBe("Duyệt đăng ký");
+  });
+
+  it("cư dân tải ảnh rồi gửi kèm yêu cầu", async () => {
+    const fetcher = server((path, method, body) => {
+      if (path === "/me/repair-requests" && method === "GET")
+        return ok(page([]));
+      if (path === "/me/repair-requests/attachments" && method === "POST")
+        return ok(
+          { id: 11, fileName: "ro-nuoc.png", contentType: "image/png" },
+          201,
+        );
+      if (path === "/me/repair-requests" && method === "POST")
+        return ok({ ...repair, ...body }, 201);
+      return undefined;
+    }, residentUser);
+    app("/sua-chua");
+    fireEvent.click(await screen.findByRole("button", { name: /Gửi yêu cầu/ }));
+    const dialog = await screen.findByRole("dialog");
+    const input = within(dialog).getByLabelText(/Ảnh sự cố/);
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["x"], "virus.exe", { type: "application/x-msdownload" }),
+        ],
+      },
+    });
+    expect(
+      await within(dialog).findByText(/Chỉ nhận ảnh JPG, PNG hoặc WEBP/),
+    ).toBeInTheDocument();
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["x"], "ro-nuoc.png", { type: "image/png" })],
+      },
+    });
+    expect(await within(dialog).findByText("ro-nuoc.png")).toBeInTheDocument();
+    fill(/Hạng mục/, "WATER");
+    fill(/Vị trí xảy ra sự cố/, "Bếp");
+    fill(/Mô tả sự cố/, "Vòi nước rò");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Gửi yêu cầu" }),
+    );
+    await screen.findByText(/Gửi yêu cầu sửa chữa thành công/);
+    const sent = writes(fetcher)
+      .map(([, o]) => o.body)
+      .filter((x) => typeof x === "string");
+    expect(JSON.parse(sent[sent.length - 1])).toMatchObject({
+      attachmentIds: [11],
+    });
+  });
+
+  it("kế toán đổi chỗ để xe của xe đang gửi", async () => {
+    const active = { ...vehicle, status: "ACTIVE", parkingSlot: "B1-012" };
+    const fetcher = server((path, method, body) => {
+      if (path === "/vehicles" && method === "GET") return ok(page([active]));
+      if (path === "/vehicles/3/status") return ok({ ...active, ...body });
+      return undefined;
+    }, accountantUser);
+    app("/quan-ly-gui-xe");
+    fireEvent.click(await screen.findByRole("button", { name: "Xử lý" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("option", { name: "Đổi chỗ để xe" }),
+    ).toBeInTheDocument();
+    fill(/Chỗ để xe/, "B2-005");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Xác nhận" }));
+    await screen.findByText("Đã cập nhật đăng ký gửi xe.");
+    expect(JSON.parse(writes(fetcher)[0][1].body)).toEqual({
+      status: "ACTIVE",
+      parkingSlot: "B2-005",
       reason: null,
     });
   });

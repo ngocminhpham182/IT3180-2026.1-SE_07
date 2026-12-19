@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,6 +36,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -1097,6 +1099,141 @@ class ReportingApiIntegrationTest {
         mvc.perform(get("/authority/residence/verify").param("keyword", "001092008899").with(as("bqt")))
                 .andExpect(status().isForbidden());
         assertThat(count("SELECT COUNT(*) FROM report_access_log") - before).isEqualTo(3L);
+    }
+
+    // =====================================================================
+    // US-28 tự động tính phí gửi xe, đổi chỗ để xe, ảnh đính kèm và quyền xem theo hộ của US-31
+    // =====================================================================
+
+    @Test
+    @Order(73)
+    void us28_parkingBillingAndSlotChange() throws Exception {
+        secondResidentUser();
+        jdbc.update("""
+                INSERT INTO fee_category (code, name, fee_kind, calculation_method, unit_price, billing_cycle,
+                                          due_day, is_active, created_at, updated_at)
+                VALUES ('GUIXE', 'Phí gửi xe máy (thu hộ)', 'MANDATORY', 'MANUAL', 0, 'MONTHLY', 25, TRUE,
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """);
+        long parkingFee = id("SELECT id FROM fee_category WHERE code = 'GUIXE'");
+        jdbc.update("UPDATE utility_rate SET fee_category_id = ? WHERE service_type = 'PARKING_MOTORBIKE'", parkingFee);
+        long vehicleId = id("SELECT id FROM vehicle WHERE vehicle_type = 'MOTORBIKE' AND status = 'PENDING'");
+        String review = "/vehicles/" + vehicleId + "/status";
+        String generate = "/billing-periods/" + periodCurrent + "/utility-charges/parking/generate";
+
+        // Xe chờ duyệt chưa bị tính phí.
+        mvc.perform(post(generate).with(as("accountant")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.createdCount").value(0));
+
+        mvc.perform(patch(review).with(as("bqt")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"ACTIVE\", \"parkingSlot\": \"B2-001\"}"))
+                .andExpect(status().isOk());
+        // Đổi chỗ sau khi đã duyệt: vẫn ACTIVE, giữ người duyệt, báo cho hộ.
+        mvc.perform(patch(review).with(as("accountant")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"ACTIVE\", \"parkingSlot\": \"B2-002\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.parkingSlot").value("B2-002"))
+                .andExpect(jsonPath("$.data.reviewedByName").value("Nguyễn Văn BQT"));
+        assertThat(count("SELECT COUNT(*) FROM household_notification WHERE household_id = " + household1
+                + " AND title = 'Đổi chỗ để xe'")).isEqualTo(1L);
+
+        // Lập phí gửi xe của kỳ từ xe ACTIVE; chạy lại không sinh trùng.
+        mvc.perform(post(generate).with(as("resident"))).andExpect(status().isForbidden());
+        mvc.perform(post("/billing-periods/" + periodClosed + "/utility-charges/parking/generate")
+                        .with(as("accountant")))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("PERIOD_CLOSED"));
+        mvc.perform(post(generate).with(as("accountant")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.createdCount").value(1))
+                .andExpect(jsonPath("$.data.totalAmount").value(70000))
+                .andExpect(jsonPath("$.data.skippedServiceTypes", hasSize(2)));
+        assertThat(count("SELECT COUNT(*) FROM receivable WHERE billing_period_id = " + periodCurrent
+                + " AND household_id = " + household1 + " AND fee_category_id = " + parkingFee
+                + " AND amount_due = 70000")).isEqualTo(1L);
+        mvc.perform(post(generate).with(as("bqt")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.createdCount").value(0))
+                .andExpect(jsonPath("$.data.unchangedCount").value(1));
+        assertThat(count("SELECT COUNT(*) FROM utility_charge WHERE service_type = 'PARKING_MOTORBIKE'"))
+                .isEqualTo(1L);
+
+        // Cư dân tự ngừng gửi không ghi đè người đã duyệt.
+        mvc.perform(post("/me/vehicles/" + vehicleId + "/cancel").with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.reviewedByName").value("Nguyễn Văn BQT"));
+    }
+
+    @Test
+    @Order(74)
+    void us31_attachmentsAndHouseholdVisibility() throws Exception {
+        secondResidentUser();
+        resident(household1, "Nguyễn Thị Cúc", today.minusYears(35), false, "RESIDING", null);
+        user("resident1b", "Nguyễn Thị Cúc", "RESIDENT",
+                id("SELECT id FROM resident WHERE full_name = 'Nguyễn Thị Cúc'"));
+
+        byte[] png = new byte[64];
+        System.arraycopy(new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}, 0, png, 0, 8);
+        MockMultipartFile image = new MockMultipartFile("file", "ro-nuoc.png", "image/png", png);
+        MockMultipartFile text = new MockMultipartFile("file", "virus.png", "image/png",
+                "khong phai anh".getBytes(StandardCharsets.UTF_8));
+
+        mvc.perform(multipart("/me/repair-requests/attachments").file(text).with(as("resident")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.file").exists());
+        mvc.perform(multipart("/me/repair-requests/attachments").file(image).with(as("bqt")))
+                .andExpect(status().isForbidden());
+        mvc.perform(multipart("/me/repair-requests/attachments").file(image).with(as("resident")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.contentType").value("image/png"));
+        long attachmentId = id("SELECT id FROM repair_attachment");
+
+        String body = "{\"category\": \"WATER\", \"description\": \"Vòi nước bếp rò\", \"location\": \"Bếp\", "
+                + "\"attachmentIds\": [" + attachmentId + "]}";
+        // Ảnh chưa gửi kèm yêu cầu: người khác trong hộ và BQT chưa xem được.
+        mvc.perform(get("/repair-requests/attachments/" + attachmentId).with(as("bqt")))
+                .andExpect(status().isNotFound());
+        // Người khác không dùng được ảnh do cư dân này tải lên.
+        mvc.perform(post("/me/repair-requests").with(as("resident2"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.attachmentIds").exists());
+        mvc.perform(post("/me/repair-requests").with(as("resident"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.attachments", hasSize(1)))
+                .andExpect(jsonPath("$.data.attachments[0].fileName").value("ro-nuoc.png"));
+        long repairId = id("SELECT repair_request_id FROM repair_attachment WHERE id = " + attachmentId);
+        // Ảnh đã dùng không gắn lại cho yêu cầu khác.
+        mvc.perform(post("/me/repair-requests").with(as("resident"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.attachmentIds").exists());
+
+        mvc.perform(get("/me/repair-requests/attachments/" + attachmentId).with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/png"));
+        mvc.perform(get("/repair-requests/attachments/" + attachmentId).with(as("accountant")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/me/repair-requests/attachments/" + attachmentId).with(as("resident2")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/repair-requests/attachments/" + attachmentId).with(as("authority")))
+                .andExpect(status().isForbidden());
+
+        // Thành viên khác trong cùng hộ thấy yêu cầu và ảnh; hộ khác thì không.
+        mvc.perform(get("/me/repair-requests/" + repairId).with(as("resident1b")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sender.fullName").value("Nguyễn Văn An"));
+        mvc.perform(get("/me/repair-requests").with(as("resident1b")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(2));
+        mvc.perform(get("/me/repair-requests/attachments/" + attachmentId).with(as("resident1b")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/me/repair-requests/" + repairId).with(as("resident2")))
+                .andExpect(status().isForbidden());
     }
 
     private void secondResidentUser() {

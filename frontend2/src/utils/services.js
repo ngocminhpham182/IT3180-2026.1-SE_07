@@ -55,7 +55,20 @@ export const repairBody = (f) => ({
       : f.occurredAt
     : null,
   attachmentUrls: [],
+  attachmentIds: (f.attachments || []).map((a) => a.id),
 });
+
+export const MAX_REPAIR_ATTACHMENTS = 5;
+export const MAX_REPAIR_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+/** Kiểm tra ảnh trước khi tải lên; trả thông báo lỗi hoặc chuỗi rỗng. */
+export function repairAttachmentError(file, currentCount = 0) {
+  if (currentCount >= MAX_REPAIR_ATTACHMENTS)
+    return `Tối đa ${MAX_REPAIR_ATTACHMENTS} ảnh cho một yêu cầu`;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file?.type))
+    return "Chỉ nhận ảnh JPG, PNG hoặc WEBP";
+  if (file.size > MAX_REPAIR_ATTACHMENT_BYTES) return "Ảnh tối đa 5 MB";
+  return "";
+}
 
 export const vehicleTypeLabel = {
   MOTORBIKE: "Xe máy",
@@ -79,6 +92,13 @@ export const vehicleTransitions = (status) =>
     PENDING: ["ACTIVE", "REJECTED", "CANCELLED"],
     ACTIVE: ["CANCELLED"],
   })[status] || [];
+/** Thao tác trên màn hình duyệt: xe đang gửi còn đổi được chỗ để xe (vẫn ACTIVE). */
+export const vehicleReviewChoices = (status) =>
+  status === "ACTIVE" ? ["ACTIVE", "CANCELLED"] : vehicleTransitions(status);
+export const vehicleReviewLabel = (from, to) =>
+  from === "ACTIVE" && to === "ACTIVE"
+    ? "Đổi chỗ để xe"
+    : vehicleActionLabel[to];
 export const vehicleActionLabel = {
   ACTIVE: "Duyệt đăng ký",
   REJECTED: "Từ chối",

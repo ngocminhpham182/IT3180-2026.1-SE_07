@@ -1,5 +1,7 @@
 package com.example.bluemoon.controller;
 
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
 import com.example.bluemoon.dto.CreateRepairRequest;
 import com.example.bluemoon.dto.PageResponse;
 import com.example.bluemoon.model.AppUser;
@@ -57,5 +59,31 @@ public class MeRepairRequestController {
     ) {
         return ApiResponse.success(
                 "Lấy chi tiết yêu cầu sửa chữa thành công", repairRequestService.getMine(id, currentUser));
+    }
+
+    /** Tải một ảnh sự cố (JPG, PNG, WEBP, tối đa 5 MB); trả về mã ảnh để gửi kèm yêu cầu. */
+    @PostMapping(value = "/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> upload(
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal AppUser currentUser
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                ApiResponse.success("Tải ảnh lên thành công",
+                        repairRequestService.uploadAttachment(file, currentUser))
+        );
+    }
+
+    @GetMapping("/attachments/{attachmentId:[0-9]+}")
+    public ResponseEntity<byte[]> attachment(
+            @PathVariable Long attachmentId,
+            @AuthenticationPrincipal AppUser currentUser
+    ) {
+        RepairRequestService.AttachmentContent file =
+                repairRequestService.loadAttachment(attachmentId, currentUser, false);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(file.contentType()))
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "private, max-age=3600")
+                .body(file.content());
     }
 }

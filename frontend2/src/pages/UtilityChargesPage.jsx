@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Download, Settings, Upload } from "lucide-react";
+import { Car, Download, Settings, Upload } from "lucide-react";
 import { feeApi, periodApi, utilityApi } from "../api/services";
 import { useAuth } from "../auth/AuthContext";
 import { StatGrid } from "../components/Finance";
@@ -928,6 +928,25 @@ export default function UtilityChargesPage() {
       setDownloading(false);
     }
   }
+  async function generateParking() {
+    setDownloading(true);
+    setError(null);
+    try {
+      const r = await utilityApi.generateParking(periodId);
+      setNotice(
+        `Đã lập phí gửi xe từ đăng ký: thêm ${r.createdCount}, cập nhật ${r.updatedCount}, giữ nguyên ${r.unchangedCount}` +
+          (r.skippedPaidCount
+            ? `, bỏ qua ${r.skippedPaidCount} khoản đã có tiền nộp`
+            : "") +
+          ".",
+      );
+      bump();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setDownloading(false);
+    }
+  }
   const s = summary.data;
   const current = s?.services?.find((x) => x.serviceType === serviceType);
   const status = s?.billingPeriodStatus || period?.status;
@@ -1043,6 +1062,20 @@ export default function UtilityChargesPage() {
             title={`Bảng nhập ${serviceTypeLabel[serviceType]}`}
             extra={
               <div className="action-row">
+                {serviceType.startsWith("PARKING_") && (
+                  <button
+                    className="btn btn-secondary btn-small"
+                    disabled={!open || downloading}
+                    title={
+                      open
+                        ? "Tính theo số xe đang gửi của từng hộ, cho mọi loại xe đã có đơn giá"
+                        : "Kỳ thu không ở trạng thái mở"
+                    }
+                    onClick={generateParking}
+                  >
+                    <Car size={15} /> Lấy từ đăng ký gửi xe
+                  </button>
+                )}
                 <button
                   className="btn btn-secondary btn-small"
                   disabled={downloading}

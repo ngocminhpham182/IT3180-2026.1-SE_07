@@ -18,9 +18,11 @@ import com.example.bluemoon.support.Db;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.YearMonth;
@@ -70,6 +72,10 @@ public class RepairRequestService {
             LEFT JOIN apartment a ON a.id = h.apartment_id
             """;
 
+    static final int MAX_ATTACHMENTS = 5;
+    static final long MAX_ATTACHMENT_BYTES = 5L * 1024 * 1024;
+    private static final int MAX_PENDING_ATTACHMENTS = 20;
+
     private final Db db;
     private final Clock clock;
     private final CurrentHouseholdResolver currentHouseholdResolver;
@@ -92,6 +98,13 @@ public class RepairRequestService {
                 throw new AppValidationException(
                         Map.of("attachmentUrls", "Tệp đính kèm phải là đường dẫn http(s) hợp lệ"));
             }
+        }
+        List<Long> attachmentIds = request.attachmentIds() == null
+                ? List.of()
+                : request.attachmentIds().stream().distinct().toList();
+        if (attachments.size() + attachmentIds.size() > MAX_ATTACHMENTS) {
+            throw new AppValidationException(
+                    Map.of("attachmentIds", "Tối đa " + MAX_ATTACHMENTS + " tệp đính kèm cho một yêu cầu"));
         }
         Instant now = Instant.now(clock);
         Instant occurredAt = request.occurredAt() == null
@@ -141,8 +154,118 @@ public class RepairRequestService {
             db.update("UPDATE repair_request SET occurred_at = :occurredAt WHERE id = :id",
                     Map.of("occurredAt", occurredAt, "id", id));
         }
+        for (Long attachmentId : attachmentIds) {
+            // Chỉ gắn được ảnh do chính mình tải lên và chưa thuộc yêu cầu nào.
+            int linked = attachmentId == null ? 0 : db.update("""
+                    UPDATE repair_attachment SET repair_request_id = :requestId
+                    WHERE id = :id AND uploaded_by = :userId AND repair_request_id IS NULL
+                    """, Map.of("requestId", id, "id", attachmentId, "userId", currentUser.getId()));
+            if (linked == 0) {
+                throw new AppValidationException(
+                        Map.of("attachmentIds", "Ảnh đính kèm không hợp lệ hoặc đã được dùng cho yêu cầu khác"));
+            }
+        }
         insertHistory(id, null, RepairStatus.NEW, null, currentUser);
         return detail(id);
+    }
+
+    /** US-31: tải một ảnh sự cố lên trước khi gửi yêu cầu; ảnh lưu trong CSDL. */
+    @Transactional
+    public Map<String, Object> uploadAttachment(MultipartFile file, AppUser currentUser) {
+        Household household = currentHouseholdResolver.resolve(currentUser);
+        if (file == null || file.isEmpty()) {
+            throw new AppValidationException(Map.of("file", "Vui lòng chọn ảnh"));
+        }
+        if (file.getSize() > MAX_ATTACHMENT_BYTES) {
+            throw new AppValidationException(Map.of("file", "Ảnh tối đa 5 MB"));
+        }
+        byte[] content;
+        try {
+            content = file.getBytes();
+        } catch (IOException e) {
+            throw new AppValidationException(Map.of("file", "Không đọc được tệp tải lên"));
+        }
+        // Loại ảnh xác định theo nội dung tệp, không tin Content-Type do trình duyệt gửi.
+        String contentType = sniffImageType(content);
+        if (contentType == null) {
+            throw new AppValidationException(Map.of("file", "Chỉ nhận ảnh JPG, PNG hoặc WEBP"));
+        }
+        if (db.count("""
+                SELECT COUNT(*) FROM repair_attachment
+                WHERE uploaded_by = :userId AND repair_request_id IS NULL
+                """, Map.of("userId", currentUser.getId())) >= MAX_PENDING_ATTACHMENTS) {
+            throw new AppValidationException(
+                    Map.of("file", "Bạn đang có quá nhiều ảnh chưa gửi kèm yêu cầu nào"));
+        }
+        String name = file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()
+                ? "anh-su-co"
+                : file.getOriginalFilename().replaceAll("[\\\\/\\p{Cntrl}]", "_");
+        name = name.length() > 200 ? name.substring(name.length() - 200) : name;
+
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("householdId", household.getId());
+        params.put("userId", currentUser.getId());
+        params.put("fileName", name);
+        params.put("contentType", contentType);
+        params.put("size", (long) content.length);
+        params.put("content", content);
+        params.put("now", Instant.now(clock));
+        long id = db.insert("""
+                INSERT INTO repair_attachment (household_id, uploaded_by, file_name, content_type, size_bytes,
+                                               content, created_at)
+                VALUES (:householdId, :userId, :fileName, :contentType, :size, :content, :now)
+                """, params);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", id);
+        data.put("fileName", name);
+        data.put("contentType", contentType);
+        data.put("sizeBytes", (long) content.length);
+        return data;
+    }
+
+    /** Nội dung ảnh: cư dân chỉ lấy được ảnh của hộ mình; BQT / Kế toán lấy được mọi ảnh đã gửi kèm yêu cầu. */
+    @Transactional(readOnly = true)
+    public AttachmentContent loadAttachment(Long attachmentId, AppUser currentUser, boolean staff) {
+        Map<String, Object> row = db.one("""
+                SELECT household_id AS "householdId", uploaded_by AS "uploadedBy",
+                       repair_request_id AS "requestId", file_name AS "fileName",
+                       content_type AS "contentType", content AS "content"
+                FROM repair_attachment WHERE id = :id
+                """, Map.of("id", attachmentId)
+        ).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ảnh đính kèm"));
+        if (staff) {
+            if (row.get("requestId") == null) {
+                throw new ResourceNotFoundException("Không tìm thấy ảnh đính kèm");
+            }
+        } else {
+            boolean sameHousehold = Db.longValue(row.get("householdId"))
+                    == currentHouseholdResolver.resolve(currentUser).getId();
+            boolean visible = row.get("requestId") == null
+                    ? Db.longValue(row.get("uploadedBy")) == currentUser.getId()
+                    : sameHousehold;
+            if (!visible) {
+                throw new ForbiddenException("Bạn không có quyền xem ảnh đính kèm này");
+            }
+        }
+        return new AttachmentContent(
+                (String) row.get("fileName"), (String) row.get("contentType"), (byte[]) row.get("content"));
+    }
+
+    public record AttachmentContent(String fileName, String contentType, byte[] content) {
+    }
+
+    static String sniffImageType(byte[] b) {
+        if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
+            return "image/jpeg";
+        }
+        if (b.length >= 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') {
+            return "image/png";
+        }
+        if (b.length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') {
+            return "image/webp";
+        }
+        return null;
     }
 
     @Transactional(readOnly = true)
@@ -150,19 +273,20 @@ public class RepairRequestService {
             AppUser currentUser, RepairStatus status, RepairCategory category, Integer page, Integer size
     ) {
         Map<String, Object> params = new LinkedHashMap<>();
-        params.put("userId", currentUser.getId());
-        StringBuilder sql = new StringBuilder(SELECT_REPAIR).append(" WHERE r.created_by = :userId");
+        // Mọi tài khoản cư dân trong hộ đều thấy yêu cầu của hộ, vì thông báo tiến độ gửi cho cả hộ.
+        params.put("householdId", currentHouseholdResolver.resolve(currentUser).getId());
+        StringBuilder sql = new StringBuilder(SELECT_REPAIR).append(" WHERE r.household_id = :householdId");
         appendFilters(sql, params, status, category);
         return summaries(db.page(sql.toString(), "r.created_at DESC, r.id DESC", params, page, size));
     }
 
-    /** US-31 AC4: chỉ người gửi mới xem được yêu cầu của mình. */
+    /** US-31 AC4: chỉ cư dân thuộc hộ đã gửi mới xem được yêu cầu; hộ khác bị từ chối. */
     @Transactional(readOnly = true)
     public Map<String, Object> getMine(Long id, AppUser currentUser) {
         Map<String, Object> owner = db.one(
-                "SELECT created_by AS \"createdBy\" FROM repair_request WHERE id = :id", Map.of("id", id)
+                "SELECT household_id AS \"householdId\" FROM repair_request WHERE id = :id", Map.of("id", id)
         ).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu sửa chữa"));
-        if (Db.longValue(owner.get("createdBy")) != currentUser.getId()) {
+        if (Db.longValue(owner.get("householdId")) != currentHouseholdResolver.resolve(currentUser).getId()) {
             throw new ForbiddenException("Bạn không có quyền xem yêu cầu sửa chữa này");
         }
         return detail(id);
@@ -301,6 +425,11 @@ public class RepairRequestService {
         Map<String, Object> data = base(row);
         data.put("description", row.get("description"));
         data.put("attachmentUrls", parseAttachments(row.get("attachmentUrls")));
+        data.put("attachments", db.list("""
+                SELECT id AS "id", file_name AS "fileName", content_type AS "contentType",
+                       size_bytes AS "sizeBytes"
+                FROM repair_attachment WHERE repair_request_id = :id ORDER BY id
+                """, Map.of("id", id)));
         data.put("history", history);
         return data;
     }

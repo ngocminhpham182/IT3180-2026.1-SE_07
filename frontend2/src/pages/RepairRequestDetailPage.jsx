@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { meRepairApi, repairApi } from "../api/services";
-import { RepairStatus } from "../components/ServiceBits";
+import { RepairAttachment, RepairStatus } from "../components/ServiceBits";
 import {
   Alert,
   DataLine,
@@ -214,6 +214,19 @@ export default function RepairRequestDetailPage({ management = false }) {
           )}
         </dl>
       </Panel>
+      {(r.attachments || []).length > 0 && (
+        <Panel title="Ảnh đính kèm">
+          <div className="attachment-grid">
+            {r.attachments.map((a) => (
+              <RepairAttachment
+                key={a.id}
+                attachment={a}
+                management={management}
+              />
+            ))}
+          </div>
+        </Panel>
+      )}
       <Panel title="Lịch sử xử lý">
         {history.length === 0 ? (
           <EmptyState

@@ -4,6 +4,7 @@ import com.example.bluemoon.dto.UtilityChargeBatchRequest;
 import com.example.bluemoon.model.AppUser;
 import com.example.bluemoon.model.enums.UtilityServiceType;
 import com.example.bluemoon.response.ApiResponse;
+import com.example.bluemoon.service.ParkingBillingService;
 import com.example.bluemoon.service.UtilityChargeService;
 import com.example.bluemoon.service.UtilityImportService;
 import jakarta.validation.Valid;
@@ -25,6 +26,7 @@ public class UtilityChargeController {
 
     private final UtilityChargeService utilityChargeService;
     private final UtilityImportService utilityImportService;
+    private final ParkingBillingService parkingBillingService;
 
     @GetMapping
     public ApiResponse<Map<String, Object>> list(
@@ -52,6 +54,21 @@ public class UtilityChargeController {
         return ApiResponse.success(
                 "Đã lưu " + data.get("savedCount") + " khoản thu hộ và cập nhật phần thu của hộ trong kỳ "
                         + data.get("billingPeriodCode"),
+                data
+        );
+    }
+
+    /** US-28: lập khoản thu hộ gửi xe của kỳ từ danh sách xe đang gửi (ACTIVE). */
+    @PostMapping("/parking/generate")
+    public ApiResponse<Map<String, Object>> generateParking(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AppUser currentUser
+    ) {
+        Map<String, Object> data = parkingBillingService.generate(id, currentUser);
+        return ApiResponse.success(
+                "Đã lập phí gửi xe kỳ " + data.get("billingPeriodCode") + ": thêm " + data.get("createdCount")
+                        + ", cập nhật " + data.get("updatedCount") + ", giữ nguyên " + data.get("unchangedCount")
+                        + ", bỏ qua " + data.get("skippedPaidCount") + " khoản đã có tiền nộp",
                 data
         );
     }

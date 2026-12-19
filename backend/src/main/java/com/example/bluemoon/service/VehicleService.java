@@ -16,6 +16,7 @@ import com.example.bluemoon.model.enums.VehicleStatus;
 import com.example.bluemoon.model.enums.VehicleType;
 import com.example.bluemoon.support.Db;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -164,8 +165,12 @@ public class VehicleService {
         if (Db.longValue(row.get("householdId")) != household.getId()) {
             throw new ForbiddenException("Bạn không có quyền thao tác trên phương tiện của hộ khác");
         }
-        changeStatus(id, VehicleStatus.valueOf((String) row.get("status")), VehicleStatus.CANCELLED,
-                null, "Cư dân tự hủy đăng ký", currentUser);
+        VehicleStatus from = VehicleStatus.valueOf((String) row.get("status"));
+        requireTransition(from, VehicleStatus.CANCELLED);
+        // Cư dân tự hủy: không ghi đè người duyệt, thời điểm duyệt và ghi chú duyệt trước đó.
+        db.update("""
+                UPDATE vehicle SET status = 'CANCELLED', parking_slot = NULL, updated_at = :now WHERE id = :id
+                """, Map.of("id", id, "now", Instant.now(clock)));
         return detail(id);
     }
 
@@ -224,9 +229,24 @@ public class VehicleService {
                 SELECT COUNT(*) FROM vehicle
                 WHERE status = 'ACTIVE' AND id <> :id AND LOWER(parking_slot) = LOWER(:slot)
                 """, Map.of("id", id, "slot", slot)) > 0) {
-            throw new DuplicateException("parkingSlot", "Chỗ để xe này đã xếp cho xe khác");
+            throw slotTaken();
         }
-        changeStatus(id, from, to, to == VehicleStatus.ACTIVE ? slot : null, reason, currentUser);
+        try {
+            if (from == VehicleStatus.ACTIVE && to == VehicleStatus.ACTIVE) {
+                // Xe đang gửi: gửi lại ACTIVE nghĩa là đổi (hoặc bỏ) chỗ để xe, không phải duyệt lại.
+                Map<String, Object> params = new LinkedHashMap<>();
+                params.put("id", id);
+                params.put("slot", slot);
+                params.put("now", Instant.now(clock));
+                db.update("UPDATE vehicle SET parking_slot = :slot, updated_at = :now WHERE id = :id", params);
+                notifySlotChange(id, currentUser);
+                return detail(id);
+            }
+            changeStatus(id, from, to, to == VehicleStatus.ACTIVE ? slot : null, reason, currentUser);
+        } catch (DuplicateKeyException e) {
+            // Hai người duyệt cùng lúc: chỉ mục duy nhất uq_vehicle_slot_active chặn ở CSDL.
+            throw slotTaken();
+        }
         notifyHousehold(id, to, reason, currentUser);
         return detail(id);
     }
@@ -246,12 +266,7 @@ public class VehicleService {
     private void changeStatus(
             Long id, VehicleStatus from, VehicleStatus to, String slot, String reviewNote, AppUser actor
     ) {
-        if (!canTransition(from, to)) {
-            throw new InvalidStatusTransitionException(
-                    "Không thể chuyển sang trạng thái này",
-                    Map.of("from", from.name(), "to", to.name())
-            );
-        }
+        requireTransition(from, to);
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("id", id);
         params.put("status", to.name());
@@ -266,6 +281,43 @@ public class VehicleService {
                     reviewed_by = :reviewedBy, reviewed_at = :now, updated_at = :now
                 WHERE id = :id
                 """, params);
+    }
+
+    private static void requireTransition(VehicleStatus from, VehicleStatus to) {
+        if (!canTransition(from, to)) {
+            throw new InvalidStatusTransitionException(
+                    "Không thể chuyển sang trạng thái này",
+                    Map.of("from", from.name(), "to", to.name())
+            );
+        }
+    }
+
+    private static DuplicateException slotTaken() {
+        return new DuplicateException("parkingSlot", "Chỗ để xe này đã xếp cho xe khác");
+    }
+
+    private void notifySlotChange(Long id, AppUser actor) {
+        Map<String, Object> row = db.one("""
+                SELECT household_id AS "householdId", vehicle_type AS "vehicleType",
+                       license_plate AS "licensePlate", parking_slot AS "parkingSlot"
+                FROM vehicle WHERE id = :id
+                """, Map.of("id", id)).orElse(null);
+        if (row == null) {
+            return;
+        }
+        String label = TYPE_LABELS.get(VehicleType.valueOf((String) row.get("vehicleType")));
+        String plate = row.get("licensePlate") == null ? "" : " biển số " + row.get("licensePlate");
+        String content = row.get("parkingSlot") == null
+                ? "Chỗ để xe của " + label + plate + " đã được bỏ xếp."
+                : "Chỗ để xe của " + label + plate + " đã đổi thành: " + row.get("parkingSlot") + ".";
+        notificationService.notifyHousehold(
+                Db.longValue(row.get("householdId")),
+                NotificationType.GENERAL,
+                NotificationPriority.NORMAL,
+                "Đổi chỗ để xe",
+                content,
+                actor
+        );
     }
 
     private void notifyHousehold(Long id, VehicleStatus to, String reason, AppUser actor) {
@@ -286,7 +338,7 @@ public class VehicleService {
                 if (row.get("parkingSlot") != null) {
                     content.append(" Chỗ để xe: ").append(row.get("parkingSlot")).append('.');
                 }
-                content.append(" Phí gửi xe hằng tháng áp dụng theo biểu phí hiện hành.");
+                content.append(" Phí gửi xe hằng tháng được đưa vào kỳ thu theo biểu phí hiện hành.");
             }
             case REJECTED -> content.append(" đã bị từ chối. Lý do: ").append(reason);
             default -> {
