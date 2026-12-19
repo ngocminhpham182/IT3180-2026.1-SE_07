@@ -97,10 +97,10 @@ package "Tự động tính phí gửi xe (US-28)" {
   }
   class ParkingBillingService {
     + generate(periodId, actor)   // PeriodClosed, PeriodNotOpen, không sinh trùng
-    + generateAsSystem(periodId)   // người thực hiện: BQT / Kế toán active đầu tiên
+    + generateLenient(periodId, actor)   // tác vụ đầu tháng: lỗi của một hộ chỉ ghi log, đếm failedCount
   }
-  class MonthlyAutoBillingScheduler <<@Component>> {
-    + runMonthlyBilling()   // ngày 1 hằng tháng
+  class MonthlyAutoBillingService {
+    + runForMonth(month)   // tác vụ ngày 1 hằng tháng (MonthlyAutoBillingScheduler)
   }
   class UtilityChargeService {
     + openContext(periodId, serviceType, actor)
@@ -145,7 +145,7 @@ VehicleService --> Db
 VehicleService --> CurrentHouseholdResolver : hộ của cư dân đăng ký
 VehicleService --> NotificationService : báo hộ khi duyệt / từ chối / ngừng / đổi chỗ
 UtilityChargeController --> ParkingBillingService
-MonthlyAutoBillingScheduler --> ParkingBillingService : sau khi lập phải thu của kỳ
+MonthlyAutoBillingService --> ParkingBillingService : sau khi lập phải thu của kỳ,\ntrước khi gửi thông báo thu phí
 ParkingBillingService --> UtilityChargeService : tính tiền, lưu khoản thu hộ
 ParkingBillingService ..> VehicleType
 ParkingBillingService --> Db : đếm xe ACTIVE theo hộ

@@ -12,7 +12,7 @@ toc-title: "Mục lục"
 |---|---|---|
 | 1.0 | 18/12/2026 | Bản SRS đầu tiên, tổng hợp từ tài liệu trên Drive (As-Is, Visionary, Client wishlist, User story, AC, Product backlog, NFR) đã rà soát và đối chiếu với mã nguồn nhánh `sprint_1` (commit 48cf62c). |
 | 1.1 | 19/12/2026 | Cập nhật theo commit 355c6ef: yêu cầu sửa chữa (US-31, US-32), đăng ký gửi xe (US-30 và phần danh mục phương tiện của US-28), ghi nhật ký tra cứu cư trú (US-07 AC4). Thêm UC42–UC45, sửa UC15; thêm AD 9.38, 9.39, SD 10.39, 10.40, sơ đồ lớp CL10; mô hình dữ liệu 28 bảng; cập nhật màn hình, ma trận truy vết và mục 9. |
-| 1.2 | 19/12/2026 | Cập nhật theo commit b638120: tự động lập khoản thu hộ gửi xe từ các xe đang gửi (US-28), tải ảnh đính kèm yêu cầu sửa chữa (US-31), yêu cầu sửa chữa xem theo hộ, đổi chỗ để xe sau khi duyệt, cư dân tự ngừng gửi không ghi đè người duyệt. US-28, US-31 chuyển sang Hoàn thành; sửa UC42–UC45, UC29, UC30; sửa AD 9.37–9.39, SD 10.37, 10.39, 10.40, sơ đồ UC04, UC05, CL00, CL10, CP01; mô hình dữ liệu 29 bảng (thêm repair_attachment); 141 endpoint; cập nhật ma trận truy vết và mục 9. |
+| 1.2 | 19/12/2026 | Cập nhật theo commit b638120: tự động lập khoản thu hộ gửi xe từ các xe đang gửi (US-28), tải ảnh đính kèm yêu cầu sửa chữa (US-31), yêu cầu sửa chữa xem theo hộ, đổi chỗ để xe sau khi duyệt, cư dân tự ngừng gửi không ghi đè người duyệt. US-28, US-31 chuyển sang Hoàn thành; sửa UC42–UC45, UC29, UC30; sửa AD 9.37–9.39, SD 10.37, 10.39, 10.40, sơ đồ UC04, UC05, CL00, CL10, CP01; mô hình dữ liệu 29 bảng (thêm repair_attachment); 141 endpoint; cập nhật ma trận truy vết và mục 9. Bổ sung cùng ngày theo bản sửa sau commit b638120: tác vụ đầu tháng lập phí gửi xe trước khi gửi thông báo thu phí; cấu hình đơn giá thu hộ từ chối danh mục phí đã dùng cho dịch vụ khác; sửa UC29, UC45, AD 9.37, SD 10.37, 10.40, CL10, mục 9. |
 
 # 1. Giới thiệu
 
@@ -522,7 +522,7 @@ As a ban quản trị, I want to quản lý phương tiện đăng ký của t�
 
 - Ưu tiên: Could · Sprint: Sprint 3 · Use case: UC45
 - Hiện thực: GET /vehicles, PATCH /vehicles/{id}/status · VehicleService; POST /billing-periods/{id}/utility-charges/parking/generate · ParkingBillingService
-- Ghi chú rà soát: Có trong sheet User Story nhưng thiếu trong backlog. Commit 355c6ef làm phần danh mục phương tiện: Ban quản trị và Kế toán xem, lọc phương tiện đăng ký của mọi hộ, duyệt / từ chối đăng ký, xếp chỗ để xe, ngừng gửi xe (GET /vehicles, PATCH /vehicles/{id}/status); mức phí tháng của từng xe lấy từ biểu phí gửi xe ở cấu hình thu hộ (US-29). Commit b638120 làm phần tự động tính phí: ParkingBillingService đếm số xe ACTIVE của từng hộ đang hoạt động theo từng loại xe có đơn giá gửi xe đang bật (nhập theo số lượng), lưu thành khoản thu hộ và khoản phải thu của kỳ (POST /billing-periods/{id}/utility-charges/parking/generate, BQT và Kế toán; nút “Lấy từ đăng ký gửi xe” ở /thu-ho); tác vụ đầu tháng tự chạy bước này sau khi lập danh sách phải thu của kỳ; chạy lại không sinh trùng, khoản đã có tiền nộp không bị sửa. Cũng ở commit này: đổi được chỗ để xe của xe đang gửi, hộ nhận thông báo. Xếp Hoàn thành vì cả hai phần của mô tả US (quản lý phương tiện đăng ký, tự động tính phí gửi xe hằng tháng) đã có trong mã nguồn. Hạn chế còn lại: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ nên chưa gồm phí gửi xe; BQT / Kế toán không đăng ký xe thay hộ, chỉ cư dân đăng ký (US-30); hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa.
+- Ghi chú rà soát: Có trong sheet User Story nhưng thiếu trong backlog. Commit 355c6ef làm phần danh mục phương tiện: Ban quản trị và Kế toán xem, lọc phương tiện đăng ký của mọi hộ, duyệt / từ chối đăng ký, xếp chỗ để xe, ngừng gửi xe (GET /vehicles, PATCH /vehicles/{id}/status); mức phí tháng của từng xe lấy từ biểu phí gửi xe ở cấu hình thu hộ (US-29). Commit b638120 làm phần tự động tính phí: ParkingBillingService đếm số xe ACTIVE của từng hộ đang hoạt động theo từng loại xe có đơn giá gửi xe đang bật (nhập theo số lượng), lưu thành khoản thu hộ và khoản phải thu của kỳ (POST /billing-periods/{id}/utility-charges/parking/generate, BQT và Kế toán; nút “Lấy từ đăng ký gửi xe” ở /thu-ho); tác vụ đầu tháng tự chạy bước này sau khi lập danh sách phải thu của kỳ và, từ bản sửa sau commit b638120, trước khi gửi thông báo thu phí nên số tiền trong thông báo đã gồm phí gửi xe; chạy lại không sinh trùng, khoản đã có tiền nộp không bị sửa. Cũng ở commit này: đổi được chỗ để xe của xe đang gửi, hộ nhận thông báo. Xếp Hoàn thành vì cả hai phần của mô tả US (quản lý phương tiện đăng ký, tự động tính phí gửi xe hằng tháng) đã có trong mã nguồn. Hạn chế còn lại: BQT / Kế toán không đăng ký xe thay hộ, chỉ cư dân đăng ký (US-30); hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa; tác vụ đầu tháng chỉ lập phí gửi xe khi chính lượt chạy đó lập danh sách phải thu (kỳ đã lập tay từ trước thì bấm nút ở /thu-ho).
 - Acceptance criteria: chưa viết nên chưa nghiệm thu theo AC; phần đã làm được kiểm chứng qua AC của US-30 và test us30_vehicleRegistrationLifecycle, us28_parkingBillingAndSlotChange (chạy trên H2 chế độ PostgreSQL).
 
 ### US-29 – Hoàn thành
@@ -1654,11 +1654,12 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 1. Mở phần đơn giá trong /thu-ho.
 2. Chọn dịch vụ, cách nhập (FIXED_AMOUNT / METER_READING / QUANTITY), mô hình giá (FLAT / TIERED), đơn giá hoặc các bậc.
 3. PUT /utility-rates/{serviceType}.
-4. Hệ thống kiểm tra bậc liên tục, giá không âm, lưu.
+4. Hệ thống kiểm tra bậc liên tục, giá không âm, danh mục phí chưa dùng cho dịch vụ thu hộ khác, lưu.
 
 **Luồng thay thế / ngoại lệ**
 
 - 4a. Sai cấu hình: 400 kèm lỗi.
+- 4b. Danh mục phí đã gắn cho dịch vụ thu hộ khác: 400 VALIDATION_ERROR ở trường feeCategoryId (“Danh mục này đã dùng cho dịch vụ thu hộ khác, hãy chọn danh mục riêng cho từng dịch vụ”). Mỗi dịch vụ, kể cả từng loại xe gửi, phải có danh mục phí riêng vì khoản phải thu là duy nhất theo hộ, danh mục phí, kỳ (bản sửa sau commit b638120; cấu hình đã lưu trước đó không tự chuyển đổi).
 
 #### UC30 – Nhập khoản thu hộ
 
@@ -1749,7 +1750,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 5. Đổi chỗ để xe của một xe đang ACTIVE (nút “Đổi chỗ để xe”): PATCH /vehicles/{id}/status với status = ACTIVE và parkingSlot mới (để trống là bỏ xếp chỗ). Hệ thống chỉ đổi chỗ để xe, giữ nguyên người duyệt và thời điểm duyệt, gửi thông báo “Đổi chỗ để xe” cho hộ.
 6. Lập phí gửi xe của kỳ: ở /thu-ho chọn kỳ và một dịch vụ gửi xe, bấm “Lấy từ đăng ký gửi xe”: POST /billing-periods/{id}/utility-charges/parking/generate.
 7. Với mỗi loại xe có đơn giá gửi xe đang bật và nhập theo số lượng (QUANTITY), hệ thống đếm số xe ACTIVE của từng hộ đang hoạt động, lưu khoản thu hộ của kỳ (số lượng = số xe, ghi chú “Tự động từ danh sách xe đăng ký gửi”) và khoản phải thu tương ứng theo cùng cách tính tiền với nhập tay ở UC30; trả số khoản thêm mới, cập nhật, giữ nguyên, bỏ qua và tổng tiền.
-8. Tác vụ đầu tháng (AD 9.37) tự chạy bước 7 cho kỳ vừa lập danh sách phải thu, dùng tài khoản BQT (không có thì Kế toán) đang hoạt động làm người thực hiện.
+8. Tác vụ đầu tháng (AD 9.37) tự chạy bước 7 cho kỳ vừa lập danh sách phải thu, ngay sau khi lập và trước khi gửi thông báo thu phí (cùng transaction), dùng tài khoản BQT (không có thì Kế toán) đang hoạt động làm người thực hiện; số tiền trong thông báo thu phí đã gồm phí gửi xe.
 
 **Luồng thay thế / ngoại lệ**
 
@@ -1761,7 +1762,8 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 - 6a. Cư dân, cơ quan chức năng gọi: 403 FORBIDDEN. Kỳ thu không tồn tại: 404 NOT_FOUND. Kỳ đã đóng / chưa mở: 422 PERIOD_CLOSED / PERIOD_NOT_OPEN.
 - 7a. Loại xe chưa có đơn giá đang bật hoặc không nhập theo số lượng: bỏ qua loại xe đó, trả trong skippedServiceTypes, không báo lỗi.
 - 7b. Hộ đã có khoản thu hộ gửi xe trong kỳ đúng số xe: giữ nguyên (unchangedCount). Khoản khác số xe nhưng đã có tiền nộp: không sửa (skippedPaidCount).
-- 8a. Tác vụ đầu tháng không lập được khoản phải thu nào trong lượt chạy, hoặc lập phí gửi xe gặp lỗi: bỏ qua, chỉ ghi log; kỳ thu vừa lập không bị ảnh hưởng.
+- 8a. Tác vụ đầu tháng không lập được khoản phải thu nào trong lượt chạy (kể cả khi kỳ đã lập danh sách từ trước): không lập phí gửi xe; BQT / Kế toán dùng bước 6.
+- 8b. Tác vụ đầu tháng lập phí gửi xe cho một hộ gặp lỗi nghiệp vụ (ví dụ khoản phải thu đã có tiền nộp): bỏ qua hộ đó, ghi log và đếm vào failedCount; kỳ thu vừa lập và các hộ khác không bị ảnh hưởng. Ở bước 6 (bấm nút) thì lỗi được trả về và không khoản nào được lưu.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -1771,7 +1773,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 - Lập phí gửi xe chạy lại nhiều lần cho cùng một kỳ không sinh trùng; xe PENDING, hộ ngừng hoạt động không bị tính.
 - BQT / Kế toán không đăng ký xe thay hộ; đăng ký do cư dân gửi ở UC44.
 - US-28, US-30 chỉ nêu Ban quản trị; mã nguồn cho cả Kế toán duyệt và lập phí gửi xe (quyết định của product owner).
-- Hạn chế: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ nên số tiền trong thông báo chưa gồm phí gửi xe; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa (xóa tay ở UC30); US-28 chưa có acceptance criteria.
+- Hạn chế: tác vụ đầu tháng chỉ lập phí gửi xe khi chính lượt chạy đó lập danh sách phải thu; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa (xóa tay ở UC30); US-28 chưa có acceptance criteria.
 
 ### 5. Thông báo và góp ý
 
@@ -2320,7 +2322,7 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL10` (`CL10
 | 4 | Chưa khóa tài khoản sau nhiều lần đăng nhập sai (NFR-07). | Rủi ro dò mật khẩu. | Thêm bộ đếm lần sai và khóa tạm thời. |
 | 5 | Chưa có bảng nhật ký thao tác (audit log) chung cho thao tác ghi. | Khó truy vết ai sửa dữ liệu. | Thêm audit log ở tầng service. |
 | 6 | Chưa có script sao lưu / phục hồi CSDL. | Mất dữ liệu khi hỏng volume. | Thêm pg_dump định kỳ. |
-| 7 | US-28, US-31: phần tự động tính phí gửi xe và tải ảnh đính kèm yêu cầu sửa chữa (còn thiếu sau commit 355c6ef) đã làm ở commit b638120. Còn lại: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ; BQT / Kế toán không đăng ký xe thay hộ; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa; US-28 chưa có AC; ảnh đã tải lên nhưng không gửi kèm yêu cầu nào chưa có tác vụ dọn. | Số tiền trong thông báo thu phí đầu tháng chưa gồm phí gửi xe (cư dân vẫn thấy đủ ở công nợ); hộ không dùng ứng dụng chưa đăng ký xe được; kế toán phải xóa tay khoản gửi xe của hộ đã ngừng gửi. | Lập phí gửi xe trước khi gửi thông báo trong tác vụ đầu tháng; cho BQT / Kế toán đăng ký xe thay hộ; viết AC cho US-28; thêm tác vụ dọn ảnh chưa dùng. |
+| 7 | US-28, US-31: phần tự động tính phí gửi xe và tải ảnh đính kèm yêu cầu sửa chữa (còn thiếu sau commit 355c6ef) đã làm ở commit b638120. Việc thông báo thu phí đầu tháng gửi trước khi có phí gửi xe đã sửa ở bản sửa sau commit b638120. Còn lại: BQT / Kế toán không đăng ký xe thay hộ; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa; US-28 chưa có AC; ảnh đã tải lên nhưng không gửi kèm yêu cầu nào chưa có tác vụ dọn. | Hộ không dùng ứng dụng chưa đăng ký xe được; kế toán phải xóa tay khoản gửi xe của hộ đã ngừng gửi. | Cho BQT / Kế toán đăng ký xe thay hộ; viết AC cho US-28; thêm tác vụ dọn ảnh chưa dùng. |
 | 8 | Cư dân muốn xem công khai thu chi quỹ (góp ý nhóm SE_04) nằm ngoài phạm vi 1.0. | — | Ghi nhận cho phiên bản sau. |
 | 9 | UC05 luồng 5a, 5b: trước đây kiểm tra "chính mình" khi gỡ vai trò BQT, khóa tài khoản, đặt lại mật khẩu so sánh username với getName() trong khi principal là AppUser nên không bao giờ đúng. | Không còn: gọi thẳng API cũng bị từ chối với 422. | Đã sửa ở commit c30a7fb: UserService lấy username từ AppUser, có test đơn vị (BL-08). |
 | 10 | UC01 luồng 6a: trước đây frontend không nhắc, không bắt buộc đổi mật khẩu khi cờ mustChangePassword bật; API vẫn không chặn thao tác khi cờ còn bật. | Đã giảm: giao diện buộc đổi mật khẩu; gọi thẳng API vẫn dùng được mật khẩu tạm. | Đã sửa ở commit c30a7fb: frontend chuyển người dùng về tab Đổi mật khẩu cho tới khi đổi xong (BL-07). |

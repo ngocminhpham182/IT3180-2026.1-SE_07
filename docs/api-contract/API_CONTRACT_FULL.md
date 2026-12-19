@@ -978,7 +978,7 @@ Controller: `BillingPeriodController`, `BillingGenerationController`.
 ```
 
 - **Lỗi**: `404`; `422 PERIOD_CLOSED`; `409 ALREADY_GENERATED`; `422 NO_ACTIVE_FEE`; `422 NOTHING_TO_GENERATE`.
-- Ghi chú: `MonthlyAutoBillingService` còn tự động tạo kỳ thu và phát thông báo vào 00:00 ngày 1 hằng tháng (`bluemoon.auto-billing.cron`), không qua API. Từ commit `b638120`, khi lần chạy đó có sinh khoản phải thu, `MonthlyAutoBillingScheduler` gọi tiếp việc lập phí gửi xe của kỳ (cùng xử lý với 5.17.9) dưới tên tài khoản `BQT` đang hoạt động có id nhỏ nhất (không có thì lấy `ACCOUNTANT`; không có cả hai thì bỏ qua); bước này chạy ở transaction riêng, lỗi chỉ ghi log và không ảnh hưởng kỳ thu vừa lập.
+- Ghi chú: `MonthlyAutoBillingService` còn tự động tạo kỳ thu và phát thông báo vào 00:00 ngày 1 hằng tháng (`bluemoon.auto-billing.cron`), không qua API. Từ commit `b638120`, khi lần chạy đó có sinh khoản phải thu, tác vụ lập luôn phí gửi xe của kỳ (cùng xử lý với 5.17.9). Từ bản sửa sau commit `b638120`, bước này do chính `MonthlyAutoBillingService` gọi (`ParkingBillingService.generateLenient`) ngay sau khi lập khoản phải thu và **trước** khi phát thông báo thu phí, nên số tiền trong thông báo đã gồm phí gửi xe; bước này chạy cùng transaction và cùng người thực hiện với việc lập kỳ thu (tài khoản `BQT` đang hoạt động đầu tiên, không có thì lấy `ACCOUNTANT`; không có cả hai thì cả tác vụ bỏ qua). Lỗi nghiệp vụ của một hộ (ví dụ khoản phải thu đã có tiền nộp) chỉ ghi log và đếm vào `failedCount`, không làm hỏng kỳ thu vừa lập. Kỳ đã lập danh sách phải thu từ trước (ví dụ lập tay bằng 5.10) không được tác vụ lập phí gửi xe; khi đó gọi 5.17.9.
 
 ### 5.11 Thu tiền mặt và phiếu thu (US-15)
 
@@ -1218,7 +1218,7 @@ Controller: `BillingNotificationController`, `NotificationController`, `MeNotifi
 
 Controller: `UtilityRateController`, `UtilityChargeController`. Service lập phí gửi xe tự động: `ParkingBillingService` (5.17.9). Các response ở module này là object động (map), tên trường được liệt kê đầy đủ dưới đây.
 
-Phí gửi xe có hai cách đưa vào kỳ thu: nhập tay số lượng xe theo từng `PARKING_*` (5.17.4, 5.17.7), hoặc lập tự động từ số xe `ACTIVE` trong danh mục phương tiện ở mục 5.25 (5.17.9, US-28, thêm ở commit `b638120`). Hai cách dùng chung bảng `utility_charge`, cách tính tiền và cách lập khoản phải thu.
+Phí gửi xe có hai cách đưa vào kỳ thu: nhập tay số lượng xe theo từng `PARKING_*` (5.17.4, 5.17.7), hoặc lập tự động từ số xe `ACTIVE` trong danh mục phương tiện ở mục 5.25 (5.17.9, US-28, thêm ở commit `b638120`). Hai cách dùng chung bảng `utility_charge`, cách tính tiền và cách lập khoản phải thu. Mỗi dịch vụ thu hộ phải gắn một danh mục phí riêng (5.17.2).
 
 Quy tắc cách nhập theo dịch vụ:
 
@@ -1252,7 +1252,7 @@ Quy tắc cách nhập theo dịch vụ:
 
 | Trường | Kiểu | Bắt buộc | Ràng buộc |
 | --- | --- | :-: | --- |
-| `feeCategoryId` | long | có | khoản `MANDATORY`, cách tính `MANUAL` |
+| `feeCategoryId` | long | có | khoản `MANDATORY`, cách tính `MANUAL`; chưa gắn cho dịch vụ thu hộ (`serviceType`) khác |
 | `providerName` | string | không | tối đa 150 |
 | `inputMode` | `UtilityInputMode` | có | theo bảng trên |
 | `pricingModel` | `PricingModel` | khi `inputMode ≠ FIXED_AMOUNT` | `TIERED` chỉ với `METER_READING` |
@@ -1264,6 +1264,7 @@ Quy tắc cách nhập theo dịch vụ:
 
 - **200 OK** – message `"Đã lưu cấu hình thu hộ"`, `data`: cấu hình như 5.17.1.
 - **Lỗi**: `404` (`"Không tìm thấy danh mục phí"`); `400` (`feeCategoryId`, `inputMode`, `pricingModel`, `unitPrice`, `tiers`; lỗi bậc giá theo khóa `tiers[i].fromUnit` (`"Bậc đầu tiên phải bắt đầu từ 0"`, `"Các bậc phải liên tục: bậc này phải bắt đầu từ <n>"`), `tiers[i].toUnit` (`"Giới hạn trên phải lớn hơn giới hạn dưới"`, `"Bậc cuối cùng không có giới hạn trên"`), `tiers[i].unitPrice` (`"Đơn giá bậc không hợp lệ"`)).
+- Từ bản sửa sau commit `b638120`: danh mục phí đã gắn cho một `serviceType` khác thì bị từ chối với `400 VALIDATION_ERROR`, `errors.feeCategoryId` = `"Danh mục này đã dùng cho dịch vụ thu hộ khác, hãy chọn danh mục riêng cho từng dịch vụ"` (lưu lại chính dịch vụ đang giữ danh mục đó thì không lỗi). Lý do: khoản phải thu là duy nhất theo (hộ, danh mục phí, kỳ), hai dịch vụ chung một danh mục thì khoản lưu sau ghi đè số tiền của khoản lưu trước. Cấu hình đã lưu trước bản sửa không được kiểm tra lại hay tự chuyển đổi.
 
 #### 5.17.3 `GET /billing-periods/{id}/utility-charges`
 - **Quyền**: B, K.
@@ -1349,7 +1350,7 @@ Quy tắc cách nhập theo dịch vụ:
 | Đã có, `quantity` khác số xe, chưa có tiền nộp | Cập nhật theo số xe (không kiểm tra `expectedVersion`, ghi đè cả số đã nhập tay) | `updatedCount` |
 
 - Chỉ xét các hộ đang có xe `ACTIVE` của loại đó. Hộ không còn xe `ACTIVE` nào của một loại thì khoản thu hộ đã lập trước đó **không** bị xóa hay đưa về 0; muốn bỏ phải xóa bằng 5.17.5.
-- Khoản phải thu là duy nhất theo (hộ, danh mục phí, kỳ) và nhận đúng số tiền của khoản thu hộ vừa lưu, nên mỗi dịch vụ `PARKING_*` cần gắn một danh mục phí riêng (`feeCategoryId` ở 5.17.2); nếu hai loại xe dùng chung một danh mục phí thì khoản phải thu chỉ giữ số tiền của loại được lưu sau.
+- Khoản phải thu là duy nhất theo (hộ, danh mục phí, kỳ) và nhận đúng số tiền của khoản thu hộ vừa lưu, nên mỗi dịch vụ `PARKING_*` phải gắn một danh mục phí riêng. Từ bản sửa sau commit `b638120`, 5.17.2 từ chối danh mục phí đã gắn cho dịch vụ thu hộ khác nên không còn cấu hình được hai loại xe chung một danh mục; riêng cấu hình chung danh mục đã lưu trước bản sửa (nếu có) vẫn còn hiệu lực, khi đó khoản phải thu chỉ giữ số tiền của loại được lưu sau, cần sửa lại ở 5.17.2.
 - Toàn bộ chạy trong một transaction: có lỗi thì không khoản nào được lưu.
 - **200 OK** – message `"Đã lập phí gửi xe kỳ <billingPeriodCode>: thêm <a>, cập nhật <b>, giữ nguyên <c>, bỏ qua <d> khoản đã có tiền nộp"`:
 
@@ -1357,11 +1358,13 @@ Quy tắc cách nhập theo dịch vụ:
 {
   "billingPeriodId": 5, "billingPeriodCode": "KY_2026_12",
   "createdCount": 1, "updatedCount": 0, "unchangedCount": 0, "skippedPaidCount": 0,
+  "failedCount": 0,
   "skippedServiceTypes": ["PARKING_CAR", "PARKING_BICYCLE"],
   "totalAmount": 70000
 }
 ```
 
+- `failedCount` (thêm ở bản sửa sau commit `b638120`): số dòng bị bỏ qua vì lỗi nghiệp vụ. Endpoint này luôn trả `0` vì gặp lỗi là trả lỗi và không lưu gì; chỉ lượt chạy của tác vụ đầu tháng (5.10) mới có thể khác 0, và giá trị đó chỉ ghi ra log. Message không nêu `failedCount`.
 - `totalAmount` = tổng `amount` của các khoản vừa tạo và vừa cập nhật trong lần gọi này (không gồm khoản giữ nguyên và khoản bỏ qua). Khi không loại xe nào có đơn giá hoặc không hộ nào có xe `ACTIVE`, endpoint vẫn trả `200` với các số đếm bằng 0.
 - **Lỗi**: `404` (`"Không tìm thấy kỳ thu"`); `422 PERIOD_NOT_OPEN`/`PERIOD_CLOSED` (kiểm tra trước, kể cả khi chưa loại xe nào có đơn giá; `details` như các endpoint khác của module); `409 UTILITY_CHARGE_LOCKED` (hiếm: hộ chưa có khoản thu hộ của loại xe nhưng khoản phải thu cùng danh mục phí trong kỳ đã có tiền nộp với số tiền khác).
 

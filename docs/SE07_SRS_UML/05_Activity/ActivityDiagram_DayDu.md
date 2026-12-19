@@ -1517,9 +1517,9 @@ flowchart TD
 
 ### 9.37 Tự động lập kỳ thu và danh sách phải thu hằng tháng
 
-*Mã nguồn:* MonthlyAutoBillingScheduler (cron 0 0 0 1 * *, Asia/Ho_Chi_Minh) · MonthlyAutoBillingService · NotificationService.sendFeeNotices() · ParkingBillingService.generateAsSystem()
+*Mã nguồn:* MonthlyAutoBillingScheduler (cron 0 0 0 1 * *, Asia/Ho_Chi_Minh) · MonthlyAutoBillingService · ParkingBillingService.generateLenient() · NotificationService.sendFeeNotices()
 
-Phí gửi xe (US-28) được lập sau khi thông báo thu phí đã gửi, ở transaction riêng, và chỉ khi lượt chạy này vừa lập được khoản phải thu; lỗi ở bước này chỉ ghi log.
+Phí gửi xe (US-28) được lập ngay sau khi lập khoản phải thu và trước khi gửi thông báo thu phí, cùng transaction với việc lập kỳ thu, nên số tiền trong thông báo đã gồm phí gửi xe (bản sửa sau commit b638120). Bước này chỉ chạy khi lượt chạy này vừa lập được khoản phải thu; lỗi nghiệp vụ của một hộ chỉ ghi log và đếm vào failedCount.
 
 ```mermaid
 flowchart TD
@@ -1538,13 +1538,11 @@ flowchart TD
     A5 --> D3{"Số receivable tạo được > 0?"}
     D3 -- "Không" --> E
     D3 -- "Có" --> A5b["Ghi generatedAt / generatedBy cho kỳ"]:::be
-    A5b --> DN{"Kỳ đã lập danh sách và<br/>chưa có đợt FEE_NOTICE?"}
-    DN -- "Không" --> DP
+    A5b --> A7["Lập phí gửi xe của kỳ từ xe ACTIVE (9.39),<br/>cùng transaction; lỗi của một hộ chỉ ghi log"]:::be
+    A7 --> DN{"Kỳ đã lập danh sách và<br/>chưa có đợt FEE_NOTICE?"}
+    DN -- "Không" --> E
     DN -- "Có" --> A6["Gửi thông báo thu phí (9.28);<br/>ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log"]:::be
-    A6 --> DP{"Lượt chạy này vừa lập<br/>được khoản phải thu?"}
-    DP -- "Không" --> E
-    DP -- "Có" --> A7["Lập phí gửi xe của kỳ từ xe ACTIVE (9.39),<br/>transaction riêng; lỗi chỉ ghi log"]:::be
-    A7 --> E
+    A6 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
     classDef user fill:#e8f0fe,stroke:#3b6fd4,color:#12284d

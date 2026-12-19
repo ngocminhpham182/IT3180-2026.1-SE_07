@@ -2232,19 +2232,17 @@ sequenceDiagram
             S-->>SCH: Kết thúc (không đặt generatedAt, không gửi thông báo)
         else Tạo được > 0 khoản
             S->>BP: saveAndFlush(generatedAt, generatedBy = actor)
+            S->>PB: generateLenient(periodId, actor), cùng transaction (xem 10.40)
+            PB-->>S: Số khoản thu hộ gửi xe đã thêm / cập nhật, failedCount
+            Note over S,PB: Lỗi nghiệp vụ của một hộ chỉ ghi log,<br/>đếm vào failedCount (US-28)
         end
     end
     S->>NB: Đã có batch FEE_NOTICE của kỳ?
     opt Kỳ đã lập danh sách và chưa có FEE_NOTICE
         S->>N: sendFeeNotices(periodId, FeeNoticeRequest(lời nhắn tự động), actor)
-        Note over S,N: ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log
+        Note over S,N: ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log.<br/>Số tiền thông báo gồm cả phí gửi xe đã lập trong kỳ
     end
     S-->>SCH: AutoBillingResult
-    opt Lượt chạy này vừa lập được khoản phải thu (US-28)
-        SCH->>PB: generateAsSystem(periodId), transaction riêng (xem 10.40)
-        PB-->>SCH: Số khoản thu hộ gửi xe đã thêm / cập nhật
-        Note over SCH,S: Lỗi lập phí gửi xe chỉ ghi log.<br/>Thông báo thu phí đã gửi trước bước này
-    end
 ```
 
 ### 10.38 Tổng quan thu phí (US-34)
@@ -2480,9 +2478,9 @@ sequenceDiagram
             PB->>DB: Đếm vehicle ACTIVE theo hộ ACTIVE, kèm utility_charge của kỳ
             PB->>DB: Lưu utility_charge và receivable qua UtilityChargeService (giữ nguyên khoản đã đúng số xe hoặc đã có tiền nộp)
         end
-        PB-->>UC: createdCount, updatedCount, unchangedCount, skippedPaidCount, totalAmount
+        PB-->>UC: createdCount, updatedCount, unchangedCount, skippedPaidCount, failedCount, totalAmount
         UC-->>FE: 200
         FE-->>U: Thông báo số khoản đã thêm, cập nhật, giữ nguyên
     end
-    Note over PB,DB: Tác vụ đầu tháng (10.37) gọi generateAsSystem(periodId)<br/>sau khi lập danh sách phải thu của kỳ
+    Note over PB,DB: Tác vụ đầu tháng (10.37) gọi generateLenient(periodId, actor)<br/>sau khi lập danh sách phải thu, trước khi gửi thông báo thu phí.<br/>Lỗi của một hộ chỉ ghi log, đếm failedCount
 ```

@@ -904,11 +904,12 @@
 1. Mở phần đơn giá trong /thu-ho.
 2. Chọn dịch vụ, cách nhập (FIXED_AMOUNT / METER_READING / QUANTITY), mô hình giá (FLAT / TIERED), đơn giá hoặc các bậc.
 3. PUT /utility-rates/{serviceType}.
-4. Hệ thống kiểm tra bậc liên tục, giá không âm, lưu.
+4. Hệ thống kiểm tra bậc liên tục, giá không âm, danh mục phí chưa dùng cho dịch vụ thu hộ khác, lưu.
 
 **Luồng thay thế / ngoại lệ**
 
 - 4a. Sai cấu hình: 400 kèm lỗi.
+- 4b. Danh mục phí đã gắn cho dịch vụ thu hộ khác: 400 VALIDATION_ERROR ở trường feeCategoryId (“Danh mục này đã dùng cho dịch vụ thu hộ khác, hãy chọn danh mục riêng cho từng dịch vụ”). Mỗi dịch vụ, kể cả từng loại xe gửi, phải có danh mục phí riêng vì khoản phải thu là duy nhất theo hộ, danh mục phí, kỳ (bản sửa sau commit b638120; cấu hình đã lưu trước đó không tự chuyển đổi).
 
 ### UC30 – Nhập khoản thu hộ
 
@@ -999,7 +1000,7 @@
 5. Đổi chỗ để xe của một xe đang ACTIVE (nút “Đổi chỗ để xe”): PATCH /vehicles/{id}/status với status = ACTIVE và parkingSlot mới (để trống là bỏ xếp chỗ). Hệ thống chỉ đổi chỗ để xe, giữ nguyên người duyệt và thời điểm duyệt, gửi thông báo “Đổi chỗ để xe” cho hộ.
 6. Lập phí gửi xe của kỳ: ở /thu-ho chọn kỳ và một dịch vụ gửi xe, bấm “Lấy từ đăng ký gửi xe”: POST /billing-periods/{id}/utility-charges/parking/generate.
 7. Với mỗi loại xe có đơn giá gửi xe đang bật và nhập theo số lượng (QUANTITY), hệ thống đếm số xe ACTIVE của từng hộ đang hoạt động, lưu khoản thu hộ của kỳ (số lượng = số xe, ghi chú “Tự động từ danh sách xe đăng ký gửi”) và khoản phải thu tương ứng theo cùng cách tính tiền với nhập tay ở UC30; trả số khoản thêm mới, cập nhật, giữ nguyên, bỏ qua và tổng tiền.
-8. Tác vụ đầu tháng (AD 9.37) tự chạy bước 7 cho kỳ vừa lập danh sách phải thu, dùng tài khoản BQT (không có thì Kế toán) đang hoạt động làm người thực hiện.
+8. Tác vụ đầu tháng (AD 9.37) tự chạy bước 7 cho kỳ vừa lập danh sách phải thu, ngay sau khi lập và trước khi gửi thông báo thu phí (cùng transaction), dùng tài khoản BQT (không có thì Kế toán) đang hoạt động làm người thực hiện; số tiền trong thông báo thu phí đã gồm phí gửi xe.
 
 **Luồng thay thế / ngoại lệ**
 
@@ -1011,7 +1012,8 @@
 - 6a. Cư dân, cơ quan chức năng gọi: 403 FORBIDDEN. Kỳ thu không tồn tại: 404 NOT_FOUND. Kỳ đã đóng / chưa mở: 422 PERIOD_CLOSED / PERIOD_NOT_OPEN.
 - 7a. Loại xe chưa có đơn giá đang bật hoặc không nhập theo số lượng: bỏ qua loại xe đó, trả trong skippedServiceTypes, không báo lỗi.
 - 7b. Hộ đã có khoản thu hộ gửi xe trong kỳ đúng số xe: giữ nguyên (unchangedCount). Khoản khác số xe nhưng đã có tiền nộp: không sửa (skippedPaidCount).
-- 8a. Tác vụ đầu tháng không lập được khoản phải thu nào trong lượt chạy, hoặc lập phí gửi xe gặp lỗi: bỏ qua, chỉ ghi log; kỳ thu vừa lập không bị ảnh hưởng.
+- 8a. Tác vụ đầu tháng không lập được khoản phải thu nào trong lượt chạy (kể cả khi kỳ đã lập danh sách từ trước): không lập phí gửi xe; BQT / Kế toán dùng bước 6.
+- 8b. Tác vụ đầu tháng lập phí gửi xe cho một hộ gặp lỗi nghiệp vụ (ví dụ khoản phải thu đã có tiền nộp): bỏ qua hộ đó, ghi log và đếm vào failedCount; kỳ thu vừa lập và các hộ khác không bị ảnh hưởng. Ở bước 6 (bấm nút) thì lỗi được trả về và không khoản nào được lưu.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -1021,7 +1023,7 @@
 - Lập phí gửi xe chạy lại nhiều lần cho cùng một kỳ không sinh trùng; xe PENDING, hộ ngừng hoạt động không bị tính.
 - BQT / Kế toán không đăng ký xe thay hộ; đăng ký do cư dân gửi ở UC44.
 - US-28, US-30 chỉ nêu Ban quản trị; mã nguồn cho cả Kế toán duyệt và lập phí gửi xe (quyết định của product owner).
-- Hạn chế: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ nên số tiền trong thông báo chưa gồm phí gửi xe; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa (xóa tay ở UC30); US-28 chưa có acceptance criteria.
+- Hạn chế: tác vụ đầu tháng chỉ lập phí gửi xe khi chính lượt chạy đó lập danh sách phải thu; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa (xóa tay ở UC30); US-28 chưa có acceptance criteria.
 
 ## 5. Thông báo và góp ý
 
