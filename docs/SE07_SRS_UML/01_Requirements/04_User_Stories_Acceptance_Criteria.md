@@ -1,6 +1,6 @@
 # User Stories & Acceptance Criteria
 
-> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
+> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú). Cập nhật tiếp 19/12/2026 theo commit b638120 (tự động tính phí gửi xe, ảnh đính kèm yêu cầu sửa chữa, đổi chỗ để xe).
 
 ### US-01 · F01.1 · Must · Hoàn thành
 
@@ -328,13 +328,13 @@ As a cư dân, I want to xem các thông báo gửi đến hộ mình, lọc th�
 | AC3 | Không đủ điều kiện | Thông báo của hộ khác | Cư dân đã đăng nhập. | Cố mở thông báo gửi cho hộ khác. | Hệ thống từ chối. | Đáp ứng |
 | AC4 | Hệ thống | Phân loại mức quan trọng | Thông báo được gắn mức Quan trọng/Bình thường (phí, nợ, bảo trì, điện nước, an ninh luôn là Quan trọng). | Cư dân bật bộ lọc “Chỉ quan trọng”. | Chỉ thông báo mức Quan trọng được hiển thị; thông báo gửi lỗi/bỏ qua không hiển thị. | Đáp ứng (đã sửa AC) |
 
-### US-28 · F07.1 · Could · Hoàn thành một phần
+### US-28 · F07.1 · Could · Hoàn thành
 
 As a ban quản trị, I want to quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng, so that tính đúng biểu phí cho xe máy và ô tô.
 
-- Epic EP-07, nguồn RAW-006, đề bài, phiên bản v1.1 (phần danh mục phương tiện, đưa sớm từ v2.0) / v2.0 (tự động tính phí), Sprint 3.
-- Thay đổi: Có trong sheet User Story nhưng thiếu trong backlog. Commit 355c6ef đã làm phần danh mục phương tiện: Ban quản trị và Kế toán xem, lọc phương tiện đăng ký của mọi hộ, duyệt / từ chối đăng ký, xếp chỗ để xe, ngừng gửi xe (GET /vehicles, PATCH /vehicles/{id}/status); mức phí tháng của từng xe lấy từ biểu phí gửi xe ở cấu hình thu hộ (US-29). Chưa làm: tự động đưa phí gửi xe hằng tháng vào kỳ thu; phí gửi xe vẫn được thu qua US-29 (kế toán nhập số lượng xe theo kỳ). BQT / Kế toán không đăng ký xe thay hộ, chỉ cư dân đăng ký (US-30).
-- Acceptance criteria: chưa viết; phần đã làm được kiểm chứng qua AC của US-30 và test us30_vehicleRegistrationLifecycle.
+- Epic EP-07, nguồn RAW-006, đề bài, phiên bản v1.1 (đưa sớm từ v2.0), Sprint 3.
+- Thay đổi: Có trong sheet User Story nhưng thiếu trong backlog. Commit 355c6ef làm phần danh mục phương tiện: Ban quản trị và Kế toán xem, lọc phương tiện đăng ký của mọi hộ, duyệt / từ chối đăng ký, xếp chỗ để xe, ngừng gửi xe (GET /vehicles, PATCH /vehicles/{id}/status); mức phí tháng của từng xe lấy từ biểu phí gửi xe ở cấu hình thu hộ (US-29). Commit b638120 làm phần tự động tính phí: ParkingBillingService đếm số xe ACTIVE của từng hộ đang hoạt động theo từng loại xe có đơn giá gửi xe đang bật (nhập theo số lượng), lưu thành khoản thu hộ và khoản phải thu của kỳ (POST /billing-periods/{id}/utility-charges/parking/generate, BQT và Kế toán; nút “Lấy từ đăng ký gửi xe” ở /thu-ho); tác vụ đầu tháng tự chạy bước này sau khi lập danh sách phải thu của kỳ; chạy lại không sinh trùng, khoản đã có tiền nộp không bị sửa. Cũng ở commit này: đổi được chỗ để xe của xe đang gửi, hộ nhận thông báo. Xếp Hoàn thành vì cả hai phần của mô tả US (quản lý phương tiện đăng ký, tự động tính phí gửi xe hằng tháng) đã có trong mã nguồn. Hạn chế còn lại: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ nên chưa gồm phí gửi xe; BQT / Kế toán không đăng ký xe thay hộ, chỉ cư dân đăng ký (US-30); hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa.
+- Acceptance criteria: chưa viết nên chưa nghiệm thu theo AC; phần đã làm được kiểm chứng qua AC của US-30 và test us30_vehicleRegistrationLifecycle, us28_parkingBillingAndSlotChange (chạy trên H2 chế độ PostgreSQL).
 
 ### US-29 · F07.2 · Should · Hoàn thành
 
@@ -357,7 +357,7 @@ As a kế toán hoặc ban quản trị, I want to nhập số tiền/chỉ số
 As a cư dân, I want to đăng ký phương tiện gửi xe và kiểm tra chỗ để xe của căn hộ mình, so that nắm rõ chi phí và thông tin dịch vụ tòa nhà.
 
 - Epic EP-07, nguồn RAW-003, RAW-006, phiên bản v1.1 (đưa sớm từ v2.0), Sprint 3.
-- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef (/me/vehicles, /vehicles · VehicleService, trang /gui-xe và /quan-ly-gui-xe): loại xe MOTORBIKE / CAR / BICYCLE, biển số bắt buộc trừ xe đạp; trạng thái PENDING → ACTIVE / REJECTED / CANCELLED, ACTIVE → CANCELLED. Khác với AC4: người xác nhận là Ban quản trị hoặc Kế toán (quyết định của product owner). “Tính phí” ở đây là mức phí tháng hiển thị cho hộ (chỉ cộng xe ACTIVE); việc đưa phí vào kỳ thu vẫn làm qua US-29 (xem US-28).
+- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef (/me/vehicles, /vehicles · VehicleService, trang /gui-xe và /quan-ly-gui-xe): loại xe MOTORBIKE / CAR / BICYCLE, biển số bắt buộc trừ xe đạp; trạng thái PENDING → ACTIVE / REJECTED / CANCELLED, ACTIVE → CANCELLED; xe ACTIVE còn đổi được chỗ để xe (commit b638120). Khác với AC4: người xác nhận là Ban quản trị hoặc Kế toán (quyết định của product owner). “Tính phí” ở đây là mức phí tháng hiển thị cho hộ (chỉ cộng xe ACTIVE); việc đưa phí vào kỳ thu làm ở US-28 (lập khoản thu hộ gửi xe từ các xe ACTIVE, commit b638120).
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
@@ -366,12 +366,12 @@ As a cư dân, I want to đăng ký phương tiện gửi xe và kiểm tra ch�
 | AC3 | Không đủ điều kiện | Phương tiện hộ khác | Cư dân đã đăng nhập. | Cố xem phương tiện của hộ khác. | Hệ thống từ chối. | Đáp ứng |
 | AC4 | Hệ thống | Đăng ký dịch vụ | Cư dân muốn đăng ký thêm xe. | Gửi yêu cầu đăng ký. | Yêu cầu chờ Ban quản trị xác nhận trước khi tính phí. | Đáp ứng |
 
-### US-31 · F08.1 · Won't (v1.0) · Hoàn thành một phần
+### US-31 · F08.1 · Won't (v1.0) · Hoàn thành
 
 As a cư dân, I want to gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý, so that Ban quản trị kịp thời tiếp nhận và khắc phục.
 
 - Epic EP-08, nguồn RAW-007, RAW-061, phiên bản v1.1 (đưa sớm từ v3.0), Sprint 3.
-- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef dưới tên “yêu cầu sửa chữa” (/me/repair-requests · RepairRequestService, trang /sua-chua): cả 5 AC đáp ứng; mã yêu cầu dạng SC-yyyyMM-xxxx; thời gian xảy ra không bắt buộc; chỉ người gửi xem được yêu cầu của mình. Còn thiếu so với mô tả US: chưa tải được hình ảnh đính kèm (API có trường attachmentUrls nhận tối đa 5 đường dẫn http(s) nhưng chưa có chức năng tải ảnh, giao diện luôn gửi danh sách rỗng) nên US ở trạng thái hoàn thành một phần.
+- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef dưới tên “yêu cầu sửa chữa” (/me/repair-requests · RepairRequestService, trang /sua-chua): cả 5 AC đáp ứng; mã yêu cầu dạng SC-yyyyMM-xxxx; thời gian xảy ra không bắt buộc. Commit b638120 bổ sung tải ảnh sự cố như mô tả US: POST /me/repair-requests/attachments nhận ảnh JPG / PNG / WEBP (xác định theo nội dung tệp), mỗi ảnh tối đa 5 MB, tối đa 5 ảnh cho một yêu cầu, lưu trong bảng repair_attachment; ảnh hiển thị ở trang chi tiết của cư dân và của BQT / Kế toán. Cũng từ commit này mọi tài khoản cư dân cùng hộ xem được yêu cầu và ảnh của hộ (trước đó chỉ người gửi); hộ khác vẫn bị từ chối (403). Khác với AC4: AC ghi “sự cố do người khác gửi”, mã nguồn từ chối theo hộ chứ không theo người gửi, vì thông báo tiến độ gửi cho cả hộ. Kiểm chứng: test us31_us32_repairRequestLifecycle, us31_attachmentsAndHouseholdVisibility (chạy trên H2 chế độ PostgreSQL).
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|

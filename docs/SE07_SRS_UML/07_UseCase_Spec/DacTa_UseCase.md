@@ -1,6 +1,6 @@
 # Đặc tả use case – Hệ thống quản lý chung cư BlueMoon
 
-> Bản 18/12/2026, viết theo mã nguồn nhánh `sprint_1` (commit 48cf62c); cập nhật 19/12/2026 theo commit 355c6ef (thêm UC42–UC45, sửa UC15). AD = activity diagram (`05_Activity`), SD = sequence diagram (`06_Sequence`). Mã lỗi là trường `code` trong ApiErrorResponse kèm HTTP status.
+> Bản 18/12/2026, viết theo mã nguồn nhánh `sprint_1` (commit 48cf62c); cập nhật 19/12/2026 theo commit 355c6ef (thêm UC42–UC45, sửa UC15) và commit b638120 (sửa UC42–UC45, UC29, UC30). AD = activity diagram (`05_Activity`), SD = sequence diagram (`06_Sequence`). Mã lỗi là trường `code` trong ApiErrorResponse kèm HTTP status.
 
 ## Danh mục use case
 
@@ -47,10 +47,10 @@
 | UC39 | Lập, xuất báo cáo thu phí | Kế toán, Ban quản trị | US-35 | Đã làm |
 | UC40 | Thống kê đóng góp, biên bản giao nhận | Ban quản trị | US-36 | Đã làm |
 | UC41 | Báo cáo cư trú, biến động, PCCC | Cơ quan chức năng, Ban quản trị | US-37 | Đã làm |
-| UC42 | Gửi, theo dõi yêu cầu sửa chữa | Cư dân | US-31 | Một phần |
+| UC42 | Gửi, theo dõi yêu cầu sửa chữa | Cư dân | US-31 | Đã làm |
 | UC43 | Xử lý yêu cầu sửa chữa | Ban quản trị, Kế toán | US-32 | Đã làm |
 | UC44 | Đăng ký gửi xe, xem phương tiện của hộ | Cư dân | US-30 | Đã làm |
-| UC45 | Duyệt, quản lý đăng ký gửi xe | Ban quản trị, Kế toán | US-28, US-30 | Một phần |
+| UC45 | Duyệt, quản lý đăng ký gửi xe | Ban quản trị, Kế toán | US-28, US-30 | Đã làm |
 
 ## 1. Tài khoản và phân quyền
 
@@ -893,7 +893,7 @@
 | Tác nhân chính | Ban quản trị |
 | Tác nhân phụ | Kế toán (xem) |
 | User story | US-29 |
-| Mô tả | BQT cấu hình cách nhập và đơn giá (cố định hoặc bậc thang) cho điện, nước, internet, gửi xe. Đơn giá gửi xe theo loại xe cũng là mức phí tháng hiển thị ở đăng ký gửi xe (UC44, UC45). |
+| Mô tả | BQT cấu hình cách nhập và đơn giá (cố định hoặc bậc thang) cho điện, nước, internet, gửi xe. Đơn giá gửi xe theo loại xe cũng là mức phí tháng hiển thị ở đăng ký gửi xe (UC44, UC45) và là đơn giá dùng khi lập phí gửi xe từ các xe đang gửi (UC45). |
 | Tiền điều kiện | Đăng nhập BQT. |
 | Hậu điều kiện | utility_rate và utility_rate_tier được lưu. |
 | Sơ đồ liên quan | AD 9.27 |
@@ -936,6 +936,7 @@
 - 1a. Kỳ đóng / chưa mở: 422 PERIOD_CLOSED / PERIOD_NOT_OPEN.
 - 1b. Chưa có đơn giá: 422 UTILITY_RATE_NOT_CONFIGURED.
 - 2a. File không phải .xlsx, > 5 MB, thiếu cột: 400.
+- 2b. Dịch vụ gửi xe: thay cho nhập tay, bấm “Lấy từ đăng ký gửi xe” để lập khoản thu hộ từ các xe ACTIVE của từng hộ (UC45 bước 6, 7; US-28).
 - 3a. Hộ INACTIVE: 422. Version lệch: 409. Khoản đã thu tiền: 409 UTILITY_CHARGE_LOCKED.
 
 ### UC44 – Đăng ký gửi xe, xem phương tiện của hộ
@@ -958,7 +959,7 @@
 2. Bấm đăng ký, chọn loại xe (MOTORBIKE / CAR / BICYCLE), nhập biển số (bắt buộc trừ xe đạp), nhãn hiệu, màu, ghi chú.
 3. POST /me/vehicles.
 4. Hệ thống chuẩn hóa biển số (in hoa, bỏ khoảng trắng), kiểm tra, lưu đăng ký ở trạng thái PENDING chờ BQT / Kế toán duyệt.
-5. Khi cần, cư dân hủy đăng ký đang chờ duyệt hoặc ngừng gửi xe đang hoạt động (có hỏi xác nhận): POST /me/vehicles/{id}/cancel.
+5. Khi cần, cư dân hủy đăng ký đang chờ duyệt hoặc ngừng gửi xe đang hoạt động (có hỏi xác nhận): POST /me/vehicles/{id}/cancel. Hệ thống chuyển CANCELLED và trả chỗ để xe, giữ nguyên người duyệt, thời điểm duyệt và ghi chú duyệt trước đó.
 
 **Luồng thay thế / ngoại lệ**
 
@@ -973,7 +974,7 @@
 - Phí tháng của một xe = đơn giá gửi xe đang bật của loại xe đó ở cấu hình thu hộ (PARKING_MOTORBIKE / PARKING_CAR / PARKING_BICYCLE, UC29) cộng VAT; loại xe chưa cấu hình thì không có mức phí.
 - Tổng phí tháng của hộ chỉ cộng các xe ACTIVE; xe PENDING chưa được tính.
 - Biển số của đăng ký đã CANCELLED / REJECTED được đăng ký lại.
-- Khoảng trống (US-28): phí gửi xe chưa tự động đưa vào kỳ thu; kế toán vẫn nhập khoản thu hộ gửi xe ở UC30.
+- Phí gửi xe của các xe ACTIVE được đưa vào kỳ thu khi lập phí gửi xe ở UC45 (US-28); xe PENDING chưa bị tính phí. Cư dân tự hủy / ngừng gửi thì không gửi thông báo.
 
 ### UC45 – Duyệt, quản lý đăng ký gửi xe
 
@@ -981,13 +982,13 @@
 |------------|--------------------------------------------------|
 | Mã, tên | UC45 – Duyệt, quản lý đăng ký gửi xe |
 | Tác nhân chính | Ban quản trị, Kế toán |
-| Tác nhân phụ | — |
+| Tác nhân phụ | Bộ lập lịch (lập phí gửi xe đầu tháng) |
 | User story | US-28, US-30 |
-| Mô tả | BQT / Kế toán xem phương tiện đăng ký gửi của các hộ, duyệt và xếp chỗ để xe, từ chối hoặc ngừng gửi xe. |
-| Tiền điều kiện | Đăng nhập BQT / ACCOUNTANT. |
-| Hậu điều kiện | Trạng thái, chỗ để xe, người duyệt và thời điểm duyệt được lưu; hộ nhận thông báo. |
-| Sơ đồ liên quan | AD 9.39 · SD 10.40 |
-| Trạng thái triển khai | Một phần |
+| Mô tả | BQT / Kế toán xem phương tiện đăng ký gửi của các hộ, duyệt và xếp chỗ để xe, đổi chỗ để xe, từ chối hoặc ngừng gửi xe; lập khoản thu hộ gửi xe của kỳ từ các xe đang gửi. |
+| Tiền điều kiện | Đăng nhập BQT / ACCOUNTANT. Lập phí gửi xe: kỳ thu OPEN, loại xe có đơn giá gửi xe đang bật (UC29). |
+| Hậu điều kiện | Trạng thái, chỗ để xe, người duyệt và thời điểm duyệt được lưu; hộ nhận thông báo. Khi lập phí gửi xe: UtilityCharge gửi xe và Receivable liên kết của kỳ được tạo / cập nhật. |
+| Sơ đồ liên quan | AD 9.39, 9.37 · SD 10.40, 10.37 |
+| Trạng thái triển khai | Đã làm |
 
 **Luồng sự kiện chính**
 
@@ -995,22 +996,32 @@
 2. Duyệt đăng ký PENDING, nhập chỗ để xe (không bắt buộc): PATCH /vehicles/{id}/status với status = ACTIVE, parkingSlot.
 3. Hoặc từ chối đăng ký (REJECTED, bắt buộc lý do), ngừng gửi một xe đang ACTIVE (CANCELLED): PATCH /vehicles/{id}/status.
 4. Hệ thống lưu trạng thái, chỗ để xe, lý do, người duyệt, thời điểm và gửi thông báo trong ứng dụng cho hộ.
+5. Đổi chỗ để xe của một xe đang ACTIVE (nút “Đổi chỗ để xe”): PATCH /vehicles/{id}/status với status = ACTIVE và parkingSlot mới (để trống là bỏ xếp chỗ). Hệ thống chỉ đổi chỗ để xe, giữ nguyên người duyệt và thời điểm duyệt, gửi thông báo “Đổi chỗ để xe” cho hộ.
+6. Lập phí gửi xe của kỳ: ở /thu-ho chọn kỳ và một dịch vụ gửi xe, bấm “Lấy từ đăng ký gửi xe”: POST /billing-periods/{id}/utility-charges/parking/generate.
+7. Với mỗi loại xe có đơn giá gửi xe đang bật và nhập theo số lượng (QUANTITY), hệ thống đếm số xe ACTIVE của từng hộ đang hoạt động, lưu khoản thu hộ của kỳ (số lượng = số xe, ghi chú “Tự động từ danh sách xe đăng ký gửi”) và khoản phải thu tương ứng theo cùng cách tính tiền với nhập tay ở UC30; trả số khoản thêm mới, cập nhật, giữ nguyên, bỏ qua và tổng tiền.
+8. Tác vụ đầu tháng (AD 9.37) tự chạy bước 7 cho kỳ vừa lập danh sách phải thu, dùng tài khoản BQT (không có thì Kế toán) đang hoạt động làm người thực hiện.
 
 **Luồng thay thế / ngoại lệ**
 
 - 1a. Cư dân, cơ quan chức năng gọi /vehicles: 403 FORBIDDEN.
-- 2a. Chỗ để xe đã xếp cho một xe ACTIVE khác (không phân biệt hoa thường): 409 DUPLICATE.
+- 2a. Chỗ để xe đã xếp cho một xe ACTIVE khác (không phân biệt hoa thường), kể cả khi đổi chỗ ở bước 5: 409 DUPLICATE.
 - 3a. Từ chối thiếu lý do: 400 VALIDATION_ERROR.
 - 3b. Chuyển trạng thái không hợp lệ (ví dụ ACTIVE về PENDING): 422 INVALID_STATUS_TRANSITION.
 - 3c. Phương tiện không tồn tại: 404 NOT_FOUND.
+- 6a. Cư dân, cơ quan chức năng gọi: 403 FORBIDDEN. Kỳ thu không tồn tại: 404 NOT_FOUND. Kỳ đã đóng / chưa mở: 422 PERIOD_CLOSED / PERIOD_NOT_OPEN.
+- 7a. Loại xe chưa có đơn giá đang bật hoặc không nhập theo số lượng: bỏ qua loại xe đó, trả trong skippedServiceTypes, không báo lỗi.
+- 7b. Hộ đã có khoản thu hộ gửi xe trong kỳ đúng số xe: giữ nguyên (unchangedCount). Khoản khác số xe nhưng đã có tiền nộp: không sửa (skippedPaidCount).
+- 8a. Tác vụ đầu tháng không lập được khoản phải thu nào trong lượt chạy, hoặc lập phí gửi xe gặp lỗi: bỏ qua, chỉ ghi log; kỳ thu vừa lập không bị ảnh hưởng.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
-- PENDING → ACTIVE / REJECTED / CANCELLED; ACTIVE → CANCELLED; REJECTED và CANCELLED là trạng thái kết thúc.
+- PENDING → ACTIVE / REJECTED / CANCELLED; ACTIVE → CANCELLED; REJECTED và CANCELLED là trạng thái kết thúc. Gửi ACTIVE cho xe đang ACTIVE là đổi chỗ để xe, không phải duyệt lại.
 - Xe không còn ACTIVE thì trả chỗ để xe (parking_slot để trống).
+- Mỗi chỗ để xe chỉ xếp cho một xe ACTIVE: service kiểm tra trước khi lưu; trên PostgreSQL có thêm chỉ mục duy nhất uq_vehicle_slot_active chặn hai người duyệt cùng lúc (chỉ mục không tạo trên H2 dùng cho test nên nhánh này chưa được kiểm chứng).
+- Lập phí gửi xe chạy lại nhiều lần cho cùng một kỳ không sinh trùng; xe PENDING, hộ ngừng hoạt động không bị tính.
 - BQT / Kế toán không đăng ký xe thay hộ; đăng ký do cư dân gửi ở UC44.
-- US-28, US-30 chỉ nêu Ban quản trị; mã nguồn cho cả Kế toán duyệt (quyết định của product owner).
-- Khoảng trống (US-28): chưa tự động tính và đưa phí gửi xe hằng tháng của các xe ACTIVE vào kỳ thu; phí gửi xe vẫn nhập qua UC30.
+- US-28, US-30 chỉ nêu Ban quản trị; mã nguồn cho cả Kế toán duyệt và lập phí gửi xe (quyết định của product owner).
+- Hạn chế: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ nên số tiền trong thông báo chưa gồm phí gửi xe; hộ không còn xe đang gửi thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa (xóa tay ở UC30); US-28 chưa có acceptance criteria.
 
 ## 5. Thông báo và góp ý
 
@@ -1223,31 +1234,38 @@
 | Tác nhân chính | Cư dân |
 | Tác nhân phụ | — |
 | User story | US-31 |
-| Mô tả | Cư dân gửi yêu cầu sửa chữa (phản ánh sự cố kỹ thuật) và theo dõi trạng thái, lịch sử xử lý yêu cầu của chính mình. |
+| Mô tả | Cư dân gửi yêu cầu sửa chữa (phản ánh sự cố kỹ thuật) kèm ảnh sự cố và theo dõi trạng thái, lịch sử xử lý các yêu cầu của hộ mình. |
 | Tiền điều kiện | Tài khoản RESIDENT gắn với nhân khẩu thuộc một hộ. |
-| Hậu điều kiện | RepairRequest NEW được tạo kèm mã SC-yyyyMM-xxxx và một dòng repair_request_history. |
+| Hậu điều kiện | RepairRequest NEW được tạo kèm mã SC-yyyyMM-xxxx và một dòng repair_request_history; các ảnh đã tải lên được gắn vào yêu cầu (repair_attachment). |
 | Sơ đồ liên quan | AD 9.38 · SD 10.39 |
-| Trạng thái triển khai | Một phần |
+| Trạng thái triển khai | Đã làm |
 
 **Luồng sự kiện chính**
 
-1. Mở /sua-chua, bấm gửi yêu cầu, chọn hạng mục (ELECTRICITY / WATER / ELEVATOR / STRUCTURE / EQUIPMENT / OTHER), nhập mô tả, vị trí; tiêu đề và thời điểm xảy ra không bắt buộc.
-2. POST /me/repair-requests.
-3. Hệ thống kiểm tra, lấy hộ và người gửi từ tài khoản đăng nhập, lưu trạng thái NEW, sinh mã SC-yyyyMM-xxxx, ghi dòng lịch sử đầu tiên.
-4. Cư dân theo dõi ở /sua-chua (GET /me/repair-requests, lọc theo trạng thái, hạng mục) và /sua-chua/{id} (GET /me/repair-requests/{id}): trạng thái hiện tại và lịch sử từng lần đổi; hộ nhận thông báo khi trạng thái đổi (UC43).
+1. Mở /sua-chua, bấm gửi yêu cầu, chọn hạng mục (ELECTRICITY / WATER / ELEVATOR / STRUCTURE / EQUIPMENT / OTHER), nhập mô tả, vị trí; tiêu đề, thời điểm xảy ra và ảnh sự cố không bắt buộc.
+2. Khi cư dân chọn ảnh, giao diện tải từng ảnh lên trước: POST /me/repair-requests/attachments (multipart, trường file). Hệ thống kiểm tra, lưu ảnh vào repair_attachment (chưa gắn yêu cầu nào) và trả mã ảnh.
+3. POST /me/repair-requests, kèm attachmentIds là mã các ảnh đã tải lên.
+4. Hệ thống kiểm tra, lấy hộ và người gửi từ tài khoản đăng nhập, lưu trạng thái NEW, sinh mã SC-yyyyMM-xxxx, gắn các ảnh vào yêu cầu, ghi dòng lịch sử đầu tiên.
+5. Cư dân theo dõi ở /sua-chua (GET /me/repair-requests, lọc theo trạng thái, hạng mục) và /sua-chua/{id} (GET /me/repair-requests/{id}): trạng thái hiện tại, lịch sử từng lần đổi và ảnh đính kèm (GET /me/repair-requests/attachments/{id}); hộ nhận thông báo khi trạng thái đổi (UC43).
 
 **Luồng thay thế / ngoại lệ**
 
-- 3a. Thiếu hạng mục, mô tả hoặc vị trí; mô tả > 5000 ký tự; thời điểm xảy ra ở tương lai: 400 VALIDATION_ERROR.
-- 3b. Tài khoản chưa gắn nhân khẩu / hộ: 422 RESIDENT_LINK_REQUIRED.
-- 4a. Mở yêu cầu do người khác gửi: 403 FORBIDDEN. Yêu cầu không tồn tại: 404 NOT_FOUND.
+- 2a. Không chọn tệp; ảnh lớn hơn 5 MB; nội dung tệp không phải ảnh JPG, PNG hoặc WEBP; tài khoản đang có 20 ảnh đã tải lên mà chưa gửi kèm yêu cầu nào: 400 VALIDATION_ERROR.
+- 2b. Tài khoản chưa gắn nhân khẩu / hộ: 422 RESIDENT_LINK_REQUIRED.
+- 4a. Thiếu hạng mục, mô tả hoặc vị trí; mô tả > 5000 ký tự; thời điểm xảy ra ở tương lai; quá 5 tệp đính kèm cho một yêu cầu: 400 VALIDATION_ERROR.
+- 4b. Mã ảnh không tồn tại, do tài khoản khác tải lên hoặc đã gắn vào yêu cầu khác: 400 VALIDATION_ERROR, yêu cầu không được tạo.
+- 4c. Tài khoản chưa gắn nhân khẩu / hộ: 422 RESIDENT_LINK_REQUIRED.
+- 5a. Mở yêu cầu hoặc ảnh của hộ khác: 403 FORBIDDEN. Yêu cầu, ảnh không tồn tại: 404 NOT_FOUND.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
-- Nội dung yêu cầu chỉ ghi một lần lúc tạo; không có API sửa hoặc hủy yêu cầu.
+- Nội dung yêu cầu chỉ ghi một lần lúc tạo; không có API sửa hoặc hủy yêu cầu, không thêm hoặc bớt ảnh sau khi gửi.
 - Bỏ trống tiêu đề thì hệ thống lấy 80 ký tự đầu của mô tả.
-- Chỉ tài khoản đã gửi mới xem được yêu cầu (lọc theo người gửi, không theo hộ).
-- Khoảng trống: chưa tải được ảnh đính kèm như mô tả US-31 (API có trường attachmentUrls nhận tối đa 5 đường dẫn http(s), giao diện chưa dùng).
+- Mọi tài khoản cư dân thuộc cùng hộ đều xem được yêu cầu và ảnh của hộ (lọc theo hộ, không theo người gửi), vì thông báo tiến độ gửi cho cả hộ; hộ khác bị từ chối. US-31 AC4 ghi “sự cố do người khác gửi”: mã nguồn từ chối theo hộ, người cùng hộ vẫn xem được.
+- Ảnh đính kèm: tối đa 5 ảnh cho một yêu cầu, mỗi ảnh tối đa 5 MB; loại ảnh (JPG, PNG, WEBP) xác định theo nội dung tệp, không theo Content-Type do trình duyệt gửi; ảnh lưu trong CSDL (bảng repair_attachment), không lưu ra thư mục.
+- Chỉ gắn được ảnh do chính tài khoản đó tải lên và chưa thuộc yêu cầu nào; ảnh chưa gắn yêu cầu chỉ người tải lên xem được.
+- Trường attachmentUrls (tối đa 5 đường dẫn http(s)) vẫn còn trong API nhưng giao diện không dùng; tổng số ảnh và đường dẫn của một yêu cầu không quá 5.
+- Hạn chế: ảnh đã tải lên nhưng không gửi kèm yêu cầu nào chưa có tác vụ dọn (mỗi tài khoản bị chặn ở 20 ảnh chờ).
 
 ### UC43 – Xử lý yêu cầu sửa chữa
 
@@ -1266,13 +1284,14 @@
 **Luồng sự kiện chính**
 
 1. Mở /quan-ly-sua-chua, lọc theo trạng thái, hạng mục, từ khóa (mã, tiêu đề, mô tả, vị trí, người gửi, mã hộ, số căn hộ): GET /repair-requests.
-2. Mở chi tiết /quan-ly-sua-chua/{id}: GET /repair-requests/{id} (nội dung cư dân gửi, lịch sử xử lý).
+2. Mở chi tiết /quan-ly-sua-chua/{id}: GET /repair-requests/{id} (nội dung cư dân gửi, ảnh đính kèm, lịch sử xử lý); từng ảnh tải qua GET /repair-requests/attachments/{id}.
 3. Cập nhật tiến độ: chọn trạng thái mới, nhập ghi chú: PATCH /repair-requests/{id}/status.
 4. Hệ thống lưu trạng thái, ghi repair_request_history (trạng thái cũ, trạng thái mới, ghi chú, người thực hiện, thời điểm) và gửi thông báo trong ứng dụng cho hộ của người gửi.
 
 **Luồng thay thế / ngoại lệ**
 
 - 1a. Cư dân, cơ quan chức năng gọi /repair-requests: 403 FORBIDDEN.
+- 2a. Ảnh không tồn tại hoặc chưa được gửi kèm yêu cầu nào: 404 NOT_FOUND.
 - 3a. Chuyển trạng thái không hợp lệ (ví dụ DONE về NEW): 422 INVALID_STATUS_TRANSITION.
 - 3b. Từ chối thiếu ghi chú: 400 VALIDATION_ERROR.
 - 3c. Yêu cầu không tồn tại: 404 NOT_FOUND.

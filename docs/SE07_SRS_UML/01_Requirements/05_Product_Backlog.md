@@ -1,6 +1,6 @@
 # Product Backlog
 
-> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
+> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú). Cập nhật tiếp 19/12/2026 theo commit b638120 (tự động tính phí gửi xe, ảnh đính kèm yêu cầu sửa chữa, đổi chỗ để xe).
 
 | ID | Epic | Mô tả ngắn | Ưu tiên | Sprint | Phiên bản | Trạng thái |
 |---|---|---|---|---|---|---|
@@ -27,10 +27,10 @@
 | US-25 | EP-06 | kế toán hoặc ban quản trị, gửi thông báo nhắc nợ đến các hộ còn nợ hoặc quá hạn | Should | Sprint 2 | v1.0 | Hoàn thành |
 | US-26 | EP-06 | ban quản trị, gửi các thông báo chung (bảo trì, điện/nước, an ninh, thông tin chung) đến một hộ, nhóm hộ, theo tầng hoặc toàn bộ | Should | Sprint 2 | v1.0 | Hoàn thành |
 | US-27 | EP-06 | cư dân, xem các thông báo gửi đến hộ mình, lọc thông báo quan trọng/chưa đọc | Should | Sprint 2 | v1.0 | Hoàn thành |
-| US-28 | EP-07 | ban quản trị, quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng | Could | Sprint 3 (danh mục phương tiện); Chưa xếp (tự động tính phí) | v1.1 / v2.0 | Hoàn thành một phần |
+| US-28 | EP-07 | ban quản trị, quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng | Could | Sprint 3 | v1.1 (đưa sớm từ v2.0) | Hoàn thành |
 | US-29 | EP-07 | kế toán hoặc ban quản trị, nhập số tiền/chỉ số điện, nước, internet, gửi xe của từng hộ theo kỳ (nhập tay hoặc file Excel) | Should | Sprint 2 | v1.0 (đưa sớm từ v2.0) | Hoàn thành |
 | US-30 | EP-07 | cư dân, đăng ký phương tiện gửi xe và kiểm tra chỗ để xe của căn hộ mình | Won't (v1.0) | Sprint 3 | v1.1 (đưa sớm từ v2.0) | Hoàn thành |
-| US-31 | EP-08 | cư dân, gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý | Won't (v1.0) | Sprint 3 | v1.1 (đưa sớm từ v3.0) | Hoàn thành một phần |
+| US-31 | EP-08 | cư dân, gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý | Won't (v1.0) | Sprint 3 | v1.1 (đưa sớm từ v3.0) | Hoàn thành |
 | US-32 | EP-08 | ban quản trị, tiếp nhận và cập nhật tiến độ xử lý sự cố | Won't (v1.0) | Sprint 3 | v1.1 (đưa sớm từ v3.0) | Hoàn thành |
 | US-33 | EP-08 | cư dân, gửi góp ý, khiếu nại hoặc đánh giá dịch vụ vận hành (kèm ảnh) và nhận phản hồi; ban quản trị tiếp nhận, phản hồi và cập nhật trạng thái xử lý | Could | Sprint 2 | v1.0 (đưa sớm từ v3.0) | Hoàn thành một phần |
 | US-34 | EP-09 | ban quản trị hoặc kế toán, xem tổng quan số tiền đã thu, còn thiếu, tỷ lệ hoàn thành, top hộ nợ và thống kê theo tháng, năm | Must | Sprint 2 | v1.0 | Hoàn thành |

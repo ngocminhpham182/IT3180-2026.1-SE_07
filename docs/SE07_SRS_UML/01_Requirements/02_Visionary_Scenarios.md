@@ -1,6 +1,6 @@
 # Visionary Scenarios – Quy trình tương lai
 
-> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
+> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú). Cập nhật tiếp 19/12/2026 theo commit b638120 (tự động tính phí gửi xe, ảnh đính kèm yêu cầu sửa chữa, đổi chỗ để xe).
 
 | Bước | Quy trình tương lai | Ai thực hiện | Hệ thống hỗ trợ | Lợi ích | Phiên bản | US | Trạng thái |
 |---|---|---|---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 12 | Thu hộ dịch vụ tòa nhà (điện, nước, internet, gửi xe) | Kế toán, Ban quản trị | Cấu hình đơn giá/bậc thang/VAT; nhập tay hoặc Excel; cộng vào công nợ của hộ trong kỳ. | Thu hộ gọn trong một lần thu. | v1.0 (sớm từ v2.0) | US-29 | Hoàn thành |
 | 13 | Thanh toán qua QR tĩnh | Cư dân, Ban quản trị | Hiển thị tài khoản, QR tĩnh, cú pháp [Mã căn hộ] [Kỳ thu]; BQT cấu hình tài khoản. Đối soát và xác nhận chuyển khoản thủ công trên hệ thống: chưa làm. | Cư dân chuyển tiền tiện, hạn chế sai sót. | v1.0 (QR) / v2.0 (đối soát) | US-21, US-22 | Hoàn thành một phần |
 | 14 | Góp ý, đánh giá dịch vụ | Cư dân, Ban quản trị | Cư dân gửi góp ý/khiếu nại/đánh giá kèm ảnh; BQT phản hồi, đổi trạng thái; cư dân nhận thông báo. | Lắng nghe cư dân, nâng chất lượng dịch vụ. | v1.0 (sớm từ v3.0) | US-33 | Hoàn thành một phần |
-| 15 | Đăng ký phương tiện, báo cáo sự cố | Cư dân, Ban quản trị, Kế toán | Cư dân đăng ký xe, xem chỗ để xe và mức phí; BQT / Kế toán duyệt, xếp chỗ. Cư dân gửi yêu cầu sửa chữa (báo sự cố), theo dõi tiến độ; BQT / Kế toán cập nhật trạng thái, hệ thống lưu lịch sử và thông báo cho hộ. Chưa làm: tự động tính phí gửi xe hằng tháng, đính kèm ảnh sự cố. | Dịch vụ tòa nhà trọn gói. | v1.1 (sớm từ v2.0 / v3.0) | US-28, US-30, US-31, US-32 | Hoàn thành một phần |
+| 15 | Đăng ký phương tiện, báo cáo sự cố | Cư dân, Ban quản trị, Kế toán | Cư dân đăng ký xe, xem chỗ để xe và mức phí; BQT / Kế toán duyệt, xếp chỗ. Cư dân gửi yêu cầu sửa chữa (báo sự cố), theo dõi tiến độ; BQT / Kế toán cập nhật trạng thái, hệ thống lưu lịch sử và thông báo cho hộ. Từ commit b638120: phí gửi xe hằng tháng của các xe đang gửi được tự động đưa vào kỳ thu (nút ở trang thu hộ và tác vụ đầu tháng); yêu cầu sửa chữa đính kèm được tối đa 5 ảnh sự cố. | Dịch vụ tòa nhà trọn gói. | v1.1 (sớm từ v2.0 / v3.0) | US-28, US-30, US-31, US-32 | Hoàn thành |
 
 ## Ngoài phạm vi
 

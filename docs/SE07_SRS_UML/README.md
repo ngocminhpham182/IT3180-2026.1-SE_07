@@ -1,6 +1,6 @@
 # SE07 – Bộ tài liệu SRS & UML đã rà soát (BlueMoon)
 
-Ngày 18/12/2026 · Đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). Các file gốc (trên Drive và trong `docs/UML/`, `Software_Design_Description.md`) **không bị sửa**; mọi bản mới nằm trong thư mục này. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
+Ngày 18/12/2026 · Đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). Các file gốc (trên Drive và trong `docs/UML/`, `Software_Design_Description.md`) **không bị sửa**; mọi bản mới nằm trong thư mục này. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú). Cập nhật tiếp 19/12/2026 theo commit b638120 (tự động tính phí gửi xe, ảnh đính kèm yêu cầu sửa chữa, đổi chỗ để xe).
 
 Đọc trước: [`00_BAO_CAO_TONG_HOP.md`](00_BAO_CAO_TONG_HOP.md) (báo cáo chi tiết đã làm gì, ở đâu).
 

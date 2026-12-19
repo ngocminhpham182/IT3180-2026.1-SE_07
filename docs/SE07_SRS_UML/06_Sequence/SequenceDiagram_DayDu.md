@@ -4,6 +4,7 @@
 > - 10.1 – 10.19 giữ nguyên từ `docs/UML/SequenceDiagram.md` (bản gốc không bị sửa), riêng **10.1** (điều hướng về dashboard `/`) và **10.6** (chọn căn hộ từ danh mục, kiểm tra căn hộ đã có hộ) đã được sửa cho khớp code.
 > - 10.20 – 10.37 là các luồng mới của Sprint 2, đánh số trùng với activity diagram 9.20 – 9.37. 10.38 (tổng quan thu phí, US-34) bổ sung sau, tương ứng phần "Tổng quan" của activity 9.34.
 > - 10.39 (yêu cầu sửa chữa) và 10.40 (đăng ký gửi xe) bổ sung theo commit 355c6ef, tương ứng activity 9.38 và 9.39; **10.35** được sửa để thể hiện việc ghi nhật ký truy cập (US-07 AC4).
+> - **10.37**, **10.39**, **10.40** được sửa theo commit b638120: lập phí gửi xe từ xe đang gửi (US-28), tải ảnh sự cố và xem yêu cầu sửa chữa theo hộ (US-31), đổi chỗ để xe.
 > - SD-02 (10.2) là luồng xác thực JWT dùng chung, các sơ đồ khác không vẽ lại bước này.
 > - Ảnh PNG của từng sơ đồ nằm trong thư mục `png/` cùng cấp.
 
@@ -2198,7 +2199,7 @@ sequenceDiagram
 
 ### 10.37 Tự động lập kỳ thu hằng tháng
 
-*Mã nguồn:* MonthlyAutoBillingScheduler.runMonthlyBilling() · MonthlyAutoBillingService · ReceivableRepository · NotificationService
+*Mã nguồn:* MonthlyAutoBillingScheduler.runMonthlyBilling() · MonthlyAutoBillingService · ReceivableRepository · NotificationService · ParkingBillingService
 
 ```mermaid
 sequenceDiagram
@@ -2210,6 +2211,7 @@ sequenceDiagram
     participant RR as ReceivableRepository
     participant NB as NotificationBatchRepository
     participant N as NotificationService
+    participant PB as ParkingBillingService
     SCH->>S: runForCurrentMonth() (gọi từ runMonthlyBilling)
     S->>S: resolveSystemActor() (BQT active, nếu không có thì Kế toán active)
     alt Không có tài khoản BQT / Kế toán active
@@ -2238,6 +2240,11 @@ sequenceDiagram
         Note over S,N: ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log
     end
     S-->>SCH: AutoBillingResult
+    opt Lượt chạy này vừa lập được khoản phải thu (US-28)
+        SCH->>PB: generateAsSystem(periodId), transaction riêng (xem 10.40)
+        PB-->>SCH: Số khoản thu hộ gửi xe đã thêm / cập nhật
+        Note over SCH,S: Lỗi lập phí gửi xe chỉ ghi log.<br/>Thông báo thu phí đã gửi trước bước này
+    end
 ```
 
 ### 10.38 Tổng quan thu phí (US-34)
@@ -2301,11 +2308,22 @@ sequenceDiagram
     participant S as RepairRequestService
     participant N as NotificationService
     participant DB as PostgreSQL (Db / JDBC)
-    R->>FE: Chọn hạng mục, nhập mô tả, vị trí (tiêu đề, thời điểm, link ảnh tùy chọn)
-    FE->>CM: POST /me/repair-requests
+    R->>FE: Chọn hạng mục, nhập mô tả, vị trí (tiêu đề, thời điểm, ảnh sự cố tùy chọn)
+    opt Cư dân chọn ảnh sự cố (tối đa 5 ảnh, lặp cho từng ảnh)
+        FE->>CM: POST /me/repair-requests/attachments (multipart file)
+        CM->>S: uploadAttachment(file, user)
+        S->>S: CurrentHouseholdResolver.resolve(user), sniffImageType(nội dung tệp)
+        alt Tệp rỗng, lớn hơn 5 MB, không phải JPG / PNG / WEBP hoặc đã có 20 ảnh chờ
+            S-->>FE: 400 VALIDATION_ERROR
+        else Hợp lệ
+            S->>DB: INSERT repair_attachment (household, uploaded_by, content, chưa gắn yêu cầu)
+            S-->>FE: 201 mã ảnh, tên tệp
+        end
+    end
+    FE->>CM: POST /me/repair-requests (attachmentIds)
     CM->>S: create(request, user)
-    S->>S: Kiểm tra link đính kèm http(s), thời điểm xảy ra không ở tương lai
-    alt Dữ liệu không hợp lệ (thiếu hạng mục / mô tả / vị trí, quá 5 link, link sai, thời điểm tương lai)
+    S->>S: Kiểm tra số tệp đính kèm, thời điểm xảy ra không ở tương lai
+    alt Dữ liệu không hợp lệ (thiếu hạng mục / mô tả / vị trí, quá 5 tệp đính kèm, thời điểm tương lai)
         S-->>FE: 400 VALIDATION_ERROR
     end
     S->>S: CurrentHouseholdResolver.resolve(user)
@@ -2313,28 +2331,38 @@ sequenceDiagram
         S-->>FE: 422 RESIDENT_LINK_REQUIRED
     else Hợp lệ
         S->>DB: INSERT repair_request (NEW, household, created_by), sinh mã SC-yyyyMM-xxxx
+        S->>DB: UPDATE repair_attachment SET repair_request_id (ảnh do mình tải lên, chưa gắn)
+        Note over S,DB: Ảnh không hợp lệ hoặc đã dùng: 400 VALIDATION_ERROR, không tạo yêu cầu
         S->>DB: INSERT repair_request_history (to_status = NEW)
-        S-->>CM: Chi tiết yêu cầu kèm lịch sử (Map)
+        S-->>CM: Chi tiết yêu cầu kèm ảnh và lịch sử (Map)
         CM-->>FE: 201
         FE-->>R: Hiển thị trong danh sách yêu cầu của tôi
     end
     R->>FE: Mở chi tiết yêu cầu
     FE->>CM: GET /me/repair-requests/{id}
     CM->>S: getMine(id, user)
-    S->>DB: SELECT created_by FROM repair_request
+    S->>DB: SELECT household_id FROM repair_request
     alt Không tìm thấy
         S-->>FE: 404 NOT_FOUND
-    else Không phải người gửi
+    else Yêu cầu của hộ khác
         S-->>FE: 403 FORBIDDEN
-    else Đúng người gửi
-        S->>DB: SELECT yêu cầu và repair_request_history
-        S-->>FE: 200 trạng thái và lịch sử xử lý
+    else Cùng hộ (người gửi hoặc tài khoản cư dân khác trong hộ)
+        S->>DB: SELECT yêu cầu, repair_attachment và repair_request_history
+        S-->>FE: 200 trạng thái, danh sách ảnh và lịch sử xử lý
+        FE->>CM: GET /me/repair-requests/attachments/{id} (từng ảnh)
+        CM->>S: loadAttachment(id, user, false)
+        S-->>FE: 200 nội dung ảnh (403 nếu ảnh của hộ khác)
     end
     U->>FE: Mở /quan-ly-sua-chua, lọc theo trạng thái, hạng mục, từ khóa
     FE->>C: GET /repair-requests
     C->>S: listAll(status, category, keyword, page, size)
     S->>DB: SELECT phân trang
     S-->>FE: 200 danh sách yêu cầu của mọi hộ
+    opt Xem ảnh đính kèm ở chi tiết yêu cầu
+        FE->>C: GET /repair-requests/attachments/{id}
+        C->>S: loadAttachment(id, user, true)
+        S-->>FE: 200 nội dung ảnh (404 nếu ảnh chưa gắn yêu cầu)
+    end
     U->>FE: Chọn trạng thái mới, nhập ghi chú (lý do nếu từ chối)
     FE->>C: PATCH /repair-requests/{id}/status
     C->>S: updateStatus(id, request, user)
@@ -2357,18 +2385,20 @@ sequenceDiagram
 
 ### 10.40 Đăng ký gửi xe (US-30, US-28)
 
-*Mã nguồn:* VehiclesPage.jsx · MeVehicleController · VehicleController · VehicleService · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt
+*Mã nguồn:* VehiclesPage.jsx · UtilityChargesPage.jsx · MeVehicleController · VehicleController · VehicleService · UtilityChargeController · ParkingBillingService · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt, đổi chỗ để xe, lập phí gửi xe
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor R as Cư dân
     actor U as BQT / Kế toán
-    participant FE as VehiclesPage
+    participant FE as VehiclesPage / UtilityChargesPage
     participant CM as MeVehicleController
     participant C as VehicleController
     participant S as VehicleService
     participant N as NotificationService
+    participant UC as UtilityChargeController
+    participant PB as ParkingBillingService
     participant DB as PostgreSQL (Db / JDBC)
     R->>FE: Mở /gui-xe
     FE->>CM: GET /me/vehicles
@@ -2405,7 +2435,7 @@ sequenceDiagram
         else Xe đã REJECTED / CANCELLED
             S-->>FE: 422 INVALID_STATUS_TRANSITION
         else PENDING hoặc ACTIVE
-            S->>DB: UPDATE vehicle (CANCELLED, parking_slot = null)
+            S->>DB: UPDATE vehicle (CANCELLED, parking_slot = null), giữ reviewed_by, reviewed_at
             S-->>FE: 200
         end
     end
@@ -2414,7 +2444,7 @@ sequenceDiagram
     C->>S: listAll(status, vehicleType, householdId, keyword, page, size)
     S->>DB: SELECT phân trang, kèm mức phí từ utility_rate
     S-->>FE: 200 danh sách phương tiện của các hộ
-    U->>FE: Duyệt (xếp chỗ), từ chối (lý do) hoặc ngừng gửi
+    U->>FE: Duyệt (xếp chỗ), đổi chỗ để xe, từ chối (lý do) hoặc ngừng gửi
     FE->>C: PATCH /vehicles/{id}/status
     C->>S: review(id, request, user)
     S->>DB: SELECT status, household_id … FOR UPDATE
@@ -2422,8 +2452,12 @@ sequenceDiagram
         S-->>FE: 404 NOT_FOUND
     else REJECTED thiếu lý do
         S-->>FE: 400 VALIDATION_ERROR
-    else Duyệt ACTIVE mà chỗ để xe đã xếp cho xe ACTIVE khác
+    else Gửi ACTIVE mà chỗ để xe đã xếp cho xe ACTIVE khác
         S-->>FE: 409 DUPLICATE (parkingSlot)
+    else Xe đang ACTIVE, gửi lại ACTIVE (đổi chỗ để xe)
+        S->>DB: UPDATE vehicle.parking_slot (giữ reviewed_by, reviewed_at)
+        S->>N: notifyHousehold(hộ đăng ký, GENERAL, NORMAL, tiêu đề Đổi chỗ để xe)
+        S-->>FE: 200 xe vẫn ACTIVE với chỗ để xe mới
     else Chuyển trạng thái không hợp lệ
         S-->>FE: 422 INVALID_STATUS_TRANSITION
     else Hợp lệ
@@ -2433,4 +2467,22 @@ sequenceDiagram
         C-->>FE: 200
         FE-->>U: Cập nhật trạng thái và chỗ để xe
     end
+    U->>FE: Ở /thu-ho chọn kỳ, dịch vụ gửi xe, bấm Lấy từ đăng ký gửi xe
+    FE->>UC: POST /billing-periods/{id}/utility-charges/parking/generate
+    UC->>PB: generate(periodId, user)
+    PB->>DB: SELECT billing_period … FOR UPDATE
+    alt Kỳ không tồn tại
+        PB-->>FE: 404 NOT_FOUND
+    else Kỳ đã đóng / chưa mở
+        PB-->>FE: 422 PERIOD_CLOSED / PERIOD_NOT_OPEN
+    else Kỳ OPEN
+        loop Mỗi loại xe có đơn giá gửi xe đang bật (QUANTITY)
+            PB->>DB: Đếm vehicle ACTIVE theo hộ ACTIVE, kèm utility_charge của kỳ
+            PB->>DB: Lưu utility_charge và receivable qua UtilityChargeService (giữ nguyên khoản đã đúng số xe hoặc đã có tiền nộp)
+        end
+        PB-->>UC: createdCount, updatedCount, unchangedCount, skippedPaidCount, totalAmount
+        UC-->>FE: 200
+        FE-->>U: Thông báo số khoản đã thêm, cập nhật, giữ nguyên
+    end
+    Note over PB,DB: Tác vụ đầu tháng (10.37) gọi generateAsSystem(periodId)<br/>sau khi lập danh sách phải thu của kỳ
 ```

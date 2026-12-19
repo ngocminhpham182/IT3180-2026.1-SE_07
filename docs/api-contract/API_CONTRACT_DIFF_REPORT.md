@@ -2,8 +2,8 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| Ngày lập | 18/12/2026 (cập nhật 19/12/2026 theo commit `355c6ef`) |
-| Code đối chiếu | nhánh `sprint_1`, commit `355c6ef` (36 controller, **137 endpoint**) |
+| Ngày lập | 18/12/2026 (cập nhật 19/12/2026 theo commit `b638120`) |
+| Code đối chiếu | nhánh `sprint_1`, commit `b638120` (36 controller, **141 endpoint**) |
 | Tài liệu đối chiếu | `docs/API_CONTRACT.md` (sprint 1, 49 endpoint), `docs/API_CONTRACT_US21_24_25_26_27.md` (14 endpoint), `Software_Design_Description.md` mục 5.6, `frontend2/src/api/services.js`, Google Drive: `SE_07-W02-UserStory` (User Story + Acceptance Criteria), `W05/.../sprint1_review.md` |
 | Kết quả mới | `API_CONTRACT_FULL.md` (thay thế 2 file contract cũ, không xóa chúng) |
 
@@ -13,18 +13,18 @@ Mức độ: **Cao** = gọi API theo tài liệu cũ sẽ lỗi; **TB** = sai m
 
 | Hạng mục | Số lượng |
 | --- | --- |
-| Endpoint trong code | 137 (126 ở commit `48cf62c` + 11 thêm ở commit `355c6ef`) |
+| Endpoint trong code | 141 (126 ở commit `48cf62c` + 11 thêm ở commit `355c6ef` + 4 thêm ở commit `b638120`) |
 | Đã có trong 2 file contract cũ | 63 (49 + 14) |
-| **Chưa từng được tài liệu hóa** | **74** |
+| **Chưa từng được tài liệu hóa** | **78** |
 | Endpoint frontend gọi nhưng backend không có | 0 |
 | Endpoint backend có nhưng frontend không gọi | 2 (`POST /auth/logout`, `GET /health`) |
 | Điểm lệch nội dung (contract cũ ↔ code) | 10 (mục 3; D-08 đã rút lại) |
 | Điểm không nhất quán bên trong code | 7 (mục 4) |
-| Lệch với User Story / AC trong Drive | 6 (mục 5; R-02, R-03 đã cài đặt phần chính ở commit `355c6ef`) |
+| Lệch với User Story / AC trong Drive | 6 (mục 5; R-02, R-03 đã cài đặt xong ở commit `355c6ef` và `b638120`) |
 
 Trong Google Drive **không có** tài liệu API riêng; Drive chỉ dùng để đối chiếu phạm vi (User Story, Acceptance Criteria) và các vấn đề đã nêu trong `sprint1_review.md`.
 
-## 2. Endpoint chưa được tài liệu hóa (74)
+## 2. Endpoint chưa được tài liệu hóa (78)
 
 Toàn bộ đã được đặc tả trong `API_CONTRACT_FULL.md`.
 
@@ -46,6 +46,8 @@ Toàn bộ đã được đặc tả trong `API_CONTRACT_FULL.md`.
 | Hạ tầng | – | `GET /health` |
 | Yêu cầu sửa chữa (commit `355c6ef`) | US-31, US-32 | `POST/GET /me/repair-requests`, `GET /me/repair-requests/{id}`, `GET /repair-requests`, `GET /repair-requests/{id}`, `PATCH /repair-requests/{id}/status` |
 | Đăng ký gửi xe (commit `355c6ef`) | US-28, US-30 | `GET/POST /me/vehicles`, `POST /me/vehicles/{id}/cancel`, `GET /vehicles`, `PATCH /vehicles/{id}/status` |
+| Lập phí gửi xe từ xe đang gửi (commit `b638120`) | US-28 | `POST /billing-periods/{id}/utility-charges/parking/generate` |
+| Ảnh đính kèm yêu cầu sửa chữa (commit `b638120`) | US-31, US-32 | `POST /me/repair-requests/attachments`, `GET /me/repair-requests/attachments/{attachmentId}`, `GET /repair-requests/attachments/{attachmentId}` |
 
 ## 3. Điểm lệch nội dung giữa contract cũ và code
 
@@ -82,8 +84,8 @@ Các vấn đề trong `sprint1_review.md` (Drive) **đã được khắc phục
 | Mã | US / AC | Yêu cầu | Hiện trạng code | Ghi chú |
 | --- | --- | --- | --- | --- |
 | R-01 | US-22 | BQT kiểm tra sao kê và xác nhận nộp tiền chuyển khoản cho từng hộ | **Chưa có API.** Enum `PaymentMethod.TRANSFER` có nhưng chỉ có `POST /payments/cash` | Cần thêm endpoint xác nhận chuyển khoản |
-| R-02 | US-28, US-30 | Quản lý phương tiện, tự tính phí gửi xe; cư dân đăng ký xe | **Đã cài đặt ở commit `355c6ef`** phần đăng ký, duyệt, ngừng gửi và danh mục phương tiện: `/me/vehicles`, `/vehicles` (5 endpoint, mục 5.25 của `API_CONTRACT_FULL.md`). **Còn thiếu**: tự sinh phí gửi xe hằng tháng từ số xe `ACTIVE` (US-28); phí gửi xe vẫn nhập số lượng qua thu hộ US-29 (`PARKING_*`, `QUANTITY`) | Bổ sung tự sinh khoản phải thu gửi xe theo số xe `ACTIVE` khi lập kỳ thu |
-| R-03 | US-31, US-32 | Phản ánh sự cố kèm ảnh, theo dõi tiến độ xử lý | **Đã cài đặt ở commit `355c6ef`**: `/me/repair-requests`, `/repair-requests` (6 endpoint, mục 5.24 của `API_CONTRACT_FULL.md`), có lịch sử trạng thái và thông báo cho hộ. **Còn thiếu**: tải ảnh lên; `attachmentUrls` chỉ nhận URL `http(s)` có sẵn và frontend luôn gửi mảng rỗng | |
+| R-02 | US-28, US-30 | Quản lý phương tiện, tự tính phí gửi xe; cư dân đăng ký xe | **Đã cài đặt.** Commit `355c6ef`: đăng ký, duyệt, ngừng gửi và danh mục phương tiện, `/me/vehicles`, `/vehicles` (5 endpoint, mục 5.25 của `API_CONTRACT_FULL.md`). Commit `b638120`: lập khoản thu hộ gửi xe của kỳ từ số xe `ACTIVE` bằng `POST /billing-periods/{id}/utility-charges/parking/generate` (mục 5.17.9), tác vụ đầu tháng tự gọi sau khi lập kỳ thu; đổi được chỗ để xe sau khi duyệt (`PATCH /vehicles/{id}/status` với `ACTIVE`) | Vẫn nhập tay được qua thu hộ US-29. Lưu ý: hộ không còn xe `ACTIVE` thì khoản thu hộ gửi xe đã lập trong kỳ không tự xóa; mỗi dịch vụ `PARKING_*` cần một danh mục phí riêng (xem 5.17.9) |
+| R-03 | US-31, US-32 | Phản ánh sự cố kèm ảnh, theo dõi tiến độ xử lý | **Đã cài đặt.** Commit `355c6ef`: `/me/repair-requests`, `/repair-requests` (6 endpoint, mục 5.24 của `API_CONTRACT_FULL.md`), có lịch sử trạng thái và thông báo cho hộ. Commit `b638120`: tải ảnh sự cố (JPG, PNG, WEBP, tối đa 5 MB mỗi ảnh, tối đa 5 ảnh mỗi yêu cầu) và xem ảnh (3 endpoint, mục 5.24.7–5.24.9); mọi tài khoản cư dân trong hộ xem được yêu cầu của hộ, không chỉ người gửi | Ảnh đã tải lên nhưng không gửi kèm yêu cầu nào chưa có API xóa hay tác vụ dọn (giới hạn 20 ảnh chưa gắn mỗi tài khoản) |
 | R-04 | US-33 | "Cư dân **hoặc ban quản trị**" gửi góp ý | `SecurityConfig` chỉ cho `RESIDENT` gọi `/me/feedbacks/**`, dù `FeedbackService` đã hỗ trợ người gửi `BQT`/`ACCOUNTANT` | Mở quyền cho `BQT` (và `ACCOUNTANT` nếu muốn) ở `/me/feedbacks` |
 | R-05 | US-08 AC3 | Báo "tài khoản bị khóa tạm thời" | Tài khoản bị khóa trả chung thông điệp `"Sai tài khoản hoặc mật khẩu"`; không có khóa tạm sau nhiều lần sai | Quyết định của nhóm: giữ (an toàn hơn) hoặc sửa AC |
 | R-06 | US-09 AC4 | "Ghi log việc cấp tài khoản" | `UserService.createUser` không ghi nhật ký kiểm toán | Thêm log/bảng audit nếu giữ AC |
@@ -96,4 +98,4 @@ US-07 AC4 (ghi nhật ký tra cứu của cơ quan chức năng): đã cài đ�
 
 1. Có thay 2 file contract cũ trong `docs/` bằng `API_CONTRACT_FULL.md` không (đề xuất: giữ file cũ, thêm dòng "Đã thay thế bởi API_CONTRACT_FULL.md" ở đầu).
 2. Có sửa backend cho C-01, C-02, R-04 trong sprint tới không (đều là sửa nhỏ). C-07 đã sửa ở commit `c30a7fb`.
-3. Phạm vi US-22 (R-01) có làm tiếp hay đưa ra khỏi backlog. US-30, 31, 32 và phần danh mục phương tiện của US-28 đã cài đặt ở commit `355c6ef`; còn lại phần tự tính phí gửi xe của US-28 (R-02) và tải ảnh cho yêu cầu sửa chữa (R-03).
+3. Phạm vi US-22 (R-01) có làm tiếp hay đưa ra khỏi backlog. US-30, 31, 32 và phần danh mục phương tiện của US-28 đã cài đặt ở commit `355c6ef`; phần tự tính phí gửi xe của US-28 (R-02) và tải ảnh cho yêu cầu sửa chữa (R-03) đã cài đặt ở commit `b638120`.

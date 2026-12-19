@@ -4,6 +4,7 @@
 > - 9.1 – 9.19 giữ nguyên từ `docs/UML/ActivityDiagram.md` (bản gốc không bị sửa), riêng **9.1** (điều hướng sau đăng nhập về `/` theo dashboard vai trò) và **9.6** (hộ chọn căn hộ từ danh mục, kiểm tra trùng theo căn hộ) đã được sửa cho khớp code.
 > - 9.20 – 9.37 là các luồng mới của Sprint 2.
 > - 9.38 – 9.39 (yêu cầu sửa chữa, đăng ký gửi xe) bổ sung theo commit 355c6ef; **9.35** được sửa để thể hiện việc ghi nhật ký truy cập (US-07 AC4).
+> - **9.37**, **9.38**, **9.39** được sửa theo commit b638120: lập phí gửi xe từ xe đang gửi (US-28), tải ảnh sự cố và xem yêu cầu sửa chữa theo hộ (US-31), đổi chỗ để xe.
 > - Quy ước màu: xanh dương = người dùng, xanh lá = Frontend, vàng = Backend, đỏ = lỗi / kết thúc bất thường.
 > - Ảnh PNG của từng sơ đồ nằm trong thư mục `png/` cùng cấp.
 
@@ -1516,7 +1517,9 @@ flowchart TD
 
 ### 9.37 Tự động lập kỳ thu và danh sách phải thu hằng tháng
 
-*Mã nguồn:* MonthlyAutoBillingScheduler (cron 0 0 0 1 * *, Asia/Ho_Chi_Minh) · MonthlyAutoBillingService · NotificationService.sendFeeNotices()
+*Mã nguồn:* MonthlyAutoBillingScheduler (cron 0 0 0 1 * *, Asia/Ho_Chi_Minh) · MonthlyAutoBillingService · NotificationService.sendFeeNotices() · ParkingBillingService.generateAsSystem()
+
+Phí gửi xe (US-28) được lập sau khi thông báo thu phí đã gửi, ở transaction riêng, và chỉ khi lượt chạy này vừa lập được khoản phải thu; lỗi ở bước này chỉ ghi log.
 
 ```mermaid
 flowchart TD
@@ -1536,9 +1539,12 @@ flowchart TD
     D3 -- "Không" --> E
     D3 -- "Có" --> A5b["Ghi generatedAt / generatedBy cho kỳ"]:::be
     A5b --> DN{"Kỳ đã lập danh sách và<br/>chưa có đợt FEE_NOTICE?"}
-    DN -- "Không" --> E
+    DN -- "Không" --> DP
     DN -- "Có" --> A6["Gửi thông báo thu phí (9.28);<br/>ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log"]:::be
-    A6 --> E
+    A6 --> DP{"Lượt chạy này vừa lập<br/>được khoản phải thu?"}
+    DP -- "Không" --> E
+    DP -- "Có" --> A7["Lập phí gửi xe của kỳ từ xe ACTIVE (9.39),<br/>transaction riêng; lỗi chỉ ghi log"]:::be
+    A7 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
     classDef user fill:#e8f0fe,stroke:#3b6fd4,color:#12284d
@@ -1549,27 +1555,33 @@ flowchart TD
 
 ### 9.38 Yêu cầu sửa chữa (US-31, US-32)
 
-*Mã nguồn:* RepairRequestsPage.jsx · RepairRequestDetailPage.jsx · ServiceBits.jsx (RepairForm) · MeRepairRequestController · RepairRequestController · RepairRequestService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT gửi và theo dõi; BQT, ACCOUNTANT xử lý
+*Mã nguồn:* RepairRequestsPage.jsx · RepairRequestDetailPage.jsx · ServiceBits.jsx (RepairForm, RepairAttachment) · MeRepairRequestController · RepairRequestController · RepairRequestService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT gửi và theo dõi; BQT, ACCOUNTANT xử lý
 
-Hộ và người gửi lấy từ tài khoản đăng nhập. Nội dung yêu cầu chỉ ghi một lần lúc tạo; mỗi lần đổi trạng thái thêm một dòng vào repair_request_history. DONE và REJECTED là trạng thái kết thúc.
+Hộ và người gửi lấy từ tài khoản đăng nhập. Nội dung yêu cầu chỉ ghi một lần lúc tạo; mỗi lần đổi trạng thái thêm một dòng vào repair_request_history. DONE và REJECTED là trạng thái kết thúc. Ảnh sự cố được tải lên trước (bảng repair_attachment), tối đa 5 ảnh cho một yêu cầu; mọi tài khoản cư dân cùng hộ xem được yêu cầu và ảnh của hộ.
 
 ```mermaid
 flowchart TD
     S((" ")):::start --> D0{"Vai trò?"}
-    D0 -- "Cư dân" --> A1["Mở /sua-chua, chọn hạng mục, nhập mô tả, vị trí<br/>(tiêu đề, thời điểm xảy ra, link ảnh là tùy chọn)"]:::user
-    A1 --> A2["POST /me/repair-requests"]:::fe
-    A2 --> D1{"Dữ liệu hợp lệ? (có hạng mục, mô tả, vị trí,<br/>tối đa 5 link http(s), thời điểm không ở tương lai)"}
+    D0 -- "Cư dân" --> A1["Mở /sua-chua, chọn hạng mục, nhập mô tả, vị trí<br/>(tiêu đề, thời điểm xảy ra, ảnh sự cố là tùy chọn)"]:::user
+    A1 --> DU{"Có chọn ảnh sự cố?"}
+    DU -- "Có" --> U1["Tải từng ảnh lên trước:<br/>POST /me/repair-requests/attachments"]:::fe
+    U1 --> DV{"Ảnh hợp lệ? (nội dung là JPG / PNG / WEBP,<br/>tối đa 5 MB, chưa quá 20 ảnh chờ)"}
+    DV -- "Không" --> XU("400 VALIDATION_ERROR"):::err
+    DV -- "Có" --> U2["Lưu repair_attachment (chưa gắn yêu cầu),<br/>trả mã ảnh"]:::be
+    U2 --> A2
+    DU -- "Không" --> A2["POST /me/repair-requests<br/>(kèm attachmentIds)"]:::fe
+    A2 --> D1{"Dữ liệu hợp lệ? (có hạng mục, mô tả, vị trí,<br/>tối đa 5 tệp đính kèm, ảnh do chính mình tải lên và chưa dùng,<br/>thời điểm không ở tương lai)"}
     D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
     D1 -- "Có" --> DL{"Tài khoản cư dân liên kết<br/>nhân khẩu thuộc một hộ?"}
     DL -- "Không" --> XL("422 RESIDENT_LINK_REQUIRED"):::err
-    DL -- "Có" --> A3["Lưu repair_request status = NEW, gắn hộ và người gửi,<br/>sinh mã SC-yyyyMM-xxxx, ghi dòng lịch sử NEW"]:::be
+    DL -- "Có" --> A3["Lưu repair_request status = NEW, gắn hộ và người gửi,<br/>sinh mã SC-yyyyMM-xxxx, gắn ảnh vào yêu cầu, ghi dòng lịch sử NEW"]:::be
     A3 --> A4["Theo dõi: GET /me/repair-requests,<br/>/me/repair-requests/{id}"]:::fe
-    A4 --> D2{"Yêu cầu do chính<br/>tài khoản này gửi?"}
+    A4 --> D2{"Yêu cầu thuộc hộ của<br/>tài khoản đăng nhập?"}
     D2 -- "Không" --> X2("403 FORBIDDEN"):::err
-    D2 -- "Có" --> A5["Hiển thị trạng thái và lịch sử xử lý"]:::fe
+    D2 -- "Có" --> A5["Hiển thị trạng thái, lịch sử xử lý và ảnh đính kèm<br/>(GET /me/repair-requests/attachments/{id})"]:::fe
     A5 --> E(((" "))):::stop
     D0 -- "BQT / Kế toán" --> B1["Mở /quan-ly-sua-chua, lọc theo trạng thái,<br/>hạng mục, từ khóa"]:::user
-    B1 --> B2["GET /repair-requests, mở chi tiết<br/>GET /repair-requests/{id}"]:::fe
+    B1 --> B2["GET /repair-requests, mở chi tiết<br/>GET /repair-requests/{id}, xem ảnh<br/>GET /repair-requests/attachments/{id}"]:::fe
     B2 --> B3["Chọn trạng thái mới, nhập ghi chú<br/>PATCH /repair-requests/{id}/status"]:::fe
     B3 --> B4["Khóa dòng yêu cầu (SELECT … FOR UPDATE)"]:::be
     B4 --> D3{"Chuyển trạng thái hợp lệ?<br/>NEW → IN_PROGRESS / DONE / REJECTED<br/>IN_PROGRESS → DONE / REJECTED"}
@@ -1589,9 +1601,9 @@ flowchart TD
 
 ### 9.39 Đăng ký gửi xe (US-30, US-28)
 
-*Mã nguồn:* VehiclesPage.jsx · ServiceBits.jsx (VehicleForm, VehicleReviewModal) · MeVehicleController · VehicleController · VehicleService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt
+*Mã nguồn:* VehiclesPage.jsx · ServiceBits.jsx (VehicleForm, VehicleReviewModal) · UtilityChargesPage.jsx · MeVehicleController · VehicleController · VehicleService · UtilityChargeController · ParkingBillingService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt, đổi chỗ để xe, lập phí gửi xe
 
-Mức phí tháng của từng loại xe đọc từ utility_rate (PARKING_MOTORBIKE, PARKING_CAR, PARKING_BICYCLE đang bật, đã cộng VAT); tổng phí tháng của hộ chỉ tính xe ACTIVE. Cư dân tự hủy thì không gửi thông báo.
+Mức phí tháng của từng loại xe đọc từ utility_rate (PARKING_MOTORBIKE, PARKING_CAR, PARKING_BICYCLE đang bật, đã cộng VAT); tổng phí tháng của hộ chỉ tính xe ACTIVE. Cư dân tự hủy thì không gửi thông báo và không ghi đè người duyệt. Phí gửi xe của kỳ được lập từ các xe ACTIVE (US-28) khi BQT / Kế toán bấm “Lấy từ đăng ký gửi xe” ở /thu-ho; tác vụ đầu tháng (9.37) cũng chạy bước này.
 
 ```mermaid
 flowchart TD
@@ -1614,16 +1626,32 @@ flowchart TD
     D3 -- "Không" --> X3("403 FORBIDDEN"):::err
     D3 -- "Có" --> D4{"Xe đang PENDING<br/>hoặc ACTIVE?"}
     D4 -- "Không" --> X4("422 INVALID_STATUS_TRANSITION"):::err
-    D4 -- "Có" --> C2["Chuyển CANCELLED, trả chỗ để xe"]:::be
+    D4 -- "Có" --> C2["Chuyển CANCELLED, trả chỗ để xe<br/>(giữ nguyên người duyệt, thời điểm duyệt)"]:::be
     C2 --> E
-    D0 -- "BQT / Kế toán" --> B1["Mở /quan-ly-gui-xe, lọc theo trạng thái,<br/>loại xe, từ khóa: GET /vehicles"]:::user
-    B1 --> B2["Duyệt (xếp chỗ), từ chối (lý do) hoặc ngừng gửi<br/>PATCH /vehicles/{id}/status"]:::fe
+    D0 -- "BQT / Kế toán" --> DM{"Thao tác?"}
+    DM -- "Lập phí gửi xe của kỳ" --> P1["Mở /thu-ho, chọn kỳ và dịch vụ gửi xe,<br/>bấm Lấy từ đăng ký gửi xe"]:::user
+    P1 --> P2["POST /billing-periods/{id}/utility-charges/parking/generate"]:::fe
+    P2 --> DP1{"Kỳ thu đang OPEN?"}
+    DP1 -- "Không" --> XP("422 PERIOD_CLOSED / PERIOD_NOT_OPEN"):::err
+    DP1 -- "Có" --> P3["Với mỗi loại xe có đơn giá gửi xe đang bật (QUANTITY):<br/>đếm xe ACTIVE của từng hộ ACTIVE"]:::be
+    P3 --> DP2{"Khoản thu hộ gửi xe<br/>của hộ trong kỳ?"}
+    DP2 -- "Chưa có, hoặc khác số xe<br/>và chưa có tiền nộp" --> P4["Lưu utility_charge (số lượng = số xe)<br/>và receivable của kỳ"]:::be
+    DP2 -- "Đã đúng số xe, hoặc<br/>đã có tiền nộp" --> P5["Giữ nguyên, không sửa"]:::be
+    P4 --> P6["Trả số khoản thêm, cập nhật,<br/>giữ nguyên, bỏ qua và tổng tiền"]:::fe
+    P5 --> P6
+    P6 --> E
+    DM -- "Duyệt, quản lý xe" --> B1["Mở /quan-ly-gui-xe, lọc theo trạng thái,<br/>loại xe, từ khóa: GET /vehicles"]:::user
+    B1 --> B2["Duyệt (xếp chỗ), đổi chỗ để xe, từ chối (lý do)<br/>hoặc ngừng gửi: PATCH /vehicles/{id}/status"]:::fe
     B2 --> B3["Khóa dòng phương tiện (SELECT … FOR UPDATE)"]:::be
     B3 --> D5{"REJECTED mà<br/>thiếu lý do?"}
     D5 -- "Có" --> X5("400 Vui lòng nhập lý do từ chối"):::err
-    D5 -- "Không" --> D6{"Duyệt ACTIVE và chỗ để xe<br/>đã xếp cho xe ACTIVE khác?"}
+    D5 -- "Không" --> D6{"Gửi ACTIVE và chỗ để xe<br/>đã xếp cho xe ACTIVE khác?"}
     D6 -- "Có" --> X6("409 DUPLICATE"):::err
-    D6 -- "Không" --> D7{"Chuyển trạng thái hợp lệ?<br/>PENDING → ACTIVE / REJECTED / CANCELLED<br/>ACTIVE → CANCELLED"}
+    D6 -- "Không" --> D8{"Xe đang ACTIVE và<br/>gửi lại ACTIVE?"}
+    D8 -- "Có" --> B6["Chỉ đổi chỗ để xe (để trống là bỏ xếp chỗ),<br/>giữ nguyên người duyệt"]:::be
+    B6 --> B7["Thông báo cho hộ: Đổi chỗ để xe"]:::be
+    B7 --> E
+    D8 -- "Không" --> D7{"Chuyển trạng thái hợp lệ?<br/>PENDING → ACTIVE / REJECTED / CANCELLED<br/>ACTIVE → CANCELLED"}
     D7 -- "Không" --> X7("422 INVALID_STATUS_TRANSITION"):::err
     D7 -- "Có" --> B4["Cập nhật trạng thái, chỗ để xe,<br/>người duyệt và thời điểm duyệt"]:::be
     B4 --> B5["Thông báo cho hộ: đã duyệt / từ chối / ngừng gửi"]:::be

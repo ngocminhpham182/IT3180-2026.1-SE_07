@@ -1,7 +1,7 @@
 @startuml CP01_Component
 !include _style.iuml
 skinparam componentStyle uml2
-title Sơ đồ thành phần (Component Diagram) – BlueMoon (sprint_1 @355c6ef)
+title Sơ đồ thành phần (Component Diagram) – BlueMoon (sprint_1 @b638120)
 package "Frontend – React 18 + Vite 6 (frontend2/)" {
   component "UI Pages\n(41 trang nghiệp vụ: Hộ, Nhân khẩu, Kỳ thu, Thu tiền,\nCông nợ, Vận động, Thông báo, Góp ý, Sửa chữa,\nGửi xe, Báo cáo…)" as Pages
   component "Role Dashboards\n(BQT, Kế toán, Cư dân, CQCN)" as Dash
@@ -31,7 +31,7 @@ package "Backend – Spring Boot 4.1 / Java 25 (backend/)" {
     component "Thông báo, góp ý & sửa chữa\n(Notification, BillingNotification,\nMeNotification, Feedback, MeFeedback,\nRepairRequest, MeRepairRequest)" as C5
     component "Báo cáo\n(Dashboard, FeeReport, AuthorityReport)" as C6
   }
-  component "Domain Services (35)" as Svc
+  component "Domain Services (36)" as Svc
   component "Export Engine\n(Apache POI XLSX/DOCX,\nOpenPDF + font DejaVu)" as Exp
   component "Notification Channel\n(InAppNotificationChannel)" as Ch
   component "Scheduler\n(MonthlyAutoBillingScheduler)" as Sch
@@ -57,7 +57,7 @@ package "Backend – Spring Boot 4.1 / Java 25 (backend/)" {
   Sch --> Svc
   Svc ..> Err : exception
 }
-database "PostgreSQL 17\n(28 bảng)" as DB
+database "PostgreSQL 17\n(29 bảng)" as DB
 Api --> Nginx : HTTP/JSON /api/v1/…\nAuthorization: Bearer JWT
 Nginx --> REST : HTTP :8080 (bỏ tiền tố /api/v1 hoặc /api)
 Repo --> DB : JDBC

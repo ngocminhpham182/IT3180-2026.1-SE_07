@@ -1,6 +1,6 @@
 @startuml CL00_DomainModel
 !include _style.iuml
-title Sơ đồ lớp mô hình miền (Domain Model) – BlueMoon, cập nhật theo mã nguồn sprint_1 @355c6ef
+title Sơ đồ lớp mô hình miền (Domain Model) – BlueMoon, cập nhật theo mã nguồn sprint_1 @b638120
 left to right direction
 
 package "Tài khoản" {
@@ -249,6 +249,13 @@ package "Sửa chữa & gửi xe" {
     note: String
     changedAt: Instant
   }
+  class RepairAttachment <<bảng repair_attachment>> {
+    fileName: String
+    contentType: image/jpeg | image/png | image/webp
+    sizeBytes: long
+    content: byte[]
+    createdAt: Instant
+  }
   class Vehicle <<bảng vehicle>> {
     vehicleType: MOTORBIKE | CAR | BICYCLE
     licensePlate: String
@@ -314,8 +321,12 @@ RepairRequest "0..*" --> "1" Household : hộ của người gửi
 RepairRequest "0..*" --> "0..1" Resident : resident_id
 RepairRequest "0..*" --> "1" AppUser : người gửi (created_by)
 RepairRequestHistory "0..*" --> "1" AppUser : changed_by
+RepairRequest "0..1" o-- "0..5" RepairAttachment : ảnh đính kèm >
+RepairAttachment "0..*" --> "1" Household : hộ của người tải
+RepairAttachment "0..*" --> "1" AppUser : uploaded_by
 Vehicle "0..*" --> "1" Household : đăng ký cho hộ
 Vehicle "0..*" --> "1" AppUser : requested_by
 Vehicle "0..*" --> "0..1" AppUser : duyệt bởi (reviewed_by)
 Vehicle "0..*" ..> "0..1" UtilityRate : mức phí tháng\n(PARKING_MOTORBIKE / CAR / BICYCLE)
+Vehicle "0..*" ..> "0..*" UtilityCharge : xe ACTIVE của hộ\n→ khoản thu hộ gửi xe của kỳ
 @enduml

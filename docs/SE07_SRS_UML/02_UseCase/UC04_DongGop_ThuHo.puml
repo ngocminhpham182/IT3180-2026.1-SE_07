@@ -5,6 +5,7 @@ left to right direction
 actor "Ban quản trị" as BQT
 actor "Kế toán" as KT
 actor "Cư dân" as CD
+actor "Bộ lập lịch" as TM <<system>>
 rectangle BlueMoon {
   usecase "UC26 Quản lý đợt vận động" as UC26
   usecase "Mở / đóng đợt" as U261
@@ -17,7 +18,8 @@ rectangle BlueMoon {
   usecase "UC44 Đăng ký gửi xe,\nxem phương tiện của hộ" as UC44
   usecase "Hủy đăng ký / ngừng gửi xe" as U441
   usecase "UC45 Duyệt, quản lý\nđăng ký gửi xe" as UC45
-  usecase "Xếp chỗ để xe" as U451
+  usecase "Xếp / đổi chỗ để xe" as U451
+  usecase "Lập phí gửi xe của kỳ\ntừ xe đang gửi" as U452
 }
 BQT --> UC26
 KT --> UC26 : xem
@@ -38,11 +40,15 @@ BQT --> UC45
 KT --> UC45
 U441 .> UC44 : <<extend>>
 U451 .> UC45 : <<extend>>
+U452 .> UC45 : <<extend>>
+TM --> U452 : đầu tháng
+U452 ..> UC29 : <<include>>\n(lấy đơn giá gửi xe)
 UC44 ..> UC29 : <<include>>\n(lấy biểu phí gửi xe)
 note right of UC45
   Hộ nhận thông báo khi đăng ký được
-  duyệt / từ chối / ngừng.
-  Chưa tự động đưa phí gửi xe
-  vào kỳ thu (US-28)
+  duyệt / từ chối / ngừng / đổi chỗ.
+  Phí gửi xe của xe ACTIVE được lập
+  thành khoản thu hộ của kỳ (US-28):
+  nút ở trang thu hộ và tác vụ đầu tháng
 end note
 @enduml

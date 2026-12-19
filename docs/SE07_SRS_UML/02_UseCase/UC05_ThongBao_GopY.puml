@@ -20,6 +20,7 @@ rectangle BlueMoon {
   usecase "Đổi trạng thái" as U372
   usecase "Thống kê góp ý" as U373
   usecase "UC42 Gửi, theo dõi\nyêu cầu sửa chữa" as UC42
+  usecase "Tải ảnh sự cố\n(tối đa 5 ảnh)" as U421
   usecase "UC43 Xử lý yêu cầu sửa chữa" as UC43
   usecase "Đổi trạng thái,\nghi lịch sử" as U431
 }
@@ -44,8 +45,14 @@ U372 .> UC37 : <<extend>>
 U373 .> UC37 : <<extend>>
 UC37 ..> DISP : <<include>>\n(báo cho người gửi)
 CD --> UC42
+U421 .> UC42 : <<extend>>
 BQT --> UC43
 KT --> UC43
 U431 .> UC43 : <<extend>>
 UC43 ..> DISP : <<include>>\n(báo cho hộ người gửi)
+note right of UC42
+  Mọi tài khoản cư dân cùng hộ
+  xem được yêu cầu và ảnh của hộ;
+  hộ khác bị từ chối (403)
+end note
 @enduml

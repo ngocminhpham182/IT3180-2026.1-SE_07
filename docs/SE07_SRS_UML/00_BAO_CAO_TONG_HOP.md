@@ -1,6 +1,6 @@
 # Báo cáo tổng hợp: rà soát tài liệu, SRS và UML – BlueMoon (SE_07)
 
-Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu cầu và sơ đồ UML (API contract và Figma Sprint 2 được làm ở hai luồng việc riêng). Cập nhật 19/12/2026 theo commit 355c6ef, xem mục 7.
+Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu cầu và sơ đồ UML (API contract và Figma Sprint 2 được làm ở hai luồng việc riêng). Cập nhật 19/12/2026 theo commit 355c6ef, xem mục 7; cập nhật tiếp theo commit b638120, xem mục 8.
 
 ## 1. Cách làm
 
@@ -20,12 +20,12 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 | 3 | Client wishlist | Gộp thành CW01–CW24; sửa ánh xạ RAW sai (US-11 không tồn tại, RAW-021/022 gán nhầm US-04...) | `01_Requirements/03_Client_Wishlist.md`, sheet "3", "3b" |
 | 4 | User story | 34 US (thêm US-38 Quản lý căn hộ); thống nhất độ ưu tiên giữa sheet US và backlog; sửa mô tả cho khớp code; ghi trạng thái thực tế | `01_Requirements/04_User_Stories_Acceptance_Criteria.md`, sheet "5" |
 | 5 | Acceptance criteria | Kiểm chứng 137 AC gốc với code: sửa 17, thêm 9, tổng 146 (bản 18/12 có 15 AC chưa đáp ứng: US-07 AC4 và 14 AC của US-30, 31, 32; sau commit 355c6ef cả 15 AC đã đáp ứng, không còn AC nào chưa đáp ứng, còn 2 AC đáp ứng một phần); mỗi AC có cột "Kiểm chứng" và bằng chứng (API / service) | cùng file trên, sheet "6" |
-| 6 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 bị thiếu; cập nhật trạng thái (bản gốc ghi tất cả "Chưa bắt đầu"); thêm 8 hạng mục kỹ thuật BL-01..08 cho Sprint 3; cập nhật 19/12: BL-01, US-30, US-32 hoàn thành, US-28, US-31 hoàn thành một phần | `01_Requirements/05_Product_Backlog.md`, sheet "7" |
+| 6 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 bị thiếu; cập nhật trạng thái (bản gốc ghi tất cả "Chưa bắt đầu"); thêm 8 hạng mục kỹ thuật BL-01..08 cho Sprint 3; cập nhật 19/12: BL-01, US-30, US-32 hoàn thành, US-28, US-31 hoàn thành một phần; sau commit b638120 US-28, US-31 hoàn thành | `01_Requirements/05_Product_Backlog.md`, sheet "7" |
 | 7 | NFR | Chuẩn hóa 27 NFR; sửa dòng ghi MySQL / ứng dụng desktop thành PostgreSQL / web; đánh giá mức đáp ứng | `01_Requirements/06_NFR.md`, sheet "8" |
 | 8 | Nhật ký thay đổi | Liệt kê mọi chỗ đã sửa so với bản gốc | `01_Requirements/07_Nhat_ky_thay_doi.md`, sheet "9" |
 | 9 | Use case diagram | Vẽ lại: 1 sơ đồ tổng quan + 6 sơ đồ phân hệ, 45 use case (41 ở bản 18/12, thêm UC42–UC45 cho sửa chữa, gửi xe), đủ 4 vai trò + Bộ lập lịch (bản Astah cũ thiếu Cơ quan chức năng và toàn bộ Sprint 2) | `02_UseCase/` |
 | 10 | Use case specification | Đặc tả 45 use case: tác nhân, tiền / hậu điều kiện, luồng chính, luồng ngoại lệ kèm mã lỗi thật, quy tắc nghiệp vụ, sơ đồ liên quan | `07_UseCase_Spec/DacTa_UseCase.docx` |
-| 11 | Class diagram | Mô hình miền + 10 sơ đồ lớp theo phân hệ CL01–CL10 (bản cũ chỉ có Sprint 1); hệ thống có 28 bảng (25 ở bản 18/12, thêm repair_request, repair_request_history, vehicle ở CL10) | `03_Class/` |
+| 11 | Class diagram | Mô hình miền + 10 sơ đồ lớp theo phân hệ CL01–CL10 (bản cũ chỉ có Sprint 1); hệ thống có 29 bảng (25 ở bản 18/12, thêm repair_request, repair_request_history, vehicle ở commit 355c6ef và repair_attachment ở commit b638120, đều ở CL10) | `03_Class/` |
 | 12 | Component diagram | Vẽ lại theo cấu trúc thật của frontend2 và backend | `04_Component_Deployment/CP01_Component.png` |
 | 13 | Deployment diagram | Vẽ lại theo Docker Compose (nginx :3000, backend :8080, PostgreSQL 17); bản cũ ghi cổng 5173 của môi trường dev | `04_Component_Deployment/DP01_Deployment.png` |
 | 14 | Activity diagram | Giữ 9.1–9.19, sửa 9.1 (sau đăng nhập về dashboard `/`) và 9.6 (hộ chọn căn hộ từ danh mục); thêm 18 sơ đồ Sprint 2 (9.20–9.37); thêm 9.38 (yêu cầu sửa chữa), 9.39 (đăng ký gửi xe) | `05_Activity/` (40 PNG) |
@@ -52,7 +52,7 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 | 4 | UC05 luồng 5a, 5b (422 SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED): trước đây kiểm tra "tự khóa / tự gỡ quyền / tự đặt lại mật khẩu của chính mình" so sánh username với getName() trong khi principal là AppUser nên không bao giờ đúng | Đã sửa ở commit c30a7fb: UserService lấy username từ AppUser, có test đơn vị (BL-08) |
 | 5 | Chưa khóa tài khoản sau nhiều lần đăng nhập sai (NFR-07) | Thêm bộ đếm |
 | 6 | Chưa có audit log chung, chưa có script sao lưu CSDL | Bổ sung Sprint 3 |
-| 7 | US-30, US-32 và phần danh mục phương tiện của US-28, phần gửi / theo dõi của US-31 đã làm ở commit 355c6ef. Còn lại: US-28 chưa tự động đưa phí gửi xe hằng tháng vào kỳ thu (vẫn nhập qua thu hộ US-29); US-31 chưa tải được ảnh đính kèm | Sinh khoản thu hộ gửi xe từ danh sách xe ACTIVE khi lập kỳ thu (v2.0); thêm tải ảnh đính kèm cùng BL-03 |
+| 7 | US-30, US-32 và phần danh mục phương tiện của US-28, phần gửi / theo dõi của US-31 đã làm ở commit 355c6ef; tự động tính phí gửi xe (US-28) và tải ảnh đính kèm yêu cầu sửa chữa (US-31) đã làm ở commit b638120. Còn lại: thông báo thu phí tự động đầu tháng gửi trước khi phí gửi xe được thêm vào kỳ; BQT / Kế toán không đăng ký xe thay hộ; hộ không còn xe đang gửi thì khoản gửi xe đã lập trong kỳ không tự xóa; US-28 chưa có AC; ảnh tải lên mà không gửi kèm yêu cầu chưa có tác vụ dọn | Lập phí gửi xe trước khi gửi thông báo trong tác vụ đầu tháng; cho BQT / Kế toán đăng ký xe thay hộ; viết AC cho US-28; thêm tác vụ dọn ảnh chưa dùng |
 | 8 | Cư dân muốn xem công khai thu chi quỹ (góp ý của nhóm SE_04) | Ngoài phạm vi v1.0 |
 | 9 | UC01 luồng 6a: trước đây frontend không nhắc, không bắt buộc đổi mật khẩu khi cờ mustChangePassword bật; API vẫn không chặn thao tác khi cờ còn bật | Đã sửa ở commit c30a7fb: frontend chuyển người dùng về tab Đổi mật khẩu cho tới khi đổi xong (BL-07) |
 
@@ -81,5 +81,23 @@ Commit 355c6ef thêm ba nhóm chức năng mà bản 18/12/2026 còn ghi là ch�
 
 - Thống kê AC sau cập nhật: tổng 146 (142 đáp ứng, 2 đáp ứng sau khi sửa AC, 2 đáp ứng một phần, 0 chưa đáp ứng).
 - Khác với user story: US-30, US-32 nêu Ban quản trị là người xử lý; mã nguồn cho cả Ban quản trị và Kế toán (quyết định của product owner). Tài liệu ghi theo mã nguồn và nêu rõ điểm khác.
-- Khoảng trống còn lại của các chức năng này: tự động tính phí gửi xe hằng tháng (US-28), tải ảnh đính kèm yêu cầu sửa chữa (US-31); ngoài ra US-22 vẫn chưa làm.
+- Khoảng trống còn lại của các chức năng này tại commit 355c6ef: tự động tính phí gửi xe hằng tháng (US-28), tải ảnh đính kèm yêu cầu sửa chữa (US-31), cả hai đã làm ở commit b638120 (mục 8); ngoài ra US-22 vẫn chưa làm.
 - Ảnh sơ đồ đã xuất lại ngày 19/12/2026 từ mã nguồn đã sửa: `UC00_TongQuan.png`, `UC01_TaiKhoan.png`, `UC02_CuTru.png`, `UC04_DongGop_ThuHo.png`, `UC05_ThongBao_GopY.png`, `CL00_DomainModel.png`, `CL04_DeNghiCuDan.png`, `CL10_SuaChua_GuiXe.png` (mới), `CP01_Component.png`, AD 9.35, 9.38, 9.39 và SD 10.35, 10.39, 10.40.
+
+## 8. Cập nhật 19/12/2026, lần 2 (commit b638120)
+
+Commit b638120 làm nốt hai phần mà mục 7 còn ghi là khoảng trống và sửa ba điểm liên quan. Mã nguồn sau commit: 36 controller (không đổi), 36 service (trước 35, thêm ParkingBillingService), 141 endpoint (trước 137), 29 bảng dữ liệu (trước 28, thêm repair_attachment).
+
+| # | Chức năng | Kết quả trong mã nguồn | Tài liệu đã cập nhật |
+|---|---|---|---|
+| 1 | Tự động tính phí gửi xe (US-28) | Với mỗi loại xe có đơn giá gửi xe đang bật (nhập theo số lượng), hệ thống đếm xe ACTIVE của từng hộ đang hoạt động và lập khoản thu hộ, khoản phải thu của kỳ: nút “Lấy từ đăng ký gửi xe” ở `/thu-ho` (BQT, Kế toán) và tác vụ đầu tháng sau khi lập danh sách phải thu. Chạy lại không sinh trùng; khoản đã có tiền nộp không bị sửa. US-28 hoàn thành | US-28; UC45, UC29, UC30; AD 9.37, 9.39; SD 10.37, 10.40; CL10 |
+| 2 | Ảnh đính kèm yêu cầu sửa chữa (US-31) | Cư dân tải ảnh JPG / PNG / WEBP (kiểm tra theo nội dung tệp), mỗi ảnh tối đa 5 MB, tối đa 5 ảnh một yêu cầu; ảnh lưu ở bảng repair_attachment và hiển thị ở trang chi tiết của cư dân, BQT, Kế toán. US-31 hoàn thành | US-31; UC42, UC43; AD 9.38; SD 10.39; CL00, CL10 |
+| 3 | Xem yêu cầu sửa chữa theo hộ | Mọi tài khoản cư dân cùng hộ xem được yêu cầu và ảnh của hộ (trước đó chỉ người gửi); hộ khác nhận 403 | US-31 (ghi chú AC4); UC42; AD 9.38; SD 10.39 |
+| 4 | Đổi chỗ để xe sau khi duyệt | BQT / Kế toán đổi hoặc bỏ chỗ để xe của xe đang ACTIVE, hộ nhận thông báo; trên PostgreSQL có chỉ mục duy nhất uq_vehicle_slot_active cho chỗ để xe của xe ACTIVE | UC45; AD 9.39; SD 10.40 |
+| 5 | Cư dân tự ngừng gửi xe | Không còn ghi đè người duyệt, thời điểm duyệt, ghi chú duyệt | UC44; AD 9.39; SD 10.40 |
+
+- Thống kê AC không đổi: tổng 146 (142 đáp ứng, 2 đáp ứng sau khi sửa AC, 2 đáp ứng một phần, 0 chưa đáp ứng). US-28 vẫn chưa có AC; không sửa lời AC nào.
+- Kiểm chứng: test tích hợp `us28_parkingBillingAndSlotChange`, `us31_attachmentsAndHouseholdVisibility` chạy trên H2 chế độ PostgreSQL; chưa kiểm chứng trên PostgreSQL thật (chỉ mục uq_vehicle_slot_active chỉ tạo trên PostgreSQL) và chưa kiểm thử trên trình duyệt.
+- Khác với user story: US-31 AC4 ghi “sự cố do người khác gửi” bị từ chối; mã nguồn từ chối theo hộ, người cùng hộ xem được. Tài liệu ghi theo mã nguồn và nêu rõ điểm khác.
+- Hạn chế còn lại: thông báo thu phí tự động đầu tháng được gửi trước khi phí gửi xe được thêm vào kỳ; BQT / Kế toán không đăng ký xe thay hộ; hộ không còn xe đang gửi thì khoản gửi xe đã lập trong kỳ không tự xóa; US-28 chưa có AC. US-22 và ảnh đính kèm góp ý (US-33, BL-03) vẫn chưa làm.
+- Nguồn sơ đồ đã sửa, ảnh đã xuất lại ngày 19/12/2026: `UC04_DongGop_ThuHo.puml`, `UC05_ThongBao_GopY.puml`, `CL00_DomainModel.puml`, `CL10_SuaChua_GuiXe.puml`, `CP01_Component.puml`, AD 9.37, 9.38, 9.39 và SD 10.37, 10.39, 10.40.
