@@ -43,6 +43,8 @@ describe("sidebar theo vai trò", () => {
     expect(labels(["BQT"], "TƯƠNG TÁC CƯ DÂN")).toEqual([
       "Thông báo đã gửi",
       "Quản lý góp ý & đánh giá",
+      "Yêu cầu sửa chữa",
+      "Đăng ký gửi xe",
     ]);
     expect(sidebarSubtitle(["BQT"])).toBe("QUẢN LÝ CHUNG CƯ");
   });

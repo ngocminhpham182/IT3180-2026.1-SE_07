@@ -10,6 +10,7 @@ import {
   Bell,
   Building2,
   CalendarDays,
+  Car,
   ChartColumn,
   ChartPie,
   ChevronDown,
@@ -39,6 +40,7 @@ import {
   UserRound,
   UsersRound,
   Wallet,
+  Wrench,
   X,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
@@ -80,6 +82,8 @@ const ICONS = {
   qr: QrCode,
   bell: Bell,
   feedback: MessageSquareText,
+  repair: Wrench,
+  vehicle: Car,
   lookup: FileSearch,
   movement: Shuffle,
   profile: UserRound,

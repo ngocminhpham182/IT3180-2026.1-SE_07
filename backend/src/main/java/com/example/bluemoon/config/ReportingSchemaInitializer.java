@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Tạo schema cho US-29, 33, 34, 35, 36, 37 (API contract mục 3) lúc khởi động, theo kiểu
+ * Tạo schema cho US-28, 29, 30, 31, 32, 33, 34, 35, 36, 37 (API contract mục 3) lúc khởi động, theo kiểu
  * {@code IF NOT EXISTS} nên chạy lại nhiều lần vẫn an toàn và không sửa bảng đã có.
  * <p>
  * Ngoài các bảng mới của 6 User Story này, lớp còn bảo đảm sự tồn tại của các cấu trúc
@@ -194,6 +194,68 @@ public class ReportingSchemaInitializer implements ApplicationRunner {
             """,
             "CREATE INDEX IF NOT EXISTS idx_feedback_response ON feedback_response (feedback_id, created_at)",
 
+            // ----- US-31, US-32: yêu cầu sửa chữa / sự cố kỹ thuật -----
+            """
+            CREATE TABLE IF NOT EXISTS repair_request (
+                id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                code             VARCHAR(40)   NOT NULL UNIQUE,
+                created_by       BIGINT        NOT NULL REFERENCES app_user (id) ON DELETE RESTRICT,
+                household_id     BIGINT        NOT NULL REFERENCES household (id) ON DELETE RESTRICT,
+                resident_id      BIGINT        REFERENCES resident (id) ON DELETE RESTRICT,
+                category         VARCHAR(20)   NOT NULL
+                                 CHECK (category IN ('ELECTRICITY','WATER','ELEVATOR','STRUCTURE','EQUIPMENT','OTHER')),
+                title            VARCHAR(200)  NOT NULL,
+                description      TEXT          NOT NULL CHECK (TRIM(description) <> ''),
+                location         VARCHAR(200)  NOT NULL,
+                occurred_at      TIMESTAMP WITH TIME ZONE,
+                attachment_urls  JSONB         NOT NULL DEFAULT '[]',
+                status           VARCHAR(20)   NOT NULL DEFAULT 'NEW'
+                                 CHECK (status IN ('NEW','IN_PROGRESS','DONE','REJECTED')),
+                resolved_at      TIMESTAMP WITH TIME ZONE,
+                created_at       TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at       TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """,
+            "CREATE INDEX IF NOT EXISTS idx_repair_creator ON repair_request (created_by, created_at DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_repair_status ON repair_request (status, created_at DESC)",
+            """
+            CREATE TABLE IF NOT EXISTS repair_request_history (
+                id                 BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                repair_request_id  BIGINT       NOT NULL REFERENCES repair_request (id) ON DELETE CASCADE,
+                from_status        VARCHAR(20),
+                to_status          VARCHAR(20)  NOT NULL,
+                note               VARCHAR(1000),
+                changed_by         BIGINT       NOT NULL REFERENCES app_user (id) ON DELETE RESTRICT,
+                changed_at         TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """,
+            "CREATE INDEX IF NOT EXISTS idx_repair_history ON repair_request_history (repair_request_id, changed_at)",
+
+            // ----- US-28, US-30: phương tiện đăng ký gửi -----
+            """
+            CREATE TABLE IF NOT EXISTS vehicle (
+                id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                household_id   BIGINT       NOT NULL REFERENCES household (id) ON DELETE RESTRICT,
+                vehicle_type   VARCHAR(20)  NOT NULL CHECK (vehicle_type IN ('MOTORBIKE','CAR','BICYCLE')),
+                license_plate  VARCHAR(20),
+                brand          VARCHAR(100),
+                color          VARCHAR(50),
+                note           VARCHAR(500),
+                parking_slot   VARCHAR(30),
+                status         VARCHAR(20)  NOT NULL DEFAULT 'PENDING'
+                               CHECK (status IN ('PENDING','ACTIVE','REJECTED','CANCELLED')),
+                review_note    VARCHAR(500),
+                requested_by   BIGINT       NOT NULL REFERENCES app_user (id) ON DELETE RESTRICT,
+                reviewed_by    BIGINT       REFERENCES app_user (id) ON DELETE RESTRICT,
+                reviewed_at    TIMESTAMP WITH TIME ZONE,
+                created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CHECK (vehicle_type = 'BICYCLE' OR license_plate IS NOT NULL)
+            )
+            """,
+            "CREATE INDEX IF NOT EXISTS idx_vehicle_household ON vehicle (household_id, status)",
+            "CREATE INDEX IF NOT EXISTS idx_vehicle_plate ON vehicle (license_plate)",
+
             // ----- US-34, US-35: index phục vụ tổng hợp -----
             "CREATE INDEX IF NOT EXISTS idx_billing_period_start ON billing_period (start_date)",
             "CREATE INDEX IF NOT EXISTS idx_receivable_period_status ON receivable (billing_period_id, payment_status)",
@@ -249,6 +311,8 @@ public class ReportingSchemaInitializer implements ApplicationRunner {
     private static final List<String> POSTGRES_ONLY = List.of(
             "CREATE INDEX IF NOT EXISTS idx_receivable_due_date ON receivable (due_date) WHERE payment_status <> 'PAID'",
             "CREATE INDEX IF NOT EXISTS idx_access_log_personal ON report_access_log (accessed_at DESC) WHERE detail_level = 'PERSONAL'",
+            // Một biển số chỉ có tối đa một đăng ký đang chờ duyệt hoặc đang gửi (US-30 AC2).
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_vehicle_plate_live ON vehicle (license_plate) WHERE status IN ('PENDING','ACTIVE')",
             """
             CREATE OR REPLACE FUNCTION trg_feedback_immutable() RETURNS trigger AS $$
             BEGIN

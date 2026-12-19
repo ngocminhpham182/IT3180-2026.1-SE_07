@@ -48,6 +48,8 @@ const MENUS = {
       items: [
         item("/thong-bao-da-gui", "Thông báo đã gửi", "sent"),
         item("/quan-ly-gop-y", "Quản lý góp ý & đánh giá", "feedbackAdmin"),
+        item("/quan-ly-sua-chua", "Yêu cầu sửa chữa", "repair"),
+        item("/quan-ly-gui-xe", "Đăng ký gửi xe", "vehicle"),
       ],
     },
     {
@@ -76,6 +78,8 @@ const MENUS = {
       items: [
         item("/thong-bao", "Thông báo", "bell", { badge: "unread" }),
         item("/gop-y", "Góp ý & đánh giá", "feedback"),
+        item("/sua-chua", "Yêu cầu sửa chữa", "repair"),
+        item("/gui-xe", "Gửi xe", "vehicle"),
       ],
     },
   ],
@@ -116,7 +120,11 @@ const MENUS = {
     },
     {
       title: "TƯƠNG TÁC CƯ DÂN",
-      items: [item("/thong-bao-da-gui", "Thông báo đã gửi", "sent")],
+      items: [
+        item("/thong-bao-da-gui", "Thông báo đã gửi", "sent"),
+        item("/quan-ly-sua-chua", "Yêu cầu sửa chữa", "repair"),
+        item("/quan-ly-gui-xe", "Đăng ký gửi xe", "vehicle"),
+      ],
     },
   ],
   // AUTHORITY chỉ có các trang tra cứu/báo cáo đã mở cho vai trò này; không có

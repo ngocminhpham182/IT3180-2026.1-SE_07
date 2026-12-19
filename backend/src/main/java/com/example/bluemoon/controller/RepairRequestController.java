@@ -1,0 +1,57 @@
+package com.example.bluemoon.controller;
+
+import com.example.bluemoon.dto.PageResponse;
+import com.example.bluemoon.dto.RepairStatusRequest;
+import com.example.bluemoon.model.AppUser;
+import com.example.bluemoon.model.enums.RepairCategory;
+import com.example.bluemoon.model.enums.RepairStatus;
+import com.example.bluemoon.response.ApiResponse;
+import com.example.bluemoon.service.RepairRequestService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+/** US-32: Ban quản trị / Kế toán tiếp nhận và cập nhật tiến độ xử lý yêu cầu sửa chữa. */
+@CrossOrigin
+@RestController
+@RequestMapping("/repair-requests")
+@RequiredArgsConstructor
+public class RepairRequestController {
+
+    private final RepairRequestService repairRequestService;
+
+    @GetMapping
+    public ApiResponse<PageResponse<Map<String, Object>>> list(
+            @RequestParam(required = false) RepairStatus status,
+            @RequestParam(required = false) RepairCategory category,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        return ApiResponse.success(
+                "Lấy danh sách yêu cầu sửa chữa thành công",
+                repairRequestService.listAll(status, category, keyword, page, size)
+        );
+    }
+
+    @GetMapping("/{id:[0-9]+}")
+    public ApiResponse<Map<String, Object>> get(@PathVariable Long id) {
+        return ApiResponse.success(
+                "Lấy chi tiết yêu cầu sửa chữa thành công", repairRequestService.getForStaff(id));
+    }
+
+    @PatchMapping("/{id:[0-9]+}/status")
+    public ApiResponse<Map<String, Object>> updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody RepairStatusRequest request,
+            @AuthenticationPrincipal AppUser currentUser
+    ) {
+        return ApiResponse.success(
+                "Đã cập nhật trạng thái yêu cầu sửa chữa",
+                repairRequestService.updateStatus(id, request, currentUser)
+        );
+    }
+}

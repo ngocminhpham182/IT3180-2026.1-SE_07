@@ -22,6 +22,12 @@ export const canViewFeeReports = canReadResidents;
 // US-33: chỉ cư dân gửi góp ý & đánh giá; BQT xem toàn bộ và phản hồi.
 export const canSendFeedback = isResident;
 export const canManageFeedback = canManage;
+// US-31/32: cư dân gửi yêu cầu sửa chữa; BQT và Kế toán tiếp nhận, cập nhật tiến độ.
+export const canSendRepairRequests = isResident;
+export const canManageRepairRequests = canReadResidents;
+// US-28/30: cư dân đăng ký gửi xe; BQT và Kế toán duyệt, xếp chỗ.
+export const canRegisterVehicles = isResident;
+export const canManageVehicles = canReadResidents;
 // US-36: BQT lập/hủy biên bản giao nhận; Kế toán xem thống kê và xuất file.
 export const canViewDonationStatistics = canReadResidents;
 export const canManageHandovers = canManage;

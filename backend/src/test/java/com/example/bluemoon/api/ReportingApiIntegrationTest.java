@@ -866,4 +866,243 @@ class ReportingApiIntegrationTest {
                 VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, campaignId, householdId, donor, amount, date, userId);
     }
+
+    // =====================================================================
+    // US-31, US-32: yêu cầu sửa chữa
+    // =====================================================================
+
+    @Test
+    @Order(70)
+    void us31_us32_repairRequestLifecycle() throws Exception {
+        secondResidentUser();
+        String body = """
+                {"category": "WATER", "title": "Rò nước trần nhà", "description": "Trần nhà tắm bị thấm, nhỏ nước",
+                 "location": "Nhà tắm căn A101", "occurredAt": "2020-01-15T08:30:00"}
+                """;
+        mvc.perform(post("/me/repair-requests").with(as("resident"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.code", startsWith("SC-")))
+                .andExpect(jsonPath("$.data.status").value("NEW"))
+                .andExpect(jsonPath("$.data.sender.household.householdCode").value("H001"))
+                .andExpect(jsonPath("$.data.occurredAt", notNullValue()))
+                .andExpect(jsonPath("$.data.history", hasSize(1)));
+        long repairId = id("SELECT id FROM repair_request");
+
+        // US-31 AC3: thiếu mô tả / vị trí.
+        mvc.perform(post("/me/repair-requests").with(as("resident")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category\": \"WATER\", \"description\": \"  \", \"location\": \"A101\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.description").exists());
+        mvc.perform(post("/me/repair-requests").with(as("resident")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category\": \"WATER\", \"description\": \"Hỏng vòi\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.location").exists());
+
+        // Phân quyền: chỉ cư dân gửi; chỉ BQT / Kế toán xem toàn bộ và đổi trạng thái (US-32 AC4).
+        for (String other : List.of("bqt", "accountant", "authority")) {
+            mvc.perform(post("/me/repair-requests").with(as(other))
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/repair-requests").with(as("resident"))).andExpect(status().isForbidden());
+        mvc.perform(get("/repair-requests").with(as("authority"))).andExpect(status().isForbidden());
+        mvc.perform(patch("/repair-requests/" + repairId + "/status").with(as("resident"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"DONE\"}"))
+                .andExpect(status().isForbidden());
+
+        // US-31 AC4: cư dân khác không xem được yêu cầu của người gửi.
+        mvc.perform(get("/me/repair-requests/" + repairId).with(as("resident2")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/me/repair-requests").with(as("resident2")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(0));
+        mvc.perform(get("/me/repair-requests").with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1));
+
+        mvc.perform(get("/repair-requests").param("keyword", "trần nhà").with(as("accountant")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].sender.fullName").value("Nguyễn Văn An"));
+        mvc.perform(get("/repair-requests/" + repairId).with(as("bqt")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.description").value("Trần nhà tắm bị thấm, nhỏ nước"));
+
+        mvc.perform(patch("/repair-requests/" + repairId + "/status").with(as("accountant"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"IN_PROGRESS\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("IN_PROGRESS"));
+        mvc.perform(patch("/repair-requests/" + repairId + "/status").with(as("bqt"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"REJECTED\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.note").exists());
+        mvc.perform(patch("/repair-requests/" + repairId + "/status").with(as("bqt"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"DONE\", \"note\": \"Đã thay ống nước\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.resolvedAt", notNullValue()));
+        // US-32 AC3: đã xong thì không quay về Mới.
+        mvc.perform(patch("/repair-requests/" + repairId + "/status").with(as("bqt"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"NEW\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+
+        // US-31 AC2, US-32 AC5: cư dân thấy trạng thái mới và lịch sử từng lần đổi.
+        mvc.perform(get("/me/repair-requests/" + repairId).with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("DONE"))
+                .andExpect(jsonPath("$.data.history", hasSize(3)))
+                .andExpect(jsonPath("$.data.history[1].changedByName").value("Trần Thị Kế Toán"))
+                .andExpect(jsonPath("$.data.history[2].note").value("Đã thay ống nước"));
+        assertThat(count("SELECT COUNT(*) FROM household_notification WHERE household_id = " + household1
+                + " AND title LIKE 'Cập nhật yêu cầu sửa chữa SC-%'")).isEqualTo(2L);
+    }
+
+    // =====================================================================
+    // US-30 (và danh mục phương tiện của US-28): đăng ký gửi xe
+    // =====================================================================
+
+    @Test
+    @Order(71)
+    void us30_vehicleRegistrationLifecycle() throws Exception {
+        secondResidentUser();
+        jdbc.update("""
+                INSERT INTO utility_rate (service_type, fee_category_id, input_mode, pricing_model, unit_price,
+                                          unit_label, vat_rate, is_active, updated_at)
+                VALUES ('PARKING_MOTORBIKE', ?, 'QUANTITY', 'FLAT', 70000, 'xe', 0, TRUE, CURRENT_TIMESTAMP)
+                """, electricityFee);
+        String body = "{\"vehicleType\": \"MOTORBIKE\", \"licensePlate\": \"29a1-123.45\", \"brand\": \"Honda\"}";
+
+        mvc.perform(post("/me/vehicles").with(as("resident")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.status").value("PENDING"))
+                .andExpect(jsonPath("$.data.licensePlate").value("29A1-123.45"))
+                .andExpect(jsonPath("$.data.monthlyFee").value(70000));
+        long vehicleId = id("SELECT id FROM vehicle");
+
+        // US-30 AC2: thiếu loại xe, thiếu biển số, biển số trùng.
+        mvc.perform(post("/me/vehicles").with(as("resident")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"licensePlate\": \"30B-111.11\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.vehicleType").exists());
+        mvc.perform(post("/me/vehicles").with(as("resident")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"vehicleType\": \"CAR\", \"licensePlate\": \"  \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.licensePlate").exists());
+        mvc.perform(post("/me/vehicles").with(as("resident2")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"vehicleType\": \"MOTORBIKE\", \"licensePlate\": \"29A1 - 123.45\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errors.licensePlate").exists());
+
+        // Phân quyền và US-30 AC3: hộ khác không thấy, không thao tác được trên xe của hộ này.
+        mvc.perform(post("/me/vehicles").with(as("bqt")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/vehicles").with(as("resident"))).andExpect(status().isForbidden());
+        mvc.perform(get("/vehicles").with(as("authority"))).andExpect(status().isForbidden());
+        mvc.perform(get("/me/vehicles").with(as("resident2")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.vehicles", hasSize(0)));
+        mvc.perform(post("/me/vehicles/" + vehicleId + "/cancel").with(as("resident2")))
+                .andExpect(status().isForbidden());
+
+        // US-30 AC4: chờ duyệt thì chưa tính phí.
+        mvc.perform(get("/me/vehicles").with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.vehicles", hasSize(1)))
+                .andExpect(jsonPath("$.data.rates.MOTORBIKE").value(70000))
+                .andExpect(jsonPath("$.data.rates.CAR", nullValue()))
+                .andExpect(jsonPath("$.data.monthlyFeeTotal").value(0));
+
+        mvc.perform(get("/vehicles").param("status", "PENDING").with(as("accountant")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].household.householdCode").value("H001"));
+        mvc.perform(patch("/vehicles/" + vehicleId + "/status").with(as("accountant"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"REJECTED\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.reason").exists());
+        mvc.perform(patch("/vehicles/" + vehicleId + "/status").with(as("accountant"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"ACTIVE\", \"parkingSlot\": \"B1-012\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.parkingSlot").value("B1-012"))
+                .andExpect(jsonPath("$.data.reviewedByName").value("Trần Thị Kế Toán"));
+        mvc.perform(patch("/vehicles/" + vehicleId + "/status").with(as("bqt"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"PENDING\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+
+        mvc.perform(get("/me/vehicles").with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.vehicles[0].parkingSlot").value("B1-012"))
+                .andExpect(jsonPath("$.data.monthlyFeeTotal").value(70000));
+        assertThat(count("SELECT COUNT(*) FROM household_notification WHERE household_id = " + household1
+                + " AND title = 'Cập nhật đăng ký gửi xe'")).isEqualTo(1L);
+
+        // Chỗ đã xếp không xếp cho xe khác đang gửi.
+        mvc.perform(post("/me/vehicles").with(as("resident2")).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"vehicleType\": \"BICYCLE\"}"))
+                .andExpect(status().isCreated());
+        long bicycleId = id("SELECT id FROM vehicle WHERE vehicle_type = 'BICYCLE'");
+        mvc.perform(patch("/vehicles/" + bicycleId + "/status").with(as("bqt"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"ACTIVE\", \"parkingSlot\": \"b1-012\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errors.parkingSlot").exists());
+
+        // Cư dân ngừng gửi: trả chỗ, hết tính phí, biển số đăng ký lại được.
+        mvc.perform(post("/me/vehicles/" + vehicleId + "/cancel").with(as("resident")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.parkingSlot", nullValue()));
+        mvc.perform(get("/me/vehicles").with(as("resident")))
+                .andExpect(jsonPath("$.data.monthlyFeeTotal").value(0));
+        mvc.perform(post("/me/vehicles").with(as("resident")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+    }
+
+    // =====================================================================
+    // US-07 AC4: tra cứu cư trú của cơ quan chức năng được ghi nhật ký
+    // =====================================================================
+
+    @Test
+    @Order(72)
+    void us07_authorityLookupByIdentityNumberIsLogged() throws Exception {
+        jdbc.update("UPDATE resident SET identity_number = '001092008899' WHERE full_name = 'Nguyễn Văn An'");
+        long residentId = id("SELECT id FROM resident WHERE full_name = 'Nguyễn Văn An'");
+        long before = count("SELECT COUNT(*) FROM report_access_log");
+
+        mvc.perform(get("/authority/residence/verify").param("keyword", "001092008899")
+                        .param("searchType", "IDENTITY_NUMBER").with(as("authority")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalMatches").value(1))
+                .andExpect(jsonPath("$.data.residents[0].fullName").value("Nguyễn Văn An"));
+        mvc.perform(get("/authority/residents/" + residentId).with(as("authority")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/authority/households/" + household1).with(as("authority")))
+                .andExpect(status().isOk());
+
+        assertThat(count("SELECT COUNT(*) FROM report_access_log") - before).isEqualTo(3L);
+        assertThat(count("""
+                SELECT COUNT(*) FROM report_access_log l JOIN app_user u ON u.id = l.accessed_by
+                WHERE l.report_code = 'AUTHORITY_RESIDENCE_VERIFY' AND l.action = 'VIEW'
+                  AND l.detail_level = 'PERSONAL' AND l.row_count = 1 AND u.username = 'authority'
+                  AND l.params LIKE '%001092008899%'
+                """)).isEqualTo(1L);
+
+        // Người không phải cơ quan chức năng bị từ chối và không phát sinh nhật ký.
+        mvc.perform(get("/authority/residence/verify").param("keyword", "001092008899").with(as("bqt")))
+                .andExpect(status().isForbidden());
+        assertThat(count("SELECT COUNT(*) FROM report_access_log") - before).isEqualTo(3L);
+    }
+
+    private void secondResidentUser() {
+        if (users.findByUsernameIgnoreCase("resident2").isEmpty()) {
+            user("resident2", "Trần Thị Bình", "RESIDENT",
+                    id("SELECT id FROM resident WHERE full_name = 'Trần Thị Bình'"));
+        }
+    }
 }

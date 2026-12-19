@@ -36,6 +36,9 @@ import BankConfigPage from "./pages/BankConfigPage";
 import UtilityChargesPage from "./pages/UtilityChargesPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import FeedbackDetailPage from "./pages/FeedbackDetailPage";
+import RepairRequestsPage from "./pages/RepairRequestsPage";
+import RepairRequestDetailPage from "./pages/RepairRequestDetailPage";
+import VehiclesPage from "./pages/VehiclesPage";
 import FeeDashboardPage from "./pages/FeeDashboardPage";
 import FeeReportPage from "./pages/FeeReportPage";
 import DonationStatisticsPage from "./pages/DonationStatisticsPage";
@@ -347,6 +350,54 @@ export default function App() {
           element={
             <Protected roles={["RESIDENT"]}>
               <FeedbackDetailPage key="mine-detail" />
+            </Protected>
+          }
+        />
+        <Route
+          path="sua-chua"
+          element={
+            <Protected roles={["RESIDENT"]}>
+              <RepairRequestsPage key="mine" />
+            </Protected>
+          }
+        />
+        <Route
+          path="sua-chua/:id"
+          element={
+            <Protected roles={["RESIDENT"]}>
+              <RepairRequestDetailPage key="mine-detail" />
+            </Protected>
+          }
+        />
+        <Route
+          path="quan-ly-sua-chua"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <RepairRequestsPage key="management" management />
+            </Protected>
+          }
+        />
+        <Route
+          path="quan-ly-sua-chua/:id"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <RepairRequestDetailPage key="management-detail" management />
+            </Protected>
+          }
+        />
+        <Route
+          path="gui-xe"
+          element={
+            <Protected roles={["RESIDENT"]}>
+              <VehiclesPage key="mine" />
+            </Protected>
+          }
+        />
+        <Route
+          path="quan-ly-gui-xe"
+          element={
+            <Protected roles={["BQT", "ACCOUNTANT"]}>
+              <VehiclesPage key="management" management />
             </Protected>
           }
         />

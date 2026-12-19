@@ -203,6 +203,27 @@ export const feedbackApi = {
   updateStatus: (id, data) => api.patch(`/feedbacks/${id}/status`, data),
   statistics: (params, opts) => api.get("/feedbacks/statistics", params, opts),
 };
+// US-31, US-32: yêu cầu sửa chữa.
+export const meRepairApi = {
+  create: (data) => api.post("/me/repair-requests", data),
+  list: (params, opts) => api.get("/me/repair-requests", params, opts),
+  get: (id, opts) => api.get(`/me/repair-requests/${id}`, undefined, opts),
+};
+export const repairApi = {
+  list: (params, opts) => api.get("/repair-requests", params, opts),
+  get: (id, opts) => api.get(`/repair-requests/${id}`, undefined, opts),
+  updateStatus: (id, data) => api.patch(`/repair-requests/${id}/status`, data),
+};
+// US-28, US-30: đăng ký gửi xe.
+export const meVehicleApi = {
+  mine: (opts) => api.get("/me/vehicles", undefined, opts),
+  register: (data) => api.post("/me/vehicles", data),
+  cancel: (id) => api.post(`/me/vehicles/${id}/cancel`),
+};
+export const vehicleApi = {
+  list: (params, opts) => api.get("/vehicles", params, opts),
+  review: (id, data) => api.patch(`/vehicles/${id}/status`, data),
+};
 export const dashboardApi = {
   feeOverview: (params, opts) =>
     api.get("/dashboard/fee-overview", params, opts),

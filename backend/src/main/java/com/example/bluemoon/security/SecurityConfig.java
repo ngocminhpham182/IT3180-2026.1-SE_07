@@ -79,6 +79,18 @@ public class SecurityConfig {
                         .hasRole("RESIDENT")
                         .requestMatchers("/feedbacks", "/feedbacks/**").hasRole("BQT")
 
+                        // US-31, US-32: yêu cầu sửa chữa – cư dân gửi/theo dõi, BQT và Kế toán xử lý
+                        .requestMatchers("/me/repair-requests", "/me/repair-requests/**")
+                        .hasRole("RESIDENT")
+                        .requestMatchers("/repair-requests", "/repair-requests/**")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+
+                        // US-28, US-30: đăng ký gửi xe – cư dân đăng ký, BQT và Kế toán duyệt
+                        .requestMatchers("/me/vehicles", "/me/vehicles/**")
+                        .hasRole("RESIDENT")
+                        .requestMatchers("/vehicles", "/vehicles/**")
+                        .hasAnyRole("BQT", "ACCOUNTANT")
+
                         // US-34, US-35: tổng quan và báo cáo thu phí
                         .requestMatchers(HttpMethod.GET, "/dashboard/**").hasAnyRole("BQT", "ACCOUNTANT")
                         .requestMatchers(HttpMethod.GET, "/reports/**").hasAnyRole("BQT", "ACCOUNTANT")
