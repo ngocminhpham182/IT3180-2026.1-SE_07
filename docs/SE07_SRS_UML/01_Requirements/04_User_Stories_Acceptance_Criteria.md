@@ -1,6 +1,6 @@
 # User Stories & Acceptance Criteria
 
-> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`.
+> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
 
 ### US-01 · F01.1 · Must · Hoàn thành
 
@@ -87,19 +87,19 @@ As a cư dân, I want to gửi tờ khai tạm vắng, tạm trú trực tuyến
 | AC3 | Không đủ điều kiện | Nhân khẩu không thuộc hộ | Cư dân đã đăng nhập. | Khai báo tạm vắng cho người không thuộc hộ mình. | Hệ thống từ chối khai báo. | Đáp ứng |
 | AC4 | Hệ thống | Duyệt khai báo | Khai báo đang chờ duyệt. | Ban quản trị duyệt. | Hệ thống ghi vào lịch sử biến động nhân khẩu (liên kết US-03). | Đáp ứng |
 
-### US-07 · F01.6 · Should · Hoàn thành một phần
+### US-07 · F01.6 · Should · Hoàn thành
 
 As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư trú của cư dân ở chế độ chỉ xem khi được cấp quyền, so that phục vụ quản lý nhân khẩu và đảm bảo an ninh trật tự.
 
 - Epic EP-01, nguồn RAW-033, RAW-046, RAW-047, RAW-050, RAW-056, phiên bản v1.0, Sprint 2.
-- Thay đổi: AC4 (ghi log mỗi lần cơ quan chức năng xem) chưa có trong AuthorityService; cần bổ sung ghi vào report_access_log. Đồng bộ nguồn với Client wishlist: thêm RAW-033.
+- Thay đổi: AC4 đã được hiện thực ở commit 355c6ef (BL-01): AuthorityController ghi một dòng report_access_log (người xem, thời điểm, từ khóa / mã hộ / mã nhân khẩu đã xem, số kết quả) cho mỗi lượt tra cứu và mỗi lượt xem chi tiết hộ, nhân khẩu thành công; ghi log lỗi thì không trả dữ liệu. Tra cứu được theo số CCCD, mã hộ, số căn hộ, họ tên. Đồng bộ nguồn với Client wishlist: thêm RAW-033.
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
 | AC1 | Thành công | Xem và xác thực | Cơ quan chức năng có tài khoản được cấp quyền. | Tìm hộ hoặc nhân khẩu cần rà soát. | Hệ thống hiển thị thông tin cư trú ở chế độ chỉ xem. | Đáp ứng |
 | AC2 | Thất bại | Không tìm thấy hộ | Cơ quan chức năng đã đăng nhập. | Tìm mã hộ khẩu không tồn tại. | Hệ thống báo không tìm thấy, không hiển thị dữ liệu của hộ khác. | Đáp ứng |
 | AC3 | Không đủ điều kiện | Không có quyền | Người dùng không thuộc vai trò cơ quan chức năng. | Truy cập chức năng này. | Hệ thống từ chối. | Đáp ứng |
-| AC4 | Hệ thống | Ghi log | Cơ quan chức năng vừa xem thông tin. | Phiên xem kết thúc. | Hệ thống ghi log gồm người xem, thời điểm, dữ liệu đã xem. | Chưa đáp ứng |
+| AC4 | Hệ thống | Ghi log | Cơ quan chức năng vừa xem thông tin. | Phiên xem kết thúc. | Hệ thống ghi log gồm người xem, thời điểm, dữ liệu đã xem. | Đáp ứng |
 
 ### US-08 · F02.1 · Must · Hoàn thành
 
@@ -328,13 +328,13 @@ As a cư dân, I want to xem các thông báo gửi đến hộ mình, lọc th�
 | AC3 | Không đủ điều kiện | Thông báo của hộ khác | Cư dân đã đăng nhập. | Cố mở thông báo gửi cho hộ khác. | Hệ thống từ chối. | Đáp ứng |
 | AC4 | Hệ thống | Phân loại mức quan trọng | Thông báo được gắn mức Quan trọng/Bình thường (phí, nợ, bảo trì, điện nước, an ninh luôn là Quan trọng). | Cư dân bật bộ lọc “Chỉ quan trọng”. | Chỉ thông báo mức Quan trọng được hiển thị; thông báo gửi lỗi/bỏ qua không hiển thị. | Đáp ứng (đã sửa AC) |
 
-### US-28 · F07.1 · Could · Chưa làm
+### US-28 · F07.1 · Could · Hoàn thành một phần
 
 As a ban quản trị, I want to quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng, so that tính đúng biểu phí cho xe máy và ô tô.
 
-- Epic EP-07, nguồn RAW-006, đề bài, phiên bản v2.0, Chưa xếp.
-- Thay đổi: Có trong sheet User Story nhưng thiếu trong backlog. Hiện phí gửi xe được thu qua US-29 (nhập số lượng xe theo kỳ); chưa có danh mục phương tiện.
-- Acceptance criteria: chưa viết; sẽ bổ sung khi US được xếp vào sprint.
+- Epic EP-07, nguồn RAW-006, đề bài, phiên bản v1.1 (phần danh mục phương tiện, đưa sớm từ v2.0) / v2.0 (tự động tính phí), Sprint 3.
+- Thay đổi: Có trong sheet User Story nhưng thiếu trong backlog. Commit 355c6ef đã làm phần danh mục phương tiện: Ban quản trị và Kế toán xem, lọc phương tiện đăng ký của mọi hộ, duyệt / từ chối đăng ký, xếp chỗ để xe, ngừng gửi xe (GET /vehicles, PATCH /vehicles/{id}/status); mức phí tháng của từng xe lấy từ biểu phí gửi xe ở cấu hình thu hộ (US-29). Chưa làm: tự động đưa phí gửi xe hằng tháng vào kỳ thu; phí gửi xe vẫn được thu qua US-29 (kế toán nhập số lượng xe theo kỳ). BQT / Kế toán không đăng ký xe thay hộ, chỉ cư dân đăng ký (US-30).
+- Acceptance criteria: chưa viết; phần đã làm được kiểm chứng qua AC của US-30 và test us30_vehicleRegistrationLifecycle.
 
 ### US-29 · F07.2 · Should · Hoàn thành
 
@@ -352,49 +352,49 @@ As a kế toán hoặc ban quản trị, I want to nhập số tiền/chỉ số
 | AC5 | Thành công | Nhập từ file Excel | Kỳ thu đang mở, dịch vụ đã cấu hình đơn giá. | Kế toán tải file mẫu, điền số liệu và tải lên. | Hệ thống kiểm tra từng dòng, lưu các dòng hợp lệ và trả danh sách dòng lỗi kèm lý do. | Đáp ứng |
 | AC6 | Không đủ điều kiện | Khoản thu hộ đã được thanh toán | Khoản thu hộ của hộ đã có tiền nộp. | Kế toán sửa hoặc xóa khoản đó. | Hệ thống từ chối (UTILITY_CHARGE_LOCKED). | Đáp ứng |
 
-### US-30 · F07.3 · Won't (v1.0) · Chưa làm
+### US-30 · F07.3 · Won't (v1.0) · Hoàn thành
 
 As a cư dân, I want to đăng ký phương tiện gửi xe và kiểm tra chỗ để xe của căn hộ mình, so that nắm rõ chi phí và thông tin dịch vụ tòa nhà.
 
-- Epic EP-07, nguồn RAW-003, RAW-006, phiên bản v2.0, Chưa xếp.
-- Thay đổi: Thiếu trong backlog; giữ ở v2.0.
+- Epic EP-07, nguồn RAW-003, RAW-006, phiên bản v1.1 (đưa sớm từ v2.0), Sprint 3.
+- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef (/me/vehicles, /vehicles · VehicleService, trang /gui-xe và /quan-ly-gui-xe): loại xe MOTORBIKE / CAR / BICYCLE, biển số bắt buộc trừ xe đạp; trạng thái PENDING → ACTIVE / REJECTED / CANCELLED, ACTIVE → CANCELLED. Khác với AC4: người xác nhận là Ban quản trị hoặc Kế toán (quyết định của product owner). “Tính phí” ở đây là mức phí tháng hiển thị cho hộ (chỉ cộng xe ACTIVE); việc đưa phí vào kỳ thu vẫn làm qua US-29 (xem US-28).
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
-| AC1 | Thành công | Xem dịch vụ | Cư dân đã đăng nhập. | Mở mục dịch vụ. | Hệ thống hiển thị phương tiện, chỗ để xe, mức phí của hộ mình. | Chưa đáp ứng |
-| AC2 | Thất bại | Đăng ký không hợp lệ | Cư dân đang đăng ký xe. | Nhập biển số trùng hoặc thiếu loại xe. | Hệ thống từ chối và báo lỗi. | Chưa đáp ứng |
-| AC3 | Không đủ điều kiện | Phương tiện hộ khác | Cư dân đã đăng nhập. | Cố xem phương tiện của hộ khác. | Hệ thống từ chối. | Chưa đáp ứng |
-| AC4 | Hệ thống | Đăng ký dịch vụ | Cư dân muốn đăng ký thêm xe. | Gửi yêu cầu đăng ký. | Yêu cầu chờ Ban quản trị xác nhận trước khi tính phí. | Chưa đáp ứng |
+| AC1 | Thành công | Xem dịch vụ | Cư dân đã đăng nhập. | Mở mục dịch vụ. | Hệ thống hiển thị phương tiện, chỗ để xe, mức phí của hộ mình. | Đáp ứng |
+| AC2 | Thất bại | Đăng ký không hợp lệ | Cư dân đang đăng ký xe. | Nhập biển số trùng hoặc thiếu loại xe. | Hệ thống từ chối và báo lỗi. | Đáp ứng |
+| AC3 | Không đủ điều kiện | Phương tiện hộ khác | Cư dân đã đăng nhập. | Cố xem phương tiện của hộ khác. | Hệ thống từ chối. | Đáp ứng |
+| AC4 | Hệ thống | Đăng ký dịch vụ | Cư dân muốn đăng ký thêm xe. | Gửi yêu cầu đăng ký. | Yêu cầu chờ Ban quản trị xác nhận trước khi tính phí. | Đáp ứng |
 
-### US-31 · F08.1 · Won't (v1.0) · Chưa làm
+### US-31 · F08.1 · Won't (v1.0) · Hoàn thành một phần
 
 As a cư dân, I want to gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý, so that Ban quản trị kịp thời tiếp nhận và khắc phục.
 
-- Epic EP-08, nguồn RAW-007, RAW-061, phiên bản v3.0, Chưa xếp.
-- Thay đổi: Thiếu trong backlog; một phần nhu cầu (khiếu nại kèm ảnh, theo dõi trạng thái) đang được đáp ứng tạm qua US-33 loại COMPLAINT.
+- Epic EP-08, nguồn RAW-007, RAW-061, phiên bản v1.1 (đưa sớm từ v3.0), Sprint 3.
+- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef dưới tên “yêu cầu sửa chữa” (/me/repair-requests · RepairRequestService, trang /sua-chua): cả 5 AC đáp ứng; mã yêu cầu dạng SC-yyyyMM-xxxx; thời gian xảy ra không bắt buộc; chỉ người gửi xem được yêu cầu của mình. Còn thiếu so với mô tả US: chưa tải được hình ảnh đính kèm (API có trường attachmentUrls nhận tối đa 5 đường dẫn http(s) nhưng chưa có chức năng tải ảnh, giao diện luôn gửi danh sách rỗng) nên US ở trạng thái hoàn thành một phần.
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
-| AC1 | Thành công | Gửi báo cáo sự cố | Cư dân đã đăng nhập. | Nhập mô tả, vị trí, thời gian và gửi. | Sự cố được ghi nhận ở trạng thái “Mới”. | Chưa đáp ứng |
-| AC2 | Thành công | Theo dõi trạng thái | Sự cố đã gửi. | Cư dân mở danh sách sự cố của mình. | Hệ thống hiển thị trạng thái hiện tại. | Chưa đáp ứng |
-| AC3 | Thất bại | Thiếu mô tả | Cư dân đang báo sự cố. | Bỏ trống mô tả rồi gửi. | Hệ thống từ chối và báo lỗi. | Chưa đáp ứng |
-| AC4 | Không đủ điều kiện | Sự cố của người khác | Cư dân đã đăng nhập. | Cố xem trạng thái sự cố do người khác gửi. | Hệ thống từ chối. | Chưa đáp ứng |
-| AC5 | Hệ thống | Lưu sự cố | Sự cố được gửi. | Hoàn tất gửi. | Hệ thống lưu mã sự cố duy nhất, người gửi và thời điểm. | Chưa đáp ứng |
+| AC1 | Thành công | Gửi báo cáo sự cố | Cư dân đã đăng nhập. | Nhập mô tả, vị trí, thời gian và gửi. | Sự cố được ghi nhận ở trạng thái “Mới”. | Đáp ứng |
+| AC2 | Thành công | Theo dõi trạng thái | Sự cố đã gửi. | Cư dân mở danh sách sự cố của mình. | Hệ thống hiển thị trạng thái hiện tại. | Đáp ứng |
+| AC3 | Thất bại | Thiếu mô tả | Cư dân đang báo sự cố. | Bỏ trống mô tả rồi gửi. | Hệ thống từ chối và báo lỗi. | Đáp ứng |
+| AC4 | Không đủ điều kiện | Sự cố của người khác | Cư dân đã đăng nhập. | Cố xem trạng thái sự cố do người khác gửi. | Hệ thống từ chối. | Đáp ứng |
+| AC5 | Hệ thống | Lưu sự cố | Sự cố được gửi. | Hoàn tất gửi. | Hệ thống lưu mã sự cố duy nhất, người gửi và thời điểm. | Đáp ứng |
 
-### US-32 · F08.1 · Won't (v1.0) · Chưa làm
+### US-32 · F08.1 · Won't (v1.0) · Hoàn thành
 
 As a ban quản trị, I want to tiếp nhận và cập nhật tiến độ xử lý sự cố, so that cư dân nắm được tình hình và nâng cao hiệu quả vận hành.
 
-- Epic EP-08, nguồn RAW-007, RAW-061, phiên bản v3.0, Chưa xếp.
-- Thay đổi: Thiếu trong backlog; giữ ở v3.0.
+- Epic EP-08, nguồn RAW-007, RAW-061, phiên bản v1.1 (đưa sớm từ v3.0), Sprint 3.
+- Thay đổi: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef (/repair-requests · RepairRequestService, trang /quan-ly-sua-chua): trạng thái NEW (Mới) → IN_PROGRESS (Đang xử lý) → DONE (Đã xong) / REJECTED (Từ chối, bắt buộc ghi chú); DONE và REJECTED là trạng thái kết thúc; mỗi lần đổi ghi repair_request_history và gửi thông báo trong ứng dụng cho hộ của người gửi. Khác với mô tả US: Kế toán cũng được tiếp nhận và đổi trạng thái như Ban quản trị (quyết định của product owner).
 
 | AC | Loại | Tên | Given | When | Then | Kiểm chứng |
 |---|---|---|---|---|---|---|
-| AC1 | Thành công | Tiếp nhận sự cố | Có sự cố mới. | Ban quản trị mở danh sách sự cố. | Hệ thống hiển thị đầy đủ thông tin do cư dân gửi. | Chưa đáp ứng |
-| AC2 | Thành công | Cập nhật trạng thái | Sự cố đang xử lý. | Ban quản trị đổi trạng thái (đang xử lý, đã xong). | Hệ thống lưu và cư dân thấy trạng thái mới. | Chưa đáp ứng |
-| AC3 | Thất bại | Chuyển trạng thái sai | Sự cố đã ở trạng thái “Đã xong”. | Ban quản trị chuyển về “Mới”. | Hệ thống từ chối chuyển trạng thái. | Chưa đáp ứng |
-| AC4 | Không đủ điều kiện | Không có quyền cập nhật | Người dùng là cư dân. | Đổi trạng thái sự cố. | Hệ thống từ chối. | Chưa đáp ứng |
-| AC5 | Hệ thống | Lưu lịch sử trạng thái | Sự cố đổi trạng thái. | Mở lịch sử sự cố. | Hệ thống lưu từng lần đổi gồm người thực hiện và thời điểm. | Chưa đáp ứng |
+| AC1 | Thành công | Tiếp nhận sự cố | Có sự cố mới. | Ban quản trị mở danh sách sự cố. | Hệ thống hiển thị đầy đủ thông tin do cư dân gửi. | Đáp ứng |
+| AC2 | Thành công | Cập nhật trạng thái | Sự cố đang xử lý. | Ban quản trị đổi trạng thái (đang xử lý, đã xong). | Hệ thống lưu và cư dân thấy trạng thái mới. | Đáp ứng |
+| AC3 | Thất bại | Chuyển trạng thái sai | Sự cố đã ở trạng thái “Đã xong”. | Ban quản trị chuyển về “Mới”. | Hệ thống từ chối chuyển trạng thái. | Đáp ứng |
+| AC4 | Không đủ điều kiện | Không có quyền cập nhật | Người dùng là cư dân. | Đổi trạng thái sự cố. | Hệ thống từ chối. | Đáp ứng |
+| AC5 | Hệ thống | Lưu lịch sử trạng thái | Sự cố đổi trạng thái. | Mở lịch sử sự cố. | Hệ thống lưu từng lần đổi gồm người thực hiện và thời điểm. | Đáp ứng |
 
 ### US-33 · F08.2 · Could · Hoàn thành một phần
 

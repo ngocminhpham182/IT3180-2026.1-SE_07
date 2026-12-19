@@ -20,6 +20,7 @@ rectangle BlueMoon {
   usecase "UC13 Gửi, theo dõi, hủy đề nghị" as UC13
   usecase "UC14 Duyệt, từ chối đề nghị" as UC14
   usecase "UC15 Tra cứu xác thực cư trú" as UC15
+  usecase "Ghi nhật ký truy cập\n(report_access_log)" as LOG
 }
 BQT --> UC06
 KT --> UC06 : xem
@@ -42,4 +43,5 @@ UC08 .> UC07 : <<extend>>
 UC13 ..> UC12 : <<include>>
 UC14 ..> UC10 : <<include>>\n(tạm vắng/tạm trú)
 UC14 ..> UC09 : <<include>>\n(cập nhật hồ sơ)
+UC15 ..> LOG : <<include>>
 @enduml

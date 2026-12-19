@@ -1,6 +1,6 @@
 # Nhật ký rà soát và thay đổi
 
-> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`.
+> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
 
 | Tài liệu | Thay đổi |
 |---|---|
@@ -13,5 +13,9 @@
 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 (có trong User Story nhưng thiếu trong backlog) với mức Could/Won't; thêm US-38; cập nhật trạng thái từ “Chưa bắt đầu” sang trạng thái thực tế; thêm 8 hạng mục kỹ thuật BL-01..08 cho Sprint 3. |
 | NFR | Sửa NFR-18/NFR-20 (bản gốc ghi MySQL và ứng dụng desktop) thành PostgreSQL + ứng dụng web Spring Boot/React; thêm cột trạng thái đáp ứng. |
 | Epic | Sheet Epic cũ dùng bộ epic khác (EP-02 Tài sản, EP-04 Thông báo…). Lấy bộ Epic/Feature của sheet Features làm chuẩn (EP-01..03, 05..09). |
+| Cập nhật 19/12/2026 – User story, AC | Theo commit 355c6ef: US-07 chuyển sang Hoàn thành (AC4 ghi report_access_log đã đáp ứng); US-30, US-32 chuyển sang Hoàn thành; US-31 chuyển sang Hoàn thành một phần (5 AC đáp ứng, chưa tải ảnh đính kèm); US-28 chuyển sang Hoàn thành một phần (có danh mục phương tiện, duyệt, xếp chỗ; chưa tự động tính phí gửi xe hằng tháng; vẫn chưa có AC). 15 AC trước đây “Chưa đáp ứng” (US-07 AC4 và 14 AC của US-30, US-31, US-32) chuyển thành “Đáp ứng”, kiểm chứng bằng mã nguồn và test us07_authorityLookupByIdentityNumberIsLogged, us30_vehicleRegistrationLifecycle, us31_us32_repairRequestLifecycle. Ghi rõ điểm khác US: Kế toán cũng xử lý yêu cầu sửa chữa và duyệt đăng ký gửi xe. |
+| Cập nhật 19/12/2026 – Product backlog | BL-01 Hoàn thành; US-30, US-31, US-32 xếp Sprint 3, phiên bản v1.1 (đưa sớm từ v2.0 / v3.0); US-28 làm phần danh mục phương tiện ở Sprint 3, phần tự động tính phí vẫn Chưa xếp (v2.0). US-22 vẫn Chưa làm. |
+| Cập nhật 19/12/2026 – Wishlist, Visionary, NFR | CW06, CW23 chuyển sang Hoàn thành; RAW-003, RAW-007 chuyển sang Đã đưa vào; cập nhật ghi chú RAW-006, RAW-061, phiên bản CW22; Visionary bước 11 Hoàn thành, bước 15 Hoàn thành một phần (thêm Kế toán); NFR-08 Đáp ứng, NFR-10 thêm log tra cứu. |
+| Cập nhật 19/12/2026 – Use case, SRS | Thêm UC42 Gửi, theo dõi yêu cầu sửa chữa; UC43 Xử lý yêu cầu sửa chữa (sơ đồ UC05); UC44 Đăng ký gửi xe, xem phương tiện của hộ; UC45 Duyệt, quản lý đăng ký gửi xe (sơ đồ UC04); UC15 thêm ghi nhật ký truy cập (sơ đồ UC02); tổng 45 use case. Thêm AD 9.38, 9.39, SD 10.39, 10.40 và sơ đồ lớp CL10. SRS: cập nhật mô hình dữ liệu (28 bảng), màn hình, ma trận truy vết, khoảng trống. |
 
-Thống kê AC: 17 AC được sửa, 9 AC thêm mới, tổng 146 AC (127 đáp ứng, 2 đáp ứng sau khi sửa AC, 2 đáp ứng một phần, 15 chưa đáp ứng).
+Thống kê AC (sau cập nhật 19/12/2026): 17 AC được sửa, 9 AC thêm mới, tổng 146 AC (142 đáp ứng, 2 đáp ứng sau khi sửa AC, 2 đáp ứng một phần, 0 chưa đáp ứng). Tại bản rà soát 18/12/2026: 127 đáp ứng, 2 đáp ứng sau khi sửa AC, 2 đáp ứng một phần, 15 chưa đáp ứng.

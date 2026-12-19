@@ -17,6 +17,7 @@ class AuthorityController <<@RestController /authority>> {
   + verify(keyword, searchType)
   + getHousehold(id)
   + getResident(id)
+  - logView(reportCode, params, rowCount, user)   // US-07 AC4
 }
 class ResidentRequestService {
   + getMyHousehold(user): MyHouseholdResponse
@@ -31,6 +32,10 @@ class AuthorityService {
   + verify(keyword, type): AuthorityVerifyResponse
   + getHousehold(id) + getResident(id)
 }
+class ReportAccessLogService {
+  + log(reportCode, action, format, detailLevel, params, rowCount, purpose, requestReference, user)
+}
+class Db <<@Component (NamedParameterJdbcTemplate)>>
 class ResidentService
 class ResidentRequestRepository <<JpaRepository>>
 class ResidentRequestSpecification
@@ -42,6 +47,8 @@ ResidentRequestService --> ResidentMovementRepository
 ResidentRequestService ..> ResidentRequestSpecification
 ResidentRequestService --> ResidentService : createResident / recordMovement khi duyệt\n(PROFILE_UPDATE sửa trực tiếp qua ResidentRepository)
 AuthorityController --> AuthorityService
+AuthorityController --> ReportAccessLogService : ghi VIEW sau mỗi lượt tra cứu /\nxem chi tiết hộ, nhân khẩu thành công
+ReportAccessLogService --> Db : INSERT report_access_log
 AuthorityService --> HouseholdRepository
 AuthorityService --> ResidentRepository
 AuthorityService --> ResidentMovementRepository : lịch sử biến động

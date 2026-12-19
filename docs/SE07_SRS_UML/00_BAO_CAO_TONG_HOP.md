@@ -1,6 +1,6 @@
 # Báo cáo tổng hợp: rà soát tài liệu, SRS và UML – BlueMoon (SE_07)
 
-Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu cầu và sơ đồ UML (API contract và Figma Sprint 2 được làm ở hai luồng việc riêng).
+Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu cầu và sơ đồ UML (API contract và Figma Sprint 2 được làm ở hai luồng việc riêng). Cập nhật 19/12/2026 theo commit 355c6ef, xem mục 7.
 
 ## 1. Cách làm
 
@@ -19,17 +19,17 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 | 2 | Visionary | Gộp 2 sheet thành 15 bước; sửa người thực hiện theo phân quyền thật; chuyển quản lý chi, thuế sang Ngoài phạm vi; thêm trạng thái | `01_Requirements/02_Visionary_Scenarios.md`, sheet "2. Visionary" |
 | 3 | Client wishlist | Gộp thành CW01–CW24; sửa ánh xạ RAW sai (US-11 không tồn tại, RAW-021/022 gán nhầm US-04...) | `01_Requirements/03_Client_Wishlist.md`, sheet "3", "3b" |
 | 4 | User story | 34 US (thêm US-38 Quản lý căn hộ); thống nhất độ ưu tiên giữa sheet US và backlog; sửa mô tả cho khớp code; ghi trạng thái thực tế | `01_Requirements/04_User_Stories_Acceptance_Criteria.md`, sheet "5" |
-| 5 | Acceptance criteria | Kiểm chứng 137 AC gốc với code: sửa 17, thêm 9, tổng 146 (15 AC chưa đáp ứng: US-07 AC4 và 14 AC của US-30, 31, 32); mỗi AC có cột "Kiểm chứng" và bằng chứng (API / service) | cùng file trên, sheet "6" |
-| 6 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 bị thiếu; cập nhật trạng thái (bản gốc ghi tất cả "Chưa bắt đầu"); thêm 8 hạng mục kỹ thuật BL-01..08 cho Sprint 3 | `01_Requirements/05_Product_Backlog.md`, sheet "7" |
+| 5 | Acceptance criteria | Kiểm chứng 137 AC gốc với code: sửa 17, thêm 9, tổng 146 (bản 18/12 có 15 AC chưa đáp ứng: US-07 AC4 và 14 AC của US-30, 31, 32; sau commit 355c6ef cả 15 AC đã đáp ứng, không còn AC nào chưa đáp ứng, còn 2 AC đáp ứng một phần); mỗi AC có cột "Kiểm chứng" và bằng chứng (API / service) | cùng file trên, sheet "6" |
+| 6 | Product backlog | Bổ sung US-22, 28, 30, 31, 32 bị thiếu; cập nhật trạng thái (bản gốc ghi tất cả "Chưa bắt đầu"); thêm 8 hạng mục kỹ thuật BL-01..08 cho Sprint 3; cập nhật 19/12: BL-01, US-30, US-32 hoàn thành, US-28, US-31 hoàn thành một phần | `01_Requirements/05_Product_Backlog.md`, sheet "7" |
 | 7 | NFR | Chuẩn hóa 27 NFR; sửa dòng ghi MySQL / ứng dụng desktop thành PostgreSQL / web; đánh giá mức đáp ứng | `01_Requirements/06_NFR.md`, sheet "8" |
 | 8 | Nhật ký thay đổi | Liệt kê mọi chỗ đã sửa so với bản gốc | `01_Requirements/07_Nhat_ky_thay_doi.md`, sheet "9" |
-| 9 | Use case diagram | Vẽ lại: 1 sơ đồ tổng quan + 6 sơ đồ phân hệ, 41 use case, đủ 4 vai trò + Bộ lập lịch (bản Astah cũ thiếu Cơ quan chức năng và toàn bộ Sprint 2) | `02_UseCase/` |
-| 10 | Use case specification | Đặc tả 41 use case: tác nhân, tiền / hậu điều kiện, luồng chính, luồng ngoại lệ kèm mã lỗi thật, quy tắc nghiệp vụ, sơ đồ liên quan | `07_UseCase_Spec/DacTa_UseCase.docx` |
-| 11 | Class diagram | Mô hình miền đủ 25 bảng + 9 sơ đồ lớp theo phân hệ (bản cũ chỉ có Sprint 1) | `03_Class/` |
+| 9 | Use case diagram | Vẽ lại: 1 sơ đồ tổng quan + 6 sơ đồ phân hệ, 45 use case (41 ở bản 18/12, thêm UC42–UC45 cho sửa chữa, gửi xe), đủ 4 vai trò + Bộ lập lịch (bản Astah cũ thiếu Cơ quan chức năng và toàn bộ Sprint 2) | `02_UseCase/` |
+| 10 | Use case specification | Đặc tả 45 use case: tác nhân, tiền / hậu điều kiện, luồng chính, luồng ngoại lệ kèm mã lỗi thật, quy tắc nghiệp vụ, sơ đồ liên quan | `07_UseCase_Spec/DacTa_UseCase.docx` |
+| 11 | Class diagram | Mô hình miền + 10 sơ đồ lớp theo phân hệ CL01–CL10 (bản cũ chỉ có Sprint 1); hệ thống có 28 bảng (25 ở bản 18/12, thêm repair_request, repair_request_history, vehicle ở CL10) | `03_Class/` |
 | 12 | Component diagram | Vẽ lại theo cấu trúc thật của frontend2 và backend | `04_Component_Deployment/CP01_Component.png` |
 | 13 | Deployment diagram | Vẽ lại theo Docker Compose (nginx :3000, backend :8080, PostgreSQL 17); bản cũ ghi cổng 5173 của môi trường dev | `04_Component_Deployment/DP01_Deployment.png` |
-| 14 | Activity diagram | Giữ 9.1–9.19, sửa 9.1 (sau đăng nhập về dashboard `/`) và 9.6 (hộ chọn căn hộ từ danh mục); thêm 18 sơ đồ Sprint 2 (9.20–9.37) | `05_Activity/` (38 PNG) |
-| 15 | Sequence diagram | Giữ 10.1–10.19, sửa 10.1, 10.6; thêm 19 sơ đồ Sprint 2 (10.20–10.38; 10.38 là tổng quan thu phí US-34) | `06_Sequence/` (38 PNG) |
+| 14 | Activity diagram | Giữ 9.1–9.19, sửa 9.1 (sau đăng nhập về dashboard `/`) và 9.6 (hộ chọn căn hộ từ danh mục); thêm 18 sơ đồ Sprint 2 (9.20–9.37); thêm 9.38 (yêu cầu sửa chữa), 9.39 (đăng ký gửi xe) | `05_Activity/` (40 PNG) |
+| 15 | Sequence diagram | Giữ 10.1–10.19, sửa 10.1, 10.6; thêm 19 sơ đồ Sprint 2 (10.20–10.38; 10.38 là tổng quan thu phí US-34); thêm 10.39 (yêu cầu sửa chữa), 10.40 (đăng ký gửi xe) | `06_Sequence/` (40 PNG) |
 | 16 | SRS | Tài liệu SRS đầy đủ theo cấu trúc IEEE 830: giới thiệu, tổng quan, yêu cầu chức năng (US + AC + use case), giao diện, NFR, dữ liệu, kiến trúc, ma trận truy vết, khoảng trống | `08_SRS/SRS_BlueMoon.docx` (68 trang) |
 
 ## 3. Những lỗi chính đã sửa trong tài liệu gốc
@@ -46,21 +46,21 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 
 | # | Vấn đề | Đề xuất |
 |---|---|---|
-| 1 | US-07 AC4: tra cứu cư trú của cơ quan chức năng chưa ghi nhật ký truy cập | Ghi report_access_log trong AuthorityService (BL-01) |
+| 1 | US-07 AC4: trước đây tra cứu cư trú của cơ quan chức năng chưa ghi nhật ký truy cập | Đã sửa ở commit 355c6ef: AuthorityController ghi report_access_log cho mỗi lượt tra cứu, xem chi tiết; có test tích hợp (BL-01) |
 | 2 | US-22 xác nhận chuyển khoản theo sao kê chưa làm | Giữ trong backlog (Chưa xếp, v2.0) |
 | 3 | US-33: BQT / kế toán chưa gửi được góp ý (bị chặn ở SecurityConfig); chưa đính kèm ảnh | Mở quyền hoặc sửa US; thêm tải ảnh đính kèm (BL-03) |
-| 4 | UC05 luồng 5a, 5b (422 SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED): kiểm tra "tự khóa / tự gỡ quyền / tự đặt lại mật khẩu của chính mình" so sánh username với getName() trong khi principal là AppUser (ghi chú AD 9.4); theo đọc mã nguồn, điều kiện gần như không bao giờ đúng, hiện chỉ frontend chặn | Sửa phép so sánh theo AppUser, viết test API (BL-08) |
+| 4 | UC05 luồng 5a, 5b (422 SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED): trước đây kiểm tra "tự khóa / tự gỡ quyền / tự đặt lại mật khẩu của chính mình" so sánh username với getName() trong khi principal là AppUser nên không bao giờ đúng | Đã sửa ở commit c30a7fb: UserService lấy username từ AppUser, có test đơn vị (BL-08) |
 | 5 | Chưa khóa tài khoản sau nhiều lần đăng nhập sai (NFR-07) | Thêm bộ đếm |
 | 6 | Chưa có audit log chung, chưa có script sao lưu CSDL | Bổ sung Sprint 3 |
-| 7 | US-28, 30, 31, 32 (gửi xe, sự cố kỹ thuật) chưa làm | Giữ trong backlog |
+| 7 | US-30, US-32 và phần danh mục phương tiện của US-28, phần gửi / theo dõi của US-31 đã làm ở commit 355c6ef. Còn lại: US-28 chưa tự động đưa phí gửi xe hằng tháng vào kỳ thu (vẫn nhập qua thu hộ US-29); US-31 chưa tải được ảnh đính kèm | Sinh khoản thu hộ gửi xe từ danh sách xe ACTIVE khi lập kỳ thu (v2.0); thêm tải ảnh đính kèm cùng BL-03 |
 | 8 | Cư dân muốn xem công khai thu chi quỹ (góp ý của nhóm SE_04) | Ngoài phạm vi v1.0 |
-| 9 | UC01 luồng 6a: API trả cờ mustChangePassword nhưng frontend chưa nhắc, chưa bắt buộc đổi mật khẩu; API cũng không chặn thao tác khi cờ còn bật | Chuyển người dùng tới màn hình đổi mật khẩu sau đăng nhập (BL-07) |
+| 9 | UC01 luồng 6a: trước đây frontend không nhắc, không bắt buộc đổi mật khẩu khi cờ mustChangePassword bật; API vẫn không chặn thao tác khi cờ còn bật | Đã sửa ở commit c30a7fb: frontend chuyển người dùng về tab Đổi mật khẩu cho tới khi đổi xong (BL-07) |
 
 ## 5. Quyết định tự đưa ra (Panh xem lại nếu muốn khác)
 
 - Không sửa được file Astah (.asta) bằng công cụ tự động nên vẽ lại bằng PlantUML (có cả mã nguồn `.puml` và ảnh `.png`). Nếu môn học bắt buộc nộp file Astah, nhóm có thể vẽ lại theo các ảnh này.
 - Activity / sequence giữ Mermaid như bản cũ của nhóm, cùng màu và cách đánh số, để ghép tiếp vào SDD.
-- Đánh số use case UC01–UC41 mới, thay cho UC-01..07 trong SDD cũ.
+- Đánh số use case UC01–UC45 mới (UC42–UC45 thêm ngày 19/12/2026), thay cho UC-01..07 trong SDD cũ.
 - Lấy code làm chuẩn khi tài liệu và code khác nhau, trừ khi code thiếu chức năng (khi đó ghi là khoảng trống).
 
 ## 6. Bước tiếp theo đề xuất
@@ -68,3 +68,18 @@ Ngày 18/12/2026 · Người yêu cầu: Panh · Phạm vi: tài liệu yêu c�
 1. Nhóm đọc `SRS_BlueMoon.docx` và sheet "6. Acceptance Criteria", xác nhận các AC đã sửa.
 2. Chép các bảng đã rà soát vào sheet gốc trên Drive nếu nhóm muốn dùng bản mới làm chính.
 3. Đưa các mục ở phần 4 vào Sprint 3.
+
+## 7. Cập nhật 19/12/2026 (commit 355c6ef)
+
+Commit 355c6ef thêm ba nhóm chức năng mà bản 18/12/2026 còn ghi là chưa làm. Mã nguồn sau commit: 36 controller (trước 32), 35 service (trước 33), 137 endpoint (trước 126), 28 bảng dữ liệu (trước 25).
+
+| # | Chức năng | Kết quả trong mã nguồn | Tài liệu đã cập nhật |
+|---|---|---|---|
+| 1 | Yêu cầu sửa chữa / sự cố kỹ thuật (US-31, US-32) | Cư dân gửi và theo dõi ở `/sua-chua`; BQT và Kế toán xử lý ở `/quan-ly-sua-chua`; trạng thái NEW → IN_PROGRESS → DONE / REJECTED, có lịch sử và thông báo cho hộ. US-32 hoàn thành; US-31 hoàn thành một phần (chưa tải ảnh đính kèm) | 10 AC chuyển sang Đáp ứng; UC42, UC43; AD 9.38; SD 10.39; CL10 |
+| 2 | Đăng ký gửi xe (US-30 và phần danh mục phương tiện của US-28) | Cư dân đăng ký, xem chỗ để xe, mức phí ở `/gui-xe`; BQT và Kế toán duyệt, xếp chỗ, từ chối, ngừng ở `/quan-ly-gui-xe`. US-30 hoàn thành; US-28 hoàn thành một phần (chưa tự động tính phí gửi xe vào kỳ thu) | 4 AC chuyển sang Đáp ứng; UC44, UC45; AD 9.39; SD 10.40; CL10 |
+| 3 | Nhật ký tra cứu cư trú (US-07 AC4, BL-01) | Mỗi lượt tra cứu, xem chi tiết hộ / nhân khẩu của cơ quan chức năng ghi report_access_log. US-07 hoàn thành | 1 AC chuyển sang Đáp ứng; UC15; NFR-08 |
+
+- Thống kê AC sau cập nhật: tổng 146 (142 đáp ứng, 2 đáp ứng sau khi sửa AC, 2 đáp ứng một phần, 0 chưa đáp ứng).
+- Khác với user story: US-30, US-32 nêu Ban quản trị là người xử lý; mã nguồn cho cả Ban quản trị và Kế toán (quyết định của product owner). Tài liệu ghi theo mã nguồn và nêu rõ điểm khác.
+- Khoảng trống còn lại của các chức năng này: tự động tính phí gửi xe hằng tháng (US-28), tải ảnh đính kèm yêu cầu sửa chữa (US-31); ngoài ra US-22 vẫn chưa làm.
+- Ảnh sơ đồ đã xuất lại ngày 19/12/2026 từ mã nguồn đã sửa: `UC00_TongQuan.png`, `UC01_TaiKhoan.png`, `UC02_CuTru.png`, `UC04_DongGop_ThuHo.png`, `UC05_ThongBao_GopY.png`, `CL00_DomainModel.png`, `CL04_DeNghiCuDan.png`, `CL10_SuaChua_GuiXe.png` (mới), `CP01_Component.png`, AD 9.35, 9.38, 9.39 và SD 10.35, 10.39, 10.40.

@@ -1,6 +1,6 @@
 @startuml UC05_ThongBao_GopY
 !include _style.iuml
-title Phân hệ Thông báo & Góp ý
+title Phân hệ Thông báo, Góp ý & Yêu cầu sửa chữa
 left to right direction
 actor "Ban quản trị" as BQT
 actor "Kế toán" as KT
@@ -19,6 +19,9 @@ rectangle BlueMoon {
   usecase "Phản hồi" as U371
   usecase "Đổi trạng thái" as U372
   usecase "Thống kê góp ý" as U373
+  usecase "UC42 Gửi, theo dõi\nyêu cầu sửa chữa" as UC42
+  usecase "UC43 Xử lý yêu cầu sửa chữa" as UC43
+  usecase "Đổi trạng thái,\nghi lịch sử" as U431
 }
 KT --> UC31
 BQT --> UC31
@@ -40,4 +43,9 @@ U371 .> UC37 : <<extend>>
 U372 .> UC37 : <<extend>>
 U373 .> UC37 : <<extend>>
 UC37 ..> DISP : <<include>>\n(báo cho người gửi)
+CD --> UC42
+BQT --> UC43
+KT --> UC43
+U431 .> UC43 : <<extend>>
+UC43 ..> DISP : <<include>>\n(báo cho hộ người gửi)
 @enduml

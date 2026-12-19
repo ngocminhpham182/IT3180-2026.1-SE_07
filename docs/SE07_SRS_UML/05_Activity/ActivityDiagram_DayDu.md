@@ -3,6 +3,7 @@
 > Bản rà soát ngày 18/12/2026, đối chiếu với mã nguồn nhánh `sprint_1` (commit 48cf62c).
 > - 9.1 – 9.19 giữ nguyên từ `docs/UML/ActivityDiagram.md` (bản gốc không bị sửa), riêng **9.1** (điều hướng sau đăng nhập về `/` theo dashboard vai trò) và **9.6** (hộ chọn căn hộ từ danh mục, kiểm tra trùng theo căn hộ) đã được sửa cho khớp code.
 > - 9.20 – 9.37 là các luồng mới của Sprint 2.
+> - 9.38 – 9.39 (yêu cầu sửa chữa, đăng ký gửi xe) bổ sung theo commit 355c6ef; **9.35** được sửa để thể hiện việc ghi nhật ký truy cập (US-07 AC4).
 > - Quy ước màu: xanh dương = người dùng, xanh lá = Frontend, vàng = Backend, đỏ = lỗi / kết thúc bất thường.
 > - Ảnh PNG của từng sơ đồ nằm trong thư mục `png/` cùng cấp.
 
@@ -46,6 +47,8 @@
 | 9.35 | Cơ quan chức năng tra cứu xác thực cư trú (US-07) |
 | 9.36 | Báo cáo cư trú, biến động và phòng cháy chữa cháy (US-37) |
 | 9.37 | Tự động lập kỳ thu và danh sách phải thu hằng tháng |
+| 9.38 | Yêu cầu sửa chữa (US-31, US-32) |
+| 9.39 | Đăng ký gửi xe (US-30, US-28) |
 
 ### 9.1 Đăng nhập và khởi tạo phiên
 
@@ -180,7 +183,7 @@ flowchart TD
 
 *Mã nguồn:* UsersPage.jsx · UserController · UserService.updateUserRoles() / updateUserStatus() / resetPassword() — chỉ vai trò BQT
 
-Lưu ý khi đối chiếu với code: ba kiểm tra "chính mình" dùng SecurityContext.getAuthentication().getName(), trong khi principal do JwtAuthenticationFilter đặt là đối tượng AppUser (không implement UserDetails/Principal). Cần kiểm thử lại các nhánh SELF_LOCKOUT và SELF_RESET_NOT_ALLOWED ở tầng API; hiện phía FE đã chặn bằng isSelf() và canAssignRoles().
+Lưu ý khi đối chiếu với code: trước commit c30a7fb, ba kiểm tra "chính mình" dùng SecurityContext.getAuthentication().getName() trong khi principal do JwtAuthenticationFilter đặt là đối tượng AppUser, nên các nhánh SELF_LOCKOUT và SELF_RESET_NOT_ALLOWED không bao giờ xảy ra. Đã sửa: UserService lấy username từ AppUser (có test đơn vị); phía FE vẫn chặn thêm bằng isSelf() và canAssignRoles().
 
 ```mermaid
 flowchart TD
@@ -1444,9 +1447,9 @@ flowchart TD
 
 ### 9.35 Cơ quan chức năng tra cứu xác thực cư trú (US-07)
 
-*Mã nguồn:* AuthorityLookupPage.jsx · AuthorityHouseholdPage.jsx · AuthorityResidentPage.jsx · AuthorityController · AuthorityService — AUTHORITY
+*Mã nguồn:* AuthorityLookupPage.jsx · AuthorityHouseholdPage.jsx · AuthorityResidentPage.jsx · AuthorityController · AuthorityService · ReportAccessLogService — AUTHORITY
 
-Khoảng trống so với AC: lượt tra cứu này chưa được ghi nhật ký truy cập (chỉ báo cáo ở 9.36 có ghi).
+Mỗi lượt tra cứu hoặc xem chi tiết thành công đều ghi một dòng report_access_log (US-07 AC4) trước khi trả dữ liệu, kể cả khi tra cứu không có kết quả; ghi nhật ký lỗi thì yêu cầu thất bại.
 
 ```mermaid
 flowchart TD
@@ -1455,10 +1458,14 @@ flowchart TD
     A2 --> D1{"Từ khóa 2-100 ký tự?"}
     D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
     D1 -- "Có" --> A3["Tìm hộ / nhân khẩu khớp,<br/>trả thông tin tối thiểu và trạng thái cư trú"]:::be
-    A3 --> D2{"Có kết quả?"}
+    A3 --> L1["Ghi report_access_log VIEW: AUTHORITY_RESIDENCE_VERIFY<br/>(người xem, thời điểm, từ khóa, kiểu tra cứu, số kết quả)"]:::be
+    L1 --> D2{"Có kết quả?"}
     D2 -- "Không" --> A4["Hiển thị Không tìm thấy thông tin cư trú"]:::fe
     D2 -- "Có" --> A5["Chọn kết quả: GET /authority/households/{id}<br/>hoặc /authority/residents/{id}"]:::fe
-    A5 --> A6["Hiển thị chi tiết cư trú (chỉ đọc)"]:::fe
+    A5 --> D3{"Hộ / nhân khẩu tồn tại?"}
+    D3 -- "Không" --> X2("404 NOT_FOUND"):::err
+    D3 -- "Có" --> L2["Ghi report_access_log VIEW: AUTHORITY_HOUSEHOLD_DETAIL<br/>hoặc AUTHORITY_RESIDENT_DETAIL (id đã xem)"]:::be
+    L2 --> A6["Hiển thị chi tiết cư trú (chỉ đọc)"]:::fe
     A4 --> E(((" "))):::stop
     A6 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
@@ -1532,6 +1539,95 @@ flowchart TD
     DN -- "Không" --> E
     DN -- "Có" --> A6["Gửi thông báo thu phí (9.28);<br/>ALREADY_NOTIFIED / NO_TARGET_HOUSEHOLDS chỉ ghi log"]:::be
     A6 --> E
+    classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
+    classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
+    classDef user fill:#e8f0fe,stroke:#3b6fd4,color:#12284d
+    classDef fe fill:#e7f6ee,stroke:#2f8f5b,color:#103b25
+    classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
+    classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
+```
+
+### 9.38 Yêu cầu sửa chữa (US-31, US-32)
+
+*Mã nguồn:* RepairRequestsPage.jsx · RepairRequestDetailPage.jsx · ServiceBits.jsx (RepairForm) · MeRepairRequestController · RepairRequestController · RepairRequestService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT gửi và theo dõi; BQT, ACCOUNTANT xử lý
+
+Hộ và người gửi lấy từ tài khoản đăng nhập. Nội dung yêu cầu chỉ ghi một lần lúc tạo; mỗi lần đổi trạng thái thêm một dòng vào repair_request_history. DONE và REJECTED là trạng thái kết thúc.
+
+```mermaid
+flowchart TD
+    S((" ")):::start --> D0{"Vai trò?"}
+    D0 -- "Cư dân" --> A1["Mở /sua-chua, chọn hạng mục, nhập mô tả, vị trí<br/>(tiêu đề, thời điểm xảy ra, link ảnh là tùy chọn)"]:::user
+    A1 --> A2["POST /me/repair-requests"]:::fe
+    A2 --> D1{"Dữ liệu hợp lệ? (có hạng mục, mô tả, vị trí,<br/>tối đa 5 link http(s), thời điểm không ở tương lai)"}
+    D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
+    D1 -- "Có" --> DL{"Tài khoản cư dân liên kết<br/>nhân khẩu thuộc một hộ?"}
+    DL -- "Không" --> XL("422 RESIDENT_LINK_REQUIRED"):::err
+    DL -- "Có" --> A3["Lưu repair_request status = NEW, gắn hộ và người gửi,<br/>sinh mã SC-yyyyMM-xxxx, ghi dòng lịch sử NEW"]:::be
+    A3 --> A4["Theo dõi: GET /me/repair-requests,<br/>/me/repair-requests/{id}"]:::fe
+    A4 --> D2{"Yêu cầu do chính<br/>tài khoản này gửi?"}
+    D2 -- "Không" --> X2("403 FORBIDDEN"):::err
+    D2 -- "Có" --> A5["Hiển thị trạng thái và lịch sử xử lý"]:::fe
+    A5 --> E(((" "))):::stop
+    D0 -- "BQT / Kế toán" --> B1["Mở /quan-ly-sua-chua, lọc theo trạng thái,<br/>hạng mục, từ khóa"]:::user
+    B1 --> B2["GET /repair-requests, mở chi tiết<br/>GET /repair-requests/{id}"]:::fe
+    B2 --> B3["Chọn trạng thái mới, nhập ghi chú<br/>PATCH /repair-requests/{id}/status"]:::fe
+    B3 --> B4["Khóa dòng yêu cầu (SELECT … FOR UPDATE)"]:::be
+    B4 --> D3{"Chuyển trạng thái hợp lệ?<br/>NEW → IN_PROGRESS / DONE / REJECTED<br/>IN_PROGRESS → DONE / REJECTED"}
+    D3 -- "Không" --> X3("422 INVALID_STATUS_TRANSITION"):::err
+    D3 -- "Có" --> D4{"REJECTED mà<br/>thiếu lý do?"}
+    D4 -- "Có" --> X4("400 Vui lòng nhập lý do từ chối"):::err
+    D4 -- "Không" --> B5["Cập nhật trạng thái (ghi resolved_at khi DONE / REJECTED),<br/>thêm dòng repair_request_history"]:::be
+    B5 --> B6["Thông báo cho hộ của người gửi"]:::be
+    B6 --> E
+    classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
+    classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
+    classDef user fill:#e8f0fe,stroke:#3b6fd4,color:#12284d
+    classDef fe fill:#e7f6ee,stroke:#2f8f5b,color:#103b25
+    classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
+    classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
+```
+
+### 9.39 Đăng ký gửi xe (US-30, US-28)
+
+*Mã nguồn:* VehiclesPage.jsx · ServiceBits.jsx (VehicleForm, VehicleReviewModal) · MeVehicleController · VehicleController · VehicleService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt
+
+Mức phí tháng của từng loại xe đọc từ utility_rate (PARKING_MOTORBIKE, PARKING_CAR, PARKING_BICYCLE đang bật, đã cộng VAT); tổng phí tháng của hộ chỉ tính xe ACTIVE. Cư dân tự hủy thì không gửi thông báo.
+
+```mermaid
+flowchart TD
+    S((" ")):::start --> D0{"Vai trò?"}
+    D0 -- "Cư dân" --> A1["Mở /gui-xe: GET /me/vehicles<br/>(xe của hộ, chỗ để, biểu phí, tổng phí tháng)"]:::fe
+    A1 --> DA{"Thao tác?"}
+    DA -- "Đăng ký" --> A2["Chọn loại xe, nhập biển số,<br/>nhãn hiệu, màu, ghi chú"]:::user
+    A2 --> A3["POST /me/vehicles"]:::fe
+    A3 --> DL{"Tài khoản cư dân liên kết<br/>nhân khẩu thuộc một hộ?"}
+    DL -- "Không" --> XL("422 RESIDENT_LINK_REQUIRED"):::err
+    DL -- "Có" --> D1{"Biển số hợp lệ? (bắt buộc trừ xe đạp,<br/>4-20 ký tự chữ, số, dấu chấm, gạch nối)"}
+    D1 -- "Không" --> X1("400 VALIDATION_ERROR"):::err
+    D1 -- "Có" --> D2{"Biển số đã có đăng ký<br/>PENDING hoặc ACTIVE?"}
+    D2 -- "Có" --> X2("409 DUPLICATE"):::err
+    D2 -- "Không" --> A4["Lưu vehicle status = PENDING<br/>(biển số chuẩn hóa: in hoa, bỏ khoảng trắng)"]:::be
+    A4 --> A5["Hiển thị Chờ Ban quản trị xác nhận"]:::fe
+    A5 --> E(((" "))):::stop
+    DA -- "Hủy đăng ký" --> C1["POST /me/vehicles/{id}/cancel"]:::fe
+    C1 --> D3{"Xe thuộc hộ của<br/>cư dân đăng nhập?"}
+    D3 -- "Không" --> X3("403 FORBIDDEN"):::err
+    D3 -- "Có" --> D4{"Xe đang PENDING<br/>hoặc ACTIVE?"}
+    D4 -- "Không" --> X4("422 INVALID_STATUS_TRANSITION"):::err
+    D4 -- "Có" --> C2["Chuyển CANCELLED, trả chỗ để xe"]:::be
+    C2 --> E
+    D0 -- "BQT / Kế toán" --> B1["Mở /quan-ly-gui-xe, lọc theo trạng thái,<br/>loại xe, từ khóa: GET /vehicles"]:::user
+    B1 --> B2["Duyệt (xếp chỗ), từ chối (lý do) hoặc ngừng gửi<br/>PATCH /vehicles/{id}/status"]:::fe
+    B2 --> B3["Khóa dòng phương tiện (SELECT … FOR UPDATE)"]:::be
+    B3 --> D5{"REJECTED mà<br/>thiếu lý do?"}
+    D5 -- "Có" --> X5("400 Vui lòng nhập lý do từ chối"):::err
+    D5 -- "Không" --> D6{"Duyệt ACTIVE và chỗ để xe<br/>đã xếp cho xe ACTIVE khác?"}
+    D6 -- "Có" --> X6("409 DUPLICATE"):::err
+    D6 -- "Không" --> D7{"Chuyển trạng thái hợp lệ?<br/>PENDING → ACTIVE / REJECTED / CANCELLED<br/>ACTIVE → CANCELLED"}
+    D7 -- "Không" --> X7("422 INVALID_STATUS_TRANSITION"):::err
+    D7 -- "Có" --> B4["Cập nhật trạng thái, chỗ để xe,<br/>người duyệt và thời điểm duyệt"]:::be
+    B4 --> B5["Thông báo cho hộ: đã duyệt / từ chối / ngừng gửi"]:::be
+    B5 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
     classDef user fill:#e8f0fe,stroke:#3b6fd4,color:#12284d

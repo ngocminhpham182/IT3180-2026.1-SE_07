@@ -33,9 +33,9 @@ UC03 ..> JWT : <<include>>
 UC05 ..> JWT : <<include>>
 FIRST .> UC04 : <<extend>>
 note right of FIRST
-  Chưa bắt buộc: API chỉ trả cờ
-  mustChangePassword, frontend chưa
-  nhắc / chặn (BL-07)
+  Frontend buộc đổi mật khẩu khi
+  mustChangePassword = true;
+  API không chặn (BL-07)
 end note
 U51 .> UC05 : <<extend>>
 U52 .> UC05 : <<extend>>

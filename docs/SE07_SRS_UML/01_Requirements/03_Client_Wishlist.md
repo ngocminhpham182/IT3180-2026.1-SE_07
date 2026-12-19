@@ -1,6 +1,6 @@
 # Client Wishlist
 
-> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`.
+> Bản rà soát ngày 18/12/2026, đối chiếu mã nguồn nhánh `sprint_1` (commit 48cf62c). File gốc trong Drive giữ nguyên. Bảng tính tương ứng: `SE_07_Requirements_DaRaSoat.xlsx`. Cập nhật 19/12/2026 theo commit 355c6ef (yêu cầu sửa chữa, đăng ký gửi xe, nhật ký tra cứu cư trú).
 
 ## Danh sách mong muốn đã chuẩn hóa
 
@@ -11,7 +11,7 @@
 | CW03 | Ban quản trị | Quản lý danh sách nhân khẩu của từng hộ để biết chính xác ai đang sinh sống. | Đề bài gốc | v1.0 | US-02 | Hoàn thành |
 | CW04 | Ban quản trị | Ghi nhận thay đổi nhân khẩu (chuyển đến/đi, sinh, mất, tạm trú, tạm vắng) và lưu lịch sử. | Đề bài gốc | v1.0 | US-03 | Hoàn thành |
 | CW05 | Ban quản trị | Tìm kiếm nhanh thông tin hộ gia đình hoặc nhân khẩu. | Đề bài gốc | v1.0 | US-04 | Hoàn thành |
-| CW06 | Ban quản trị | Tổng hợp thông tin nhân khẩu để cung cấp cho cơ quan chức năng khi được yêu cầu. | Đề bài gốc | v1.0 | US-07, US-37 | Hoàn thành một phần |
+| CW06 | Ban quản trị | Tổng hợp thông tin nhân khẩu để cung cấp cho cơ quan chức năng khi được yêu cầu. | Đề bài gốc | v1.0 | US-07, US-37 | Hoàn thành |
 | CW07 | Ban quản trị / Kế toán | Tạo và quản lý các loại khoản thu của chung cư. | Đề bài gốc | v1.0 | US-12 | Hoàn thành |
 | CW08 | Ban quản trị / Kế toán | Phân biệt khoản phí bắt buộc và khoản đóng góp tự nguyện. | Đề bài gốc | v1.0 | US-12, US-18 | Hoàn thành |
 | CW09 | Ban quản trị / Kế toán | Tính phí dịch vụ và phí quản lý cho từng hộ dựa trên diện tích căn hộ. | Đề bài gốc | v1.0 | US-13 | Hoàn thành |
@@ -27,8 +27,8 @@
 | CW19 | Cư dân / Kế toán | Nhận thông báo thu phí, nhắc nợ và thông báo chung; chỉ thông báo quan trọng được nhấn mạnh. | RAW-002, 004, 013, 022, 036, 037 | v1.0 | US-24..27 | Hoàn thành |
 | CW20 | Cư dân | Có mã QR và thông tin chuyển khoản để thanh toán. | RAW-008, 038 | v1.0 / v2.0 | US-21, US-22 | Hoàn thành một phần |
 | CW21 | Kế toán | Thu hộ điện, nước, internet, gửi xe theo kỳ. | RAW-003, 053, 054 | v1.0 | US-29 | Hoàn thành |
-| CW22 | Cư dân | Gửi góp ý, đánh giá, phản ánh và theo dõi việc xử lý. | RAW-007, 009, 017, 061 | v1.0 / v3.0 | US-33, US-31, US-32 | Hoàn thành một phần |
-| CW23 | Cơ quan chức năng | Xem, tìm kiếm, xác thực thông tin cư trú; nhận báo cáo cư trú, PCCC; dữ liệu cá nhân chỉ cung cấp khi có thẩm quyền. | RAW-046, 047, 048, 050, 055, 056 | v1.0 | US-07, US-37 | Hoàn thành một phần |
+| CW22 | Cư dân | Gửi góp ý, đánh giá, phản ánh và theo dõi việc xử lý. | RAW-007, 009, 017, 061 | v1.0 / v1.1 (sớm từ v3.0) | US-33, US-31, US-32 | Hoàn thành một phần |
+| CW23 | Cơ quan chức năng | Xem, tìm kiếm, xác thực thông tin cư trú; nhận báo cáo cư trú, PCCC; dữ liệu cá nhân chỉ cung cấp khi có thẩm quyền. | RAW-046, 047, 048, 050, 055, 056 | v1.0 | US-07, US-37 | Hoàn thành |
 | CW24 | Ban quản trị | Biên bản giao nhận tiền ủng hộ minh bạch. | RAW-051 | v1.0 | US-36 | Hoàn thành |
 
 ## Mong muốn thô (RAW) và cách xử lý
@@ -37,11 +37,11 @@
 |---|---|---|---|---|---|---|
 | RAW-001 | Cư dân | Tôi muốn cập nhật, chỉnh sửa thông tin cá nhân/hộ gia đình, quản lí thành viên trong hộ gia đình | EP-01 | US-05 | Đã đưa vào |  |
 | RAW-002 | Cư dân | Tôi muốn nhận thông báo cho các khoản thu phí, theo dõi minh bạch các khoản thu/chi. | EP-03, EP-06 | US-17, US-24 | Đã đưa vào | Theo dõi công nợ các khoản thu (US-17) và nhận thông báo thu phí (US-24); phần theo dõi khoản chi ngoài phạm vi. |
-| RAW-003 | Cư dân | Tôi muốn đăng ký/ xem thông tin về các dịch vụ của tòa nhà: gửi xe, sửa chữa,… | EP-07 | US-29, US-30 | Đưa vào một phần | Gửi xe: thu theo số lượng xe ở US-29 (đã làm); đăng ký/xem phương tiện US-30 (v2.0). Sửa chữa: xem EP-08. |
+| RAW-003 | Cư dân | Tôi muốn đăng ký/ xem thông tin về các dịch vụ của tòa nhà: gửi xe, sửa chữa,… | EP-07 | US-29, US-30 | Đã đưa vào | Gửi xe: thu theo số lượng xe ở US-29 (đã làm); đăng ký/xem phương tiện, chỗ để xe, mức phí ở US-30 (đã làm, commit 355c6ef). Sửa chữa: gửi và theo dõi yêu cầu sửa chữa ở US-31, US-32 (EP-08, đã làm). |
 | RAW-004 | Cư dân | Thông báo thông tin: Tôi muốn nhận thông báo kịp thời, rõ ràng khi có các thông tin quan trọng, lịch bảo trì, cắt điện/ nước,… | EP-06 | US-26, US-27 | Đã đưa vào |  |
 | RAW-005 | Cư dân | Tôi muốn xem và cập nhật thông tin cá nhân. Sửa được tên, tuổi, ngày sinh, ảnh, .... Mọi thông tin liên quan tới hộ gia đình cũng có thể được sửa đổi | EP-01, EP-02 | US-05, US-10 | Đã đưa vào |  |
-| RAW-006 | Cư dân | Tôi muốn được thông báo các vấn đề liên quan tới chỗ để xe của căn hộ/nhà mình đang sở hữu. | EP-06, EP-07 | US-26, US-28, US-30 | Đã đưa vào | Thông báo về chỗ để xe gửi qua US-26 loại GENERAL/SECURITY; quản lý phương tiện, chỗ để xe ở US-28, US-30 (v2.0, chưa làm). |
-| RAW-007 | Cư dân | Tôi muốn được báo cáo sự cố đang/đã xảy ra trong chung cư để cho ban quản trị có thể xử lí. | EP-08 | US-31, US-32 (v3.0); tạm qua US-33 | Đưa vào một phần | Tạm thời cư dân gửi khiếu nại kèm ảnh qua US-33 (loại COMPLAINT). |
+| RAW-006 | Cư dân | Tôi muốn được thông báo các vấn đề liên quan tới chỗ để xe của căn hộ/nhà mình đang sở hữu. | EP-06, EP-07 | US-26, US-28, US-30 | Đã đưa vào | Thông báo về chỗ để xe gửi qua US-26 loại GENERAL/SECURITY; quản lý phương tiện, chỗ để xe ở US-28, US-30 (đã làm ở commit 355c6ef; hộ nhận thông báo khi đăng ký gửi xe được duyệt, từ chối hoặc ngừng); tự động tính phí gửi xe hằng tháng (US-28) chưa làm. |
+| RAW-007 | Cư dân | Tôi muốn được báo cáo sự cố đang/đã xảy ra trong chung cư để cho ban quản trị có thể xử lí. | EP-08 | US-31, US-32; US-33 | Đã đưa vào | Cư dân gửi yêu cầu sửa chữa / báo sự cố ở US-31, BQT và Kế toán xử lý ở US-32 (đã làm, commit 355c6ef); chưa tải được ảnh đính kèm. Khiếu nại chung vẫn gửi qua US-33 (loại COMPLAINT). |
 | RAW-008 | Cư dân | Tôi muốn có mã QR để quét thanh toán | EP-05 | US-21 | Đã đưa vào | Cung cấp mã QR tĩnh tài khoản BQT để cư dân quét chuyển khoản; không sinh QR động theo số tiền. |
 | RAW-009 | Cư dân | Tôi muốn được nêu ý kiến, đánh giá, phản hồi đối với ban quản lí/hệ thống | EP-08 | US-33 | Đã đưa vào |  |
 | RAW-010 | Cư dân | Tôi muốn có thể tự cập nhật thông tin biến động nhân khẩu (tạm vắng, ...) | EP-01 | US-06 | Đã đưa vào |  |
@@ -95,7 +95,7 @@
 | RAW-058 | Cư dân | Tôi muốn được nêu ý kiến, đánh giá, phản hồi đối với ban quản lí/hệ thống | EP-08 | US-33 | Đã đưa vào | Trùng nội dung RAW-009; gộp xử lý ở US-33. |
 | RAW-059 | Cư dân | Tôi cần có thể xem lại các camera hành lang trong trường hợp có mất mát tài sản | — | — | Won't – trao đổi lại với bên liên quan | Cần tích hợp hệ thống camera, ngoài phạm vi. |
 | RAW-060 | Cư dân | Tôi muốn có thể báo trước cho ban quản trị, bảo vệ khi có khách tới chơi | — | — | Won't – trao đổi lại với bên liên quan | Thuộc nghiệp vụ an ninh, ngoài phạm vi thu phí. |
-| RAW-061 | Cư dân | Tôi muốn được phép xem tiến độ báo cáo sự cố cũng như ai chịu trách nhiệm cho vấn đề đó. | EP-08 | US-31, US-32 (v3.0); một phần US-33 | Đưa vào một phần | Theo dõi trạng thái xử lý góp ý đã có ở US-33. |
+| RAW-061 | Cư dân | Tôi muốn được phép xem tiến độ báo cáo sự cố cũng như ai chịu trách nhiệm cho vấn đề đó. | EP-08 | US-31, US-32; một phần US-33 | Đưa vào một phần | Tiến độ và lịch sử xử lý (người cập nhật, thời điểm từng lần đổi trạng thái) xem được ở US-31, US-32 (đã làm, commit 355c6ef); chưa có trường phân công riêng người chịu trách nhiệm. Theo dõi trạng thái xử lý góp ý đã có ở US-33. |
 | RAW-062 | Cư dân | Tôi muốn đăng ký mượn các dụng cụ dùng chung của Ban quản lý (như xe đẩy hàng, thang chữ A, búa, máy khoan...) theo khung giờ, để tiện sửa chữa hoặc chuyển đồ lặt vặt trong nhà mà không cần phải tự bỏ tiền mua sắm. | — | — | Won't – trao đổi lại với bên liên quan | Cần quản lý tài sản/dụng cụ dùng chung, ngoài phạm vi. |
 | RAW-063 | Cư dân | Nếu quên đóng tiền sẽ nhắc liên tục đến khi đóng tiền | EP-06 | US-25 | Đưa vào một phần | Nhắc nợ thủ công theo đợt đã có; nhắc lặp tự động chưa làm. |
 | RAW-064 | Cư dân | Có chức năng thanh toán phí bằng QR hoặc liên kết ví điện tử để thiết lập thanh toán tự động hàng tháng. | — | — | Won't – trao đổi lại với bên liên quan | QR đã có ở US-21; liên kết ví điện tử và trừ tiền tự động hằng tháng chưa làm. |

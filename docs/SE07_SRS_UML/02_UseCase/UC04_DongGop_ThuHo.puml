@@ -1,6 +1,6 @@
 @startuml UC04_DongGop_ThuHo
 !include _style.iuml
-title Phân hệ Đóng góp tự nguyện & Thu hộ dịch vụ
+title Phân hệ Đóng góp tự nguyện, Thu hộ dịch vụ & Gửi xe
 left to right direction
 actor "Ban quản trị" as BQT
 actor "Kế toán" as KT
@@ -14,6 +14,10 @@ rectangle BlueMoon {
   usecase "UC30 Nhập khoản thu hộ" as UC30
   usecase "Nhập từ file Excel" as U301
   usecase "Xóa khoản thu hộ chưa nộp" as U302
+  usecase "UC44 Đăng ký gửi xe,\nxem phương tiện của hộ" as UC44
+  usecase "Hủy đăng ký / ngừng gửi xe" as U441
+  usecase "UC45 Duyệt, quản lý\nđăng ký gửi xe" as UC45
+  usecase "Xếp chỗ để xe" as U451
 }
 BQT --> UC26
 KT --> UC26 : xem
@@ -29,4 +33,16 @@ U261 .> UC26 : <<extend>>
 U301 .> UC30 : <<extend>>
 U302 .> UC30 : <<extend>>
 UC30 ..> UC29 : <<include>>\n(lấy đơn giá)
+CD --> UC44
+BQT --> UC45
+KT --> UC45
+U441 .> UC44 : <<extend>>
+U451 .> UC45 : <<extend>>
+UC44 ..> UC29 : <<include>>\n(lấy biểu phí gửi xe)
+note right of UC45
+  Hộ nhận thông báo khi đăng ký được
+  duyệt / từ chối / ngừng.
+  Chưa tự động đưa phí gửi xe
+  vào kỳ thu (US-28)
+end note
 @enduml

@@ -3,9 +3,9 @@
 | Mục | Nội dung |
 | --- | --- |
 | Phiên bản | 2.0 (thay thế và hợp nhất `docs/API_CONTRACT.md` và `docs/API_CONTRACT_US21_24_25_26_27.md`) |
-| Ngày lập | 18/12/2026 |
-| Nguồn sự thật | Mã nguồn backend nhánh `sprint_1`, commit `48cf62c` (`backend/src/main/java/com/example/bluemoon`) |
-| Phạm vi | **126 endpoint** thuộc 32 controller, phủ các US-01…US-37 đã cài đặt (trừ US-11, 19, 20, 22, 23, 28, 30, 31, 32 chưa có API) |
+| Ngày lập | 18/12/2026 (cập nhật 19/12/2026 theo commit `355c6ef`) |
+| Nguồn sự thật | Mã nguồn backend nhánh `sprint_1`, commit `355c6ef` (`backend/src/main/java/com/example/bluemoon`) |
+| Phạm vi | **137 endpoint** thuộc 36 controller, phủ các US-01…US-37 đã cài đặt (trừ US-11, 19, 20, 22, 23 chưa có API; US-28 mới có phần danh mục phương tiện, chưa tự tính phí gửi xe) |
 | Tài liệu đối chiếu | 2 file API contract cũ trong `docs/`, `Software_Design_Description.md`, `frontend2/src/api/services.js`, Google Drive: `SE_07-W02-UserStory` (User Story + Acceptance Criteria), `sprint1_review.md` |
 | Điểm lệch | Xem file đi kèm `API_CONTRACT_DIFF_REPORT.md` |
 
@@ -16,7 +16,7 @@
 1. Quy ước chung
 2. Enum dùng chung
 3. Bảng mã lỗi
-4. Bảng tổng hợp 126 endpoint và phân quyền
+4. Bảng tổng hợp 137 endpoint và phân quyền
 5. Đặc tả chi tiết theo module
    - 5.1 Xác thực và hồ sơ cá nhân (US-08, US-10)
    - 5.2 Tài khoản và vai trò (US-09)
@@ -41,6 +41,8 @@
    - 5.21 Thống kê đóng góp và biên bản giao nhận (US-36)
    - 5.22 Báo cáo dân cư cho cơ quan chức năng (US-37)
    - 5.23 Health check
+   - 5.24 Yêu cầu sửa chữa (US-31, US-32)
+   - 5.25 Đăng ký gửi xe (US-28, US-30)
 6. Schema dữ liệu tham chiếu (DTO)
 
 ---
@@ -95,7 +97,7 @@ Vai trò (`RoleCode`): `BQT` (Ban quản trị), `ACCOUNTANT` (Kế toán), `RES
 ```
 
 - `page` bắt đầu từ **1**. `size` mặc định **20**.
-- Giới hạn `size`: tối đa **100** ở hầu hết endpoint. Ở các endpoint dùng `Integer page/size` không bắt buộc (US-29, 33, 35, 37), giá trị sai được tự chuẩn hóa (`page < 1` thành 1, `size < 1` thành 20, `size > 100` thành 100) thay vì báo lỗi. Ở các endpoint có `@Min/@Max`, giá trị sai trả `400 VALIDATION_ERROR`. Ngoại lệ: `GET /users`, `GET /households`, `GET /apartments` **không** giới hạn `size` tối đa (xem `API_CONTRACT_DIFF_REPORT.md` C-04); `GET /users` không kiểm tra `page/size`, gửi `page < 1` hoặc `size < 1` trả `400 VALIDATION_ERROR` với thông điệp tiếng Anh của Spring Data.
+- Giới hạn `size`: tối đa **100** ở hầu hết endpoint. Ở các endpoint dùng `Integer page/size` không bắt buộc (US-28, 29, 30, 31, 32, 33, 35, 37), giá trị sai được tự chuẩn hóa (`page < 1` thành 1, `size < 1` thành 20, `size > 100` thành 100) thay vì báo lỗi. Ở các endpoint có `@Min/@Max`, giá trị sai trả `400 VALIDATION_ERROR`. Ngoại lệ: `GET /users`, `GET /households`, `GET /apartments` **không** giới hạn `size` tối đa (xem `API_CONTRACT_DIFF_REPORT.md` C-04); `GET /users` không kiểm tra `page/size`, gửi `page < 1` hoặc `size < 1` trả `400 VALIDATION_ERROR` với thông điệp tiếng Anh của Spring Data.
 - Ngoại lệ: `GET /billing-periods/{id}/receivables` trả `ReceivablePageResponse` (thêm trường `summary`).
 
 ### 1.5 Khuôn response lỗi – `ApiErrorResponse`
@@ -177,6 +179,10 @@ Các header trên được expose qua CORS. Nếu có lỗi, endpoint xuất fil
 | `FeedbackType` | `SUGGESTION`, `COMPLAINT`, `SERVICE_RATING` | US-33 |
 | `FeedbackStatus` | `NEW`, `IN_PROGRESS`, `RESOLVED`, `REJECTED` | |
 | `ServiceCategory` | `SECURITY`, `CLEANING`, `ELEVATOR`, `PARKING`, `ELECTRICITY_WATER`, `TECHNICAL`, `RECEPTION`, `FEE_BILLING`, `OTHER` | |
+| `RepairCategory` | `ELECTRICITY`, `WATER`, `ELEVATOR`, `STRUCTURE`, `EQUIPMENT`, `OTHER` | US-31 |
+| `RepairStatus` | `NEW`, `IN_PROGRESS`, `DONE`, `REJECTED` | US-31, US-32; `DONE` và `REJECTED` là trạng thái kết thúc |
+| `VehicleType` | `MOTORBIKE`, `CAR`, `BICYCLE` | US-30; ứng với biểu phí `PARKING_<loại>` của `UtilityServiceType` |
+| `VehicleStatus` | `PENDING`, `ACTIVE`, `REJECTED`, `CANCELLED` | US-30; chỉ xe `ACTIVE` được cộng vào tổng phí tháng |
 | `StatisticGranularity` | `MONTH`, `YEAR` | US-34 |
 | `FeeReportType` | `FEE_SUMMARY`, `HOUSEHOLD_DETAIL`, `RECEIPT_LIST`, `DEBT_LIST` | US-35 |
 | `ExportFormat` | `XLSX`, `PDF`, `DOCX` | Mỗi endpoint chỉ nhận 2 trong 3 định dạng |
@@ -193,7 +199,7 @@ Các header trên được expose qua CORS. Nếu có lỗi, endpoint xuất fil
 | 401 | `UNAUTHORIZED` | Thiếu token ở endpoint cần đăng nhập | – |
 | 401 | `TOKEN_INVALID` | Token sai/hết hạn; tài khoản bị khóa; token cấp trước lần đổi mật khẩu | – |
 | 401 | `INVALID_CREDENTIALS` | Đăng nhập sai username/mật khẩu hoặc tài khoản bị vô hiệu hóa (`"Sai tài khoản hoặc mật khẩu"`) | – |
-| 403 | `FORBIDDEN` | Sai vai trò; hoặc truy cập dữ liệu hộ khác (thông báo, góp ý, thông tin thanh toán, phiếu thu) | – |
+| 403 | `FORBIDDEN` | Sai vai trò; hoặc truy cập dữ liệu của hộ/người khác (thông báo, góp ý, thông tin thanh toán, phiếu thu, yêu cầu sửa chữa, phương tiện) | – |
 | 403 | `RESIDENT_NOT_IN_HOUSEHOLD` | Cư dân gửi đề nghị cho nhân khẩu không thuộc hộ mình | – |
 | 404 | `NOT_FOUND` | Không tìm thấy tài nguyên | – |
 | 409 | `DUPLICATE` | Trùng dữ liệu duy nhất | `errors: { field: message }` |
@@ -231,7 +237,7 @@ Các header trên được expose qua CORS. Nếu có lỗi, endpoint xuất fil
 | 422 | `NO_OVERDUE_HOUSEHOLDS` | Không có hộ cần nhắc nợ | `details: { billingPeriodId }` |
 | 422 | `NO_TARGET_HOUSEHOLDS` | Không có hộ hợp lệ để gửi/gửi lại thông báo | – |
 | 422 | `UTILITY_RATE_NOT_CONFIGURED` | Chưa cấu hình dịch vụ thu hộ | `details: { serviceType }` |
-| 422 | `INVALID_STATUS_TRANSITION` | Chuyển trạng thái góp ý/biên bản không hợp lệ | `details: { from, to }` |
+| 422 | `INVALID_STATUS_TRANSITION` | Chuyển trạng thái góp ý/biên bản/yêu cầu sửa chữa/đăng ký gửi xe không hợp lệ | `details: { from, to }` |
 | 422 | `CAMPAIGN_NOT_ENDED` | Lập biên bản khi đợt vận động chưa kết thúc | `details` |
 | 422 | `NO_DONATIONS` | Đợt vận động chưa có khoản đóng góp | `details: { campaignId, totalCollected }` |
 | 422 | `HANDOVER_AMOUNT_EXCEEDED` | Số tiền giao nhận vượt số còn lại | `details` |
@@ -241,7 +247,7 @@ Các header trên được expose qua CORS. Nếu có lỗi, endpoint xuất fil
 
 ---
 
-## 4. Bảng tổng hợp 126 endpoint và phân quyền
+## 4. Bảng tổng hợp 137 endpoint và phân quyền
 
 Ký hiệu vai trò: **B** = `BQT`, **K** = `ACCOUNTANT`, **C** = `RESIDENT`, **A** = `AUTHORITY`, **Auth** = mọi người đã đăng nhập, **Public** = không cần đăng nhập. Quyền lấy từ `SecurityConfig.java`.
 
@@ -373,8 +379,19 @@ Ký hiệu vai trò: **B** = `BQT`, **K** = `ACCOUNTANT`, **C** = `RESIDENT`, **
 | 124 | US-37 | GET | `/authority/reports/fire-safety` | A, B | 5.22 |
 | 125 | US-37 | GET | `/authority/reports/fire-safety/export` | A, B | 5.22 |
 | 126 | – | GET | `/health` | Public (chỉ profile `docker`) | 5.23 |
+| 127 | US-31 | POST | `/me/repair-requests` | C | 5.24 |
+| 128 | US-31 | GET | `/me/repair-requests` | C | 5.24 |
+| 129 | US-31 | GET | `/me/repair-requests/{id}` | C | 5.24 |
+| 130 | US-32 | GET | `/repair-requests` | B, K | 5.24 |
+| 131 | US-32 | GET | `/repair-requests/{id}` | B, K | 5.24 |
+| 132 | US-32 | PATCH | `/repair-requests/{id}/status` | B, K | 5.24 |
+| 133 | US-30 | GET | `/me/vehicles` | C | 5.25 |
+| 134 | US-30 | POST | `/me/vehicles` | C | 5.25 |
+| 135 | US-30 | POST | `/me/vehicles/{id}/cancel` | C | 5.25 |
+| 136 | US-28,30 | GET | `/vehicles` | B, K | 5.25 |
+| 137 | US-28,30 | PATCH | `/vehicles/{id}/status` | B, K | 5.25 |
 
-Số endpoint mỗi vai trò dùng được (không tính 2 endpoint công khai `/auth/login`, `/health`; đã gồm 4 endpoint "Auth"): `BQT` 103, `ACCOUNTANT` 60, `RESIDENT` 24, `AUTHORITY` 14.
+Số endpoint mỗi vai trò dùng được (không tính 2 endpoint công khai `/auth/login`, `/health`; đã gồm 4 endpoint "Auth"): `BQT` 108, `ACCOUNTANT` 65, `RESIDENT` 30, `AUTHORITY` 14. Các dòng 127–137 được thêm ở commit `355c6ef` nên xếp sau `/health`.
 
 ---
 
@@ -792,6 +809,14 @@ Controller: `MeController`, `ResidentRequestController`.
 
 Controller: `AuthorityController`. Quyền: chỉ `AUTHORITY`, chỉ đọc.
 
+Nhật ký tra cứu (US-07 AC4, từ commit `355c6ef`): mỗi lượt gọi **thành công** một trong ba endpoint dưới đây ghi một dòng vào bảng `report_access_log` với `action = VIEW`, `detail_level = PERSONAL`, người xem (`accessed_by`), thời điểm, tham số và số dòng trả về. Lượt gọi bị lỗi (`400`, `403`, `404`) không ghi nhật ký. Nhật ký được ghi trước khi trả response; nếu ghi nhật ký lỗi thì request thất bại và dữ liệu không được trả về. Request và response của ba endpoint không đổi.
+
+| Endpoint | `report_code` | `params` ghi lại | `row_count` |
+| --- | --- | --- | --- |
+| `GET /authority/residence/verify` | `AUTHORITY_RESIDENCE_VERIFY` | `keyword` (đã trim), `searchType` (`AUTO` khi bỏ trống) | `totalMatches` |
+| `GET /authority/households/{id}` | `AUTHORITY_HOUSEHOLD_DETAIL` | `householdId` | 1 |
+| `GET /authority/residents/{id}` | `AUTHORITY_RESIDENT_DETAIL` | `residentId` | 1 |
+
 #### 5.8.1 `GET /authority/residence/verify`
 - **Query**: `keyword` (bắt buộc, 2–100 ký tự), `searchType` (`IDENTITY_NUMBER`, `HOUSEHOLD_CODE`, `APARTMENT_NO`, `FULL_NAME`; bỏ trống thì tìm mọi kiểu).
 - **200 OK** – message `"Tra cứu thông tin cư trú thành công"`, `data: AuthorityVerifyResponse { totalMatches, residents: ResidentMatch[], households: HouseholdMatch[] }` (xem mục 6).
@@ -928,7 +953,7 @@ Controller: `BillingPeriodController`, `BillingGenerationController`.
 ```
 
 - Sắp xếp: mã hộ, mã khoản thu, id. **Lỗi**: `404`; `400 VALIDATION_ERROR` (`errors.page`, `errors.size`).
-- **Lỗi đã biết của code (chưa sửa)**: `ReceivableResponse.from()` (`dto/ReceivableResponse.java`) luôn gán `paidAmount = 0` và `outstanding = amountDue`, bỏ qua số đã thu thực tế (`Receivable.paidAmount`). Vì vậy ở endpoint này **`paidAmount` luôn bằng 0 và `outstanding` luôn bằng `amountDue`**, kể cả khi hộ đã nộp. Không dùng hai trường này để hiển thị tình trạng thu; dùng `GET /billing-periods/{id}/household-debts` hoặc `GET /households/{id}/debt-details`. Xem `API_CONTRACT_DIFF_REPORT.md` C-07.
+- **Lưu ý**: `paidAmount` là số đã thu thực tế của khoản phải thu, `outstanding = amountDue − paidAmount` (không âm). Trước commit `c30a7fb` hai trường này luôn trả `0` và `amountDue` (xem `API_CONTRACT_DIFF_REPORT.md` C-07).
 
 #### 5.10.8 `POST /billing-periods/{id}/generate`
 - **Mục đích**: lập danh sách khoản phải thu cho mọi hộ đang hoạt động.
@@ -1186,6 +1211,8 @@ Controller: `BillingNotificationController`, `NotificationController`, `MeNotifi
 ### 5.17 Thu hộ điện, nước, internet, gửi xe (US-29)
 
 Controller: `UtilityRateController`, `UtilityChargeController`. Các response ở module này là object động (map), tên trường được liệt kê đầy đủ dưới đây.
+
+Phí gửi xe vẫn được nhập tay ở module này (số lượng xe theo từng `PARKING_*`). Danh mục phương tiện ở mục 5.25 chỉ đọc đơn giá `PARKING_*` để hiển thị mức phí tháng, **chưa** tự sinh khoản thu hộ từ số xe `ACTIVE` (phần còn lại của US-28).
 
 Quy tắc cách nhập theo dịch vụ:
 
@@ -1588,11 +1615,182 @@ Khuôn response xem báo cáo: `data: { reportTitle, asOfDate, detailLevel, ...,
 - **Quyền**: công khai. Chỉ tồn tại khi chạy profile `docker` (Docker Compose dùng để kiểm tra sẵn sàng).
 - **200 OK** – `{ "status": "UP" }` khi ứng dụng đã khởi động và truy vấn `SELECT 1` thành công; ngược lại **503** – `{ "status": "DOWN" }`. Không bọc `ApiResponse`.
 
+### 5.24 Yêu cầu sửa chữa (US-31, US-32)
+
+Controller: `MeRepairRequestController` (cư dân gửi và theo dõi), `RepairRequestController` (Ban quản trị, Kế toán xử lý). Service: `RepairRequestService`. Bảng: `repair_request`, `repair_request_history`. Thêm ở commit `355c6ef`. Response là object động (map), tên trường được liệt kê đầy đủ dưới đây. Vòng đời trạng thái:
+
+| Từ | Được chuyển sang |
+| --- | --- |
+| `NEW` | `IN_PROGRESS`, `DONE`, `REJECTED` |
+| `IN_PROGRESS` | `DONE`, `REJECTED` |
+| `DONE` | – (kết thúc, không mở lại) |
+| `REJECTED` | – (kết thúc, không mở lại) |
+
+Đối tượng `RepairDetail` (response của các endpoint tạo/xem/đổi trạng thái một yêu cầu):
+
+```json
+{
+  "id": 7, "code": "SC-202612-0007", "category": "WATER", "title": "Rò nước trần nhà",
+  "location": "Nhà tắm căn A101", "occurredAt": "2026-12-15T01:30:00Z", "status": "DONE",
+  "sender": { "userId": 9, "fullName": "Nguyễn Văn An",
+              "household": { "id": 1, "householdCode": "H001", "apartmentNo": "A101" } },
+  "resolvedAt": "2026-12-16T03:00:00Z", "createdAt": "2026-12-15T02:00:00Z", "updatedAt": "2026-12-16T03:00:00Z",
+  "description": "Trần nhà tắm bị thấm, nhỏ nước",
+  "attachmentUrls": [],
+  "history": [
+    { "id": 11, "fromStatus": null, "toStatus": "NEW", "note": null, "changedByName": "Nguyễn Văn An", "changedAt": "2026-12-15T02:00:00Z" },
+    { "id": 12, "fromStatus": "NEW", "toStatus": "IN_PROGRESS", "note": null, "changedByName": "Trần Thị Kế Toán", "changedAt": "2026-12-15T04:00:00Z" },
+    { "id": 13, "fromStatus": "IN_PROGRESS", "toStatus": "DONE", "note": "Đã thay ống nước", "changedByName": "Lê Văn Quản", "changedAt": "2026-12-16T03:00:00Z" }
+  ]
+}
+```
+
+- `code` có dạng `SC-<yyyyMM>-<id 4 chữ số>`, sinh từ id của bản ghi.
+- `history` xếp theo thời gian tăng dần; dòng đầu là lúc tạo (`fromStatus = null`, `toStatus = NEW`). `changedByName` là họ tên thật của tài khoản thao tác (không ẩn danh như phản hồi góp ý ở 5.18); cư dân thấy cùng nội dung `history` và `note` như Ban quản trị.
+- `resolvedAt` được gán khi chuyển sang `DONE` hoặc `REJECTED`.
+- Nội dung yêu cầu chỉ ghi một lần lúc tạo; không có endpoint sửa hoặc xóa yêu cầu.
+
+#### 5.24.1 `POST /me/repair-requests`
+- **Quyền**: C.
+- **Body** (`CreateRepairRequest`):
+
+| Trường | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | :-: | --- |
+| `category` | `RepairCategory` | có | `"Vui lòng chọn hạng mục"` |
+| `title` | string | không | tối đa 200; bỏ trống thì server lấy 80 ký tự đầu của `description` (đã trim) làm tiêu đề |
+| `description` | string | có | không rỗng, tối đa 5000 (`"Mô tả sự cố không được để trống"`) |
+| `location` | string | có | không rỗng, tối đa 200 (`"Vị trí xảy ra sự cố không được để trống"`) |
+| `occurredAt` | datetime | không | `yyyy-MM-ddTHH:mm:ss` **không kèm múi giờ**, hiểu theo giờ `Asia/Ho_Chi_Minh`; không được ở tương lai (cho phép lệch tối đa 5 phút) |
+| `attachmentUrls` | string[] | không | tối đa 5 URL `http(s)`, mỗi URL ≤ 500 ký tự |
+
+- Người gửi và hộ lấy từ tài khoản đăng nhập, client không truyền được. Trạng thái ban đầu `NEW`. Không giới hạn số yêu cầu mỗi ngày.
+- Chưa có API tải ảnh lên: `attachmentUrls` chỉ nhận đường dẫn đã có sẵn; giao diện `frontend2` hiện luôn gửi mảng rỗng.
+- **201 Created** – message `"Gửi yêu cầu sửa chữa thành công"`, `data: RepairDetail` (`occurredAt` trả về dạng `Instant` UTC).
+- **Lỗi**: `400 VALIDATION_ERROR` (`errors.category`, `errors.description`, `errors.location`, `errors.title`; `errors.attachmentUrls = "Tối đa 5 tệp đính kèm"` hoặc `"Tệp đính kèm phải là đường dẫn http(s) hợp lệ"`; `errors.occurredAt = "Thời điểm xảy ra không được ở tương lai"`); `422 RESIDENT_LINK_REQUIRED`.
+
+#### 5.24.2 `GET /me/repair-requests`
+- **Quyền**: C. **Query**: `status` (`RepairStatus`), `category` (`RepairCategory`), `page`, `size`.
+- Chỉ trả các yêu cầu do chính tài khoản đang đăng nhập gửi (không phải mọi yêu cầu của hộ).
+- **200 OK** – message `"Lấy danh sách yêu cầu sửa chữa của bạn thành công"`, `data: PageResponse` mỗi phần tử `{ id, code, category, title, location, occurredAt, status, sender, resolvedAt, createdAt, updatedAt, descriptionPreview }`, mới nhất trước; `descriptionPreview` = 120 ký tự đầu của mô tả, mô tả dài hơn thì thêm `"..."` (tối đa 123 ký tự). `page/size` sai được tự chuẩn hóa (mục 1.4).
+- **Lỗi**: `400 VALIDATION_ERROR` (`status`/`category` sai giá trị: `"Tham số không hợp lệ"`).
+
+#### 5.24.3 `GET /me/repair-requests/{id}`
+- **Quyền**: C. Chỉ người gửi xem được yêu cầu của mình.
+- **200 OK** – message `"Lấy chi tiết yêu cầu sửa chữa thành công"`, `data: RepairDetail`. **Lỗi**: `404` (`"Không tìm thấy yêu cầu sửa chữa"`); `403 FORBIDDEN` (`"Bạn không có quyền xem yêu cầu sửa chữa này"`).
+
+#### 5.24.4 `GET /repair-requests`
+- **Quyền**: B, K.
+- **Query**: `status`, `category`, `keyword` (tìm không phân biệt hoa thường trong mã, tiêu đề, mô tả, vị trí, họ tên người gửi, mã hộ, số căn hộ), `page`, `size`.
+- **200 OK** – message `"Lấy danh sách yêu cầu sửa chữa thành công"`, `data: PageResponse` cùng cấu trúc phần tử như 5.24.2, mới nhất trước.
+- **Lỗi**: `400 VALIDATION_ERROR` (`status`/`category` sai giá trị).
+
+#### 5.24.5 `GET /repair-requests/{id}`
+- **Quyền**: B, K. **200 OK** – message `"Lấy chi tiết yêu cầu sửa chữa thành công"`, `data: RepairDetail`. **Lỗi**: `404` (`"Không tìm thấy yêu cầu sửa chữa"`).
+
+#### 5.24.6 `PATCH /repair-requests/{id}/status`
+- **Quyền**: B, K.
+- **Body** (`RepairStatusRequest`): `status` (bắt buộc, `RepairStatus`; `"Vui lòng chọn trạng thái"`), `note` (tối đa 1000; bắt buộc khi `REJECTED`).
+- Mỗi lần đổi trạng thái thêm một dòng vào `history` và gửi thông báo trong ứng dụng cho **hộ** của người gửi (loại `GENERAL`, mức `IMPORTANT`, tiêu đề `"Cập nhật yêu cầu sửa chữa <code>"`, nội dung kèm `note` nếu có).
+- **200 OK** – message `"Đã cập nhật trạng thái yêu cầu sửa chữa"`, `data: RepairDetail`.
+- **Lỗi**: `404`; `400 VALIDATION_ERROR` (`errors.status`; `errors.note = "Vui lòng nhập lý do từ chối"` hoặc `"Ghi chú tối đa 1000 ký tự"`); `422 INVALID_STATUS_TRANSITION` (`"Không thể chuyển sang trạng thái này"`, `details: { from, to }`; gồm cả trường hợp gửi lại đúng trạng thái hiện tại). Chuyển trạng thái được kiểm tra trước, nên từ chối một yêu cầu đã kết thúc mà thiếu `note` trả `422` chứ không phải `400`.
+
+### 5.25 Đăng ký gửi xe (US-28, US-30)
+
+Controller: `MeVehicleController` (cư dân), `VehicleController` (Ban quản trị, Kế toán). Service: `VehicleService`. Bảng: `vehicle`. Thêm ở commit `355c6ef`. Response là object động (map).
+
+Phạm vi: đã có danh mục phương tiện của từng hộ, quy trình đăng ký – duyệt – ngừng gửi và mức phí tháng tham khảo (US-30 và phần danh mục của US-28). **Chưa** có việc tự sinh khoản phí gửi xe hằng tháng từ số xe `ACTIVE`; phí gửi xe vẫn nhập qua thu hộ US-29 (mục 5.17).
+
+Vòng đời trạng thái:
+
+| Từ | Được chuyển sang | Ai thực hiện |
+| --- | --- | --- |
+| `PENDING` | `ACTIVE`, `REJECTED` | B, K (5.25.5) |
+| `PENDING` | `CANCELLED` | cư dân của hộ (5.25.3) hoặc B, K (5.25.5) |
+| `ACTIVE` | `CANCELLED` | cư dân của hộ (5.25.3) hoặc B, K (5.25.5) |
+| `REJECTED`, `CANCELLED` | – (kết thúc) | |
+
+Đối tượng `VehicleItem` (dùng ở mọi endpoint của module):
+
+```json
+{
+  "id": 4, "vehicleType": "MOTORBIKE", "licensePlate": "29A1-123.45", "brand": "Honda", "color": null,
+  "note": null, "parkingSlot": "B1-012", "status": "ACTIVE", "reviewNote": null, "monthlyFee": 70000,
+  "household": { "id": 1, "householdCode": "H001", "apartmentNo": "A101" },
+  "requestedByName": "Nguyễn Văn An", "reviewedByName": "Trần Thị Kế Toán",
+  "reviewedAt": "2026-12-16T03:00:00Z", "createdAt": "2026-12-15T02:00:00Z", "updatedAt": "2026-12-16T03:00:00Z"
+}
+```
+
+- `licensePlate` lưu và trả về ở dạng chuẩn hóa: bỏ mọi khoảng trắng, in hoa (`"29a1 - 123.45"` thành `"29A1-123.45"`); `null` với xe đạp không khai biển số.
+- `monthlyFee` = đơn giá của dịch vụ `PARKING_<vehicleType>` trong cấu hình thu hộ (5.17) cộng VAT (`unitPrice × (1 + vatRate/100)`), làm tròn về đồng; `null` nếu dịch vụ chưa cấu hình, đang tắt hoặc chưa có đơn giá. Giá trị này tính theo cấu hình hiện tại, không lưu theo từng xe.
+- `reviewNote`: lý do do người duyệt nhập (`reason` ở 5.25.5), hoặc `"Cư dân tự hủy đăng ký"` khi cư dân tự hủy. `reviewedByName`/`reviewedAt` là người và thời điểm đổi trạng thái gần nhất; khi cư dân tự hủy thì đó là chính cư dân.
+- `parkingSlot` chỉ có giá trị khi xe `ACTIVE` và được xếp chỗ; chuyển sang `REJECTED`/`CANCELLED` thì bị xóa (trả chỗ).
+
+#### 5.25.1 `GET /me/vehicles`
+- **Quyền**: C. Trả mọi phương tiện của **hộ** mà tài khoản đang đăng nhập thuộc về (mọi trạng thái), không phân trang, mới nhất trước.
+- **200 OK** – message `"Lấy thông tin gửi xe của hộ thành công"`, `data`:
+
+```json
+{
+  "householdId": 1, "householdCode": "H001",
+  "vehicles": [ { "id": 4, "vehicleType": "MOTORBIKE", "status": "ACTIVE", "monthlyFee": 70000 } ],
+  "rates": { "MOTORBIKE": 70000, "CAR": null, "BICYCLE": null },
+  "monthlyFeeTotal": 70000
+}
+```
+
+- `vehicles[]` là `VehicleItem` đầy đủ (ví dụ trên rút gọn). `rates` có đủ 3 khóa `VehicleType`, giá trị `null` khi loại xe chưa có biểu phí. `monthlyFeeTotal` = tổng `monthlyFee` của các xe `ACTIVE` (xe `PENDING` chưa tính).
+- **Lỗi**: `422 RESIDENT_LINK_REQUIRED`.
+
+#### 5.25.2 `POST /me/vehicles`
+- **Quyền**: C.
+- **Body** (`CreateVehicleRequest`):
+
+| Trường | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | :-: | --- |
+| `vehicleType` | `VehicleType` | có | `"Vui lòng chọn loại xe"` |
+| `licensePlate` | string | khi không phải `BICYCLE` | tối đa 20 ký tự; sau chuẩn hóa chỉ gồm chữ `A–Z`, `Đ`, số, dấu chấm, gạch nối, dài 4–20 |
+| `brand` | string | không | tối đa 100 |
+| `color` | string | không | tối đa 50 |
+| `note` | string | không | tối đa 500 |
+
+- Xe được đăng ký cho hộ của tài khoản đang đăng nhập, trạng thái ban đầu `PENDING`. Biển số đang `PENDING` hoặc `ACTIVE` ở bất kỳ hộ nào thì không đăng ký lại được; biển số của xe đã `REJECTED`/`CANCELLED` đăng ký lại được.
+- **201 Created** – message `"Đã gửi đăng ký gửi xe, chờ Ban quản trị xác nhận"`, `data: VehicleItem`.
+- **Lỗi**: `400 VALIDATION_ERROR` (`errors.vehicleType`; `errors.licensePlate = "Vui lòng nhập biển số xe"`, `"Biển số chỉ gồm chữ, số, dấu chấm và gạch nối (4 đến 20 ký tự)"` hoặc `"Biển số tối đa 20 ký tự"`; `errors.brand`, `errors.color`, `errors.note`); `409 DUPLICATE` (`errors.licensePlate = "Biển số này đã được đăng ký gửi xe"`); `422 RESIDENT_LINK_REQUIRED`.
+
+#### 5.25.3 `POST /me/vehicles/{id}/cancel`
+- **Quyền**: C. Không có body. Cư dân hủy đăng ký đang `PENDING` hoặc ngừng gửi xe đang `ACTIVE` của hộ mình; chỗ để xe được trả lại. Không gửi thông báo.
+- **200 OK** – message `"Đã hủy đăng ký gửi xe"`, `data: VehicleItem` (`status = CANCELLED`, `parkingSlot = null`, `reviewNote = "Cư dân tự hủy đăng ký"`).
+- **Lỗi**: `404` (`"Không tìm thấy phương tiện"`); `403 FORBIDDEN` (`"Bạn không có quyền thao tác trên phương tiện của hộ khác"`); `422 INVALID_STATUS_TRANSITION` (xe đã `REJECTED`/`CANCELLED`; `details: { from, to }`); `422 RESIDENT_LINK_REQUIRED`.
+
+#### 5.25.4 `GET /vehicles`
+- **Quyền**: B, K.
+- **Query**: `status` (`VehicleStatus`), `vehicleType` (`VehicleType`), `householdId`, `keyword` (tìm không phân biệt hoa thường trong biển số, mã hộ, số căn hộ, chỗ để xe, nhãn hiệu), `page`, `size`.
+- **200 OK** – message `"Lấy danh sách phương tiện thành công"`, `data: PageResponse<VehicleItem>`, mới nhất trước. `page/size` sai được tự chuẩn hóa (mục 1.4).
+- **Lỗi**: `400 VALIDATION_ERROR` (`status`/`vehicleType`/`householdId` sai giá trị: `"Tham số không hợp lệ"`).
+
+#### 5.25.5 `PATCH /vehicles/{id}/status`
+- **Quyền**: B, K. Duyệt (xếp chỗ), từ chối hoặc ngừng một đăng ký gửi xe.
+- **Body** (`VehicleReviewRequest`):
+
+| Trường | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | :-: | --- |
+| `status` | `VehicleStatus` | có | `"Vui lòng chọn trạng thái"`; chỉ `ACTIVE`, `REJECTED`, `CANCELLED` là hợp lệ theo vòng đời |
+| `parkingSlot` | string | không | tối đa 30; chỉ được lưu khi `status = ACTIVE`, các trạng thái khác bị bỏ qua |
+| `reason` | string | khi `REJECTED` | tối đa 500; lưu vào `reviewNote` |
+
+- Khi duyệt, `parkingSlot` có thể bỏ trống. Một chỗ để xe không được xếp cho hai xe `ACTIVE` (so sánh không phân biệt hoa thường). Xe đã `ACTIVE` không đổi được chỗ qua endpoint này (`ACTIVE` sang `ACTIVE` không hợp lệ).
+- Mỗi lần đổi trạng thái gửi thông báo trong ứng dụng cho hộ có xe (loại `GENERAL`, mức `IMPORTANT`, tiêu đề `"Cập nhật đăng ký gửi xe"`).
+- **200 OK** – message `"Đã cập nhật đăng ký gửi xe"`, `data: VehicleItem`.
+- **Lỗi**: `404` (`"Không tìm thấy phương tiện"`); `400 VALIDATION_ERROR` (`errors.status`; `errors.reason = "Vui lòng nhập lý do từ chối"` hoặc `"Lý do tối đa 500 ký tự"`; `errors.parkingSlot = "Chỗ để xe tối đa 30 ký tự"`); `409 DUPLICATE` (`errors.parkingSlot = "Chỗ để xe này đã xếp cho xe khác"`); `422 INVALID_STATUS_TRANSITION` (`"Không thể chuyển sang trạng thái này"`, `details: { from, to }`; ví dụ gửi `PENDING`, hoặc thao tác trên xe đã `REJECTED`/`CANCELLED`).
+
 ---
 
 ## 6. Schema dữ liệu tham chiếu (DTO)
 
 Sinh trực tiếp từ các `record`/class trong `backend/src/main/java/com/example/bluemoon/dto`. Kiểu Java: `Long`/`long`/`int`/`Short` là số nguyên, `BigDecimal` là số, `Instant` là thời điểm ISO-8601, `LocalDate` là ngày `yyyy-MM-dd`, `List<X>` là mảng. Tên trường JSON trùng tên trường Java.
+
+Các schema từ `UserResponse` đến `MarkAllReadResponse` là DTO response. Bốn schema cuối (`CreateRepairRequest`, `RepairStatusRequest`, `CreateVehicleRequest`, `VehicleReviewRequest`) là DTO **request** của mục 5.24 và 5.25, thêm ở commit `355c6ef`; response của hai module này là map (`RepairDetail`, `VehicleItem`) nên không có DTO, cấu trúc xem tại mục 5.24 và 5.25.
 
 ### `UserResponse`
 
@@ -1996,7 +2194,7 @@ Lưu ý (chưa kiểm chứng khi chạy): class dùng `@JsonProperty("isHead")`
 | `paidAmount` | `BigDecimal` |
 | `outstanding` | `BigDecimal` |
 
-Lưu ý: code hiện tại luôn trả `paidAmount = 0` và `outstanding = amountDue` (xem 5.10.7 và `API_CONTRACT_DIFF_REPORT.md` C-07).
+Lưu ý: `paidAmount` là số đã thu thực tế, `outstanding = amountDue − paidAmount`; trước commit `c30a7fb` code luôn trả `paidAmount = 0` (xem 5.10.7 và `API_CONTRACT_DIFF_REPORT.md` C-07).
 
 ### `BillingGenerationResponse`
 
@@ -2378,4 +2576,40 @@ Lưu ý: code hiện tại luôn trả `paidAmount = 0` và `outstanding = amoun
 | Trường | Kiểu |
 | --- | --- |
 | `updatedCount` | `int` |
+
+### `CreateRepairRequest`
+
+| Trường | Kiểu |
+| --- | --- |
+| `category` | `RepairCategory` |
+| `title` | `String` |
+| `description` | `String` |
+| `location` | `String` |
+| `occurredAt` | `LocalDateTime` |
+| `attachmentUrls` | `List<String>` |
+
+### `RepairStatusRequest`
+
+| Trường | Kiểu |
+| --- | --- |
+| `status` | `RepairStatus` |
+| `note` | `String` |
+
+### `CreateVehicleRequest`
+
+| Trường | Kiểu |
+| --- | --- |
+| `vehicleType` | `VehicleType` |
+| `licensePlate` | `String` |
+| `brand` | `String` |
+| `color` | `String` |
+| `note` | `String` |
+
+### `VehicleReviewRequest`
+
+| Trường | Kiểu |
+| --- | --- |
+| `status` | `VehicleStatus` |
+| `parkingSlot` | `String` |
+| `reason` | `String` |
 

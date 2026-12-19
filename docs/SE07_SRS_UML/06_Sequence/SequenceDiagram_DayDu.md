@@ -3,6 +3,7 @@
 > Bản rà soát ngày 18/12/2026, đối chiếu với mã nguồn nhánh `sprint_1` (commit 48cf62c).
 > - 10.1 – 10.19 giữ nguyên từ `docs/UML/SequenceDiagram.md` (bản gốc không bị sửa), riêng **10.1** (điều hướng về dashboard `/`) và **10.6** (chọn căn hộ từ danh mục, kiểm tra căn hộ đã có hộ) đã được sửa cho khớp code.
 > - 10.20 – 10.37 là các luồng mới của Sprint 2, đánh số trùng với activity diagram 9.20 – 9.37. 10.38 (tổng quan thu phí, US-34) bổ sung sau, tương ứng phần "Tổng quan" của activity 9.34.
+> - 10.39 (yêu cầu sửa chữa) và 10.40 (đăng ký gửi xe) bổ sung theo commit 355c6ef, tương ứng activity 9.38 và 9.39; **10.35** được sửa để thể hiện việc ghi nhật ký truy cập (US-07 AC4).
 > - SD-02 (10.2) là luồng xác thực JWT dùng chung, các sơ đồ khác không vẽ lại bước này.
 > - Ảnh PNG của từng sơ đồ nằm trong thư mục `png/` cùng cấp.
 
@@ -46,6 +47,8 @@
 | 10.36 | Báo cáo cư trú, biến động, PCCC (US-37) |
 | 10.37 | Tự động lập kỳ thu hằng tháng |
 | 10.38 | Tổng quan thu phí (US-34) |
+| 10.39 | Yêu cầu sửa chữa (US-31, US-32) |
+| 10.40 | Đăng ký gửi xe (US-30, US-28) |
 
 ### 10.1 Đăng nhập và khởi tạo phiên
 
@@ -2111,7 +2114,7 @@ sequenceDiagram
 
 ### 10.35 Cơ quan chức năng tra cứu xác thực cư trú (US-07)
 
-*Mã nguồn:* AuthorityLookupPage.jsx · AuthorityController · AuthorityService — AUTHORITY
+*Mã nguồn:* AuthorityLookupPage.jsx · AuthorityController · AuthorityService · ReportAccessLogService — AUTHORITY
 
 ```mermaid
 sequenceDiagram
@@ -2120,6 +2123,7 @@ sequenceDiagram
     participant FE as AuthorityLookupPage
     participant C as AuthorityController
     participant S as AuthorityService
+    participant L as ReportAccessLogService
     participant DB as PostgreSQL
     U->>FE: Chọn kiểu tra cứu, nhập từ khóa
     FE->>C: GET /authority/residence/verify?keyword&searchType
@@ -2129,13 +2133,23 @@ sequenceDiagram
     else Hợp lệ
         S->>DB: Tìm theo CCCD / mã hộ / số căn hộ / họ tên
         DB-->>S: Kết quả
-        S-->>FE: 200 danh sách tối thiểu (trạng thái cư trú)
-        Note over S: Chưa ghi nhật ký truy cập (khoảng trống so với AC4)
+        S-->>C: AuthorityVerifyResponse (danh sách tối thiểu, totalMatches)
+        C->>L: log(AUTHORITY_RESIDENCE_VERIFY, VIEW, PERSONAL, từ khóa + searchType, totalMatches, user)
+        L->>DB: INSERT report_access_log
+        C-->>FE: 200 danh sách tối thiểu (trạng thái cư trú)
+        Note over C,L: Ghi nhật ký trước khi trả dữ liệu (US-07 AC4), kể cả khi không có kết quả
     end
     opt Xem chi tiết
         FE->>C: GET /authority/households/{id} hoặc /authority/residents/{id}
-        C->>S: getHousehold / getResident
-        S-->>FE: 200 chi tiết chỉ đọc
+        C->>S: getHousehold(id) / getResident(id)
+        alt Không tìm thấy
+            S-->>FE: 404 NOT_FOUND
+        else Tìm thấy
+            S-->>C: Chi tiết hộ / nhân khẩu
+            C->>L: log(AUTHORITY_HOUSEHOLD_DETAIL hoặc AUTHORITY_RESIDENT_DETAIL, VIEW, PERSONAL, id, 1, user)
+            L->>DB: INSERT report_access_log
+            C-->>FE: 200 chi tiết chỉ đọc
+        end
     end
 ```
 
@@ -2270,4 +2284,153 @@ sequenceDiagram
         S-->>FE: 200 danh sách hộ nợ
     end
     FE-->>U: Bảng thống kê theo tháng / năm và top hộ nợ
+```
+
+### 10.39 Yêu cầu sửa chữa (US-31, US-32)
+
+*Mã nguồn:* RepairRequestsPage.jsx · RepairRequestDetailPage.jsx · MeRepairRequestController · RepairRequestController · RepairRequestService · NotificationService.notifyHousehold() — RESIDENT gửi và theo dõi; BQT, ACCOUNTANT xử lý
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor R as Cư dân
+    actor U as BQT / Kế toán
+    participant FE as RepairRequestsPage / RepairRequestDetailPage
+    participant CM as MeRepairRequestController
+    participant C as RepairRequestController
+    participant S as RepairRequestService
+    participant N as NotificationService
+    participant DB as PostgreSQL (Db / JDBC)
+    R->>FE: Chọn hạng mục, nhập mô tả, vị trí (tiêu đề, thời điểm, link ảnh tùy chọn)
+    FE->>CM: POST /me/repair-requests
+    CM->>S: create(request, user)
+    S->>S: Kiểm tra link đính kèm http(s), thời điểm xảy ra không ở tương lai
+    alt Dữ liệu không hợp lệ (thiếu hạng mục / mô tả / vị trí, quá 5 link, link sai, thời điểm tương lai)
+        S-->>FE: 400 VALIDATION_ERROR
+    end
+    S->>S: CurrentHouseholdResolver.resolve(user)
+    alt Tài khoản chưa liên kết nhân khẩu / hộ
+        S-->>FE: 422 RESIDENT_LINK_REQUIRED
+    else Hợp lệ
+        S->>DB: INSERT repair_request (NEW, household, created_by), sinh mã SC-yyyyMM-xxxx
+        S->>DB: INSERT repair_request_history (to_status = NEW)
+        S-->>CM: Chi tiết yêu cầu kèm lịch sử (Map)
+        CM-->>FE: 201
+        FE-->>R: Hiển thị trong danh sách yêu cầu của tôi
+    end
+    R->>FE: Mở chi tiết yêu cầu
+    FE->>CM: GET /me/repair-requests/{id}
+    CM->>S: getMine(id, user)
+    S->>DB: SELECT created_by FROM repair_request
+    alt Không tìm thấy
+        S-->>FE: 404 NOT_FOUND
+    else Không phải người gửi
+        S-->>FE: 403 FORBIDDEN
+    else Đúng người gửi
+        S->>DB: SELECT yêu cầu và repair_request_history
+        S-->>FE: 200 trạng thái và lịch sử xử lý
+    end
+    U->>FE: Mở /quan-ly-sua-chua, lọc theo trạng thái, hạng mục, từ khóa
+    FE->>C: GET /repair-requests
+    C->>S: listAll(status, category, keyword, page, size)
+    S->>DB: SELECT phân trang
+    S-->>FE: 200 danh sách yêu cầu của mọi hộ
+    U->>FE: Chọn trạng thái mới, nhập ghi chú (lý do nếu từ chối)
+    FE->>C: PATCH /repair-requests/{id}/status
+    C->>S: updateStatus(id, request, user)
+    S->>DB: SELECT status … FOR UPDATE
+    alt Không tìm thấy
+        S-->>FE: 404 NOT_FOUND
+    else Chuyển trạng thái không hợp lệ (DONE / REJECTED là kết thúc)
+        S-->>FE: 422 INVALID_STATUS_TRANSITION
+    else REJECTED thiếu lý do
+        S-->>FE: 400 VALIDATION_ERROR
+    else Hợp lệ
+        S->>DB: UPDATE repair_request.status (resolved_at khi DONE / REJECTED)
+        S->>DB: INSERT repair_request_history (from, to, note, changed_by)
+        S->>N: notifyHousehold(hộ của người gửi, GENERAL, IMPORTANT)
+        S-->>C: Chi tiết yêu cầu kèm lịch sử (Map)
+        C-->>FE: 200
+        FE-->>U: Cập nhật trạng thái và dòng lịch sử mới
+    end
+```
+
+### 10.40 Đăng ký gửi xe (US-30, US-28)
+
+*Mã nguồn:* VehiclesPage.jsx · MeVehicleController · VehicleController · VehicleService · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor R as Cư dân
+    actor U as BQT / Kế toán
+    participant FE as VehiclesPage
+    participant CM as MeVehicleController
+    participant C as VehicleController
+    participant S as VehicleService
+    participant N as NotificationService
+    participant DB as PostgreSQL (Db / JDBC)
+    R->>FE: Mở /gui-xe
+    FE->>CM: GET /me/vehicles
+    CM->>S: getMine(user)
+    S->>S: CurrentHouseholdResolver.resolve(user)
+    S->>DB: SELECT utility_rate (PARKING_*, đang bật) và vehicle của hộ
+    S-->>FE: 200 xe của hộ, chỗ để, biểu phí, tổng phí tháng (chỉ xe ACTIVE)
+    R->>FE: Chọn loại xe, nhập biển số, nhãn hiệu, màu
+    FE->>CM: POST /me/vehicles
+    CM->>S: register(request, user)
+    S->>S: CurrentHouseholdResolver.resolve(user), normalizePlate(biển số)
+    alt Tài khoản chưa liên kết nhân khẩu / hộ
+        S-->>FE: 422 RESIDENT_LINK_REQUIRED
+    else Thiếu biển số (trừ xe đạp) hoặc biển số sai định dạng
+        S-->>FE: 400 VALIDATION_ERROR
+    else Hợp lệ
+        S->>DB: Đếm vehicle cùng biển số đang PENDING / ACTIVE
+        alt Biển số đã được đăng ký
+            S-->>FE: 409 DUPLICATE (licensePlate)
+        else Chưa có
+            S->>DB: INSERT vehicle (PENDING, household, requested_by)
+            S-->>CM: Thông tin xe kèm mức phí tháng (Map)
+            CM-->>FE: 201
+            FE-->>R: Hiển thị xe ở trạng thái chờ duyệt
+        end
+    end
+    opt Cư dân hủy đăng ký / ngừng gửi
+        R->>FE: Bấm hủy
+        FE->>CM: POST /me/vehicles/{id}/cancel
+        CM->>S: cancelMine(id, user)
+        S->>DB: SELECT status, household_id … FOR UPDATE
+        alt Xe của hộ khác
+            S-->>FE: 403 FORBIDDEN
+        else Xe đã REJECTED / CANCELLED
+            S-->>FE: 422 INVALID_STATUS_TRANSITION
+        else PENDING hoặc ACTIVE
+            S->>DB: UPDATE vehicle (CANCELLED, parking_slot = null)
+            S-->>FE: 200
+        end
+    end
+    U->>FE: Mở /quan-ly-gui-xe, lọc theo trạng thái, loại xe, từ khóa
+    FE->>C: GET /vehicles
+    C->>S: listAll(status, vehicleType, householdId, keyword, page, size)
+    S->>DB: SELECT phân trang, kèm mức phí từ utility_rate
+    S-->>FE: 200 danh sách phương tiện của các hộ
+    U->>FE: Duyệt (xếp chỗ), từ chối (lý do) hoặc ngừng gửi
+    FE->>C: PATCH /vehicles/{id}/status
+    C->>S: review(id, request, user)
+    S->>DB: SELECT status, household_id … FOR UPDATE
+    alt Không tìm thấy
+        S-->>FE: 404 NOT_FOUND
+    else REJECTED thiếu lý do
+        S-->>FE: 400 VALIDATION_ERROR
+    else Duyệt ACTIVE mà chỗ để xe đã xếp cho xe ACTIVE khác
+        S-->>FE: 409 DUPLICATE (parkingSlot)
+    else Chuyển trạng thái không hợp lệ
+        S-->>FE: 422 INVALID_STATUS_TRANSITION
+    else Hợp lệ
+        S->>DB: UPDATE vehicle (status, parking_slot, review_note, reviewed_by, reviewed_at)
+        S->>N: notifyHousehold(hộ đăng ký, GENERAL, IMPORTANT)
+        S-->>C: Thông tin xe (Map)
+        C-->>FE: 200
+        FE-->>U: Cập nhật trạng thái và chỗ để xe
+    end
 ```

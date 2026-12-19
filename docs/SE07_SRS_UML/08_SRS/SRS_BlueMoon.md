@@ -1,6 +1,6 @@
 ---
 title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS) – HỆ THỐNG QUẢN LÝ CHUNG CƯ BLUEMOON"
-subtitle: "IT3180 – Nhóm SE_07 · Phiên bản 1.0 (sau Sprint 2) · 18/12/2026"
+subtitle: "IT3180 – Nhóm SE_07 · Phiên bản 1.1 (sau Sprint 2, cập nhật theo commit 355c6ef) · 19/12/2026"
 lang: vi
 toc: true
 toc-title: "Mục lục"
@@ -11,6 +11,7 @@ toc-title: "Mục lục"
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
 | 1.0 | 18/12/2026 | Bản SRS đầu tiên, tổng hợp từ tài liệu trên Drive (As-Is, Visionary, Client wishlist, User story, AC, Product backlog, NFR) đã rà soát và đối chiếu với mã nguồn nhánh `sprint_1` (commit 48cf62c). |
+| 1.1 | 19/12/2026 | Cập nhật theo commit 355c6ef: yêu cầu sửa chữa (US-31, US-32), đăng ký gửi xe (US-30 và phần danh mục phương tiện của US-28), ghi nhật ký tra cứu cư trú (US-07 AC4). Thêm UC42–UC45, sửa UC15; thêm AD 9.38, 9.39, SD 10.39, 10.40, sơ đồ lớp CL10; mô hình dữ liệu 28 bảng; cập nhật màn hình, ma trận truy vết và mục 9. |
 
 # 1. Giới thiệu
 
@@ -20,7 +21,7 @@ Tài liệu này đặc tả đầy đủ yêu cầu chức năng và phi chức
 
 ## 1.2 Phạm vi sản phẩm
 
-BlueMoon là ứng dụng web giúp Ban quản trị và kế toán chung cư BlueMoon thay sổ giấy và Excel trong các việc: quản lý căn hộ, hộ gia đình, nhân khẩu và biến động cư trú; lập và thu các khoản phí bắt buộc, khoản đóng góp tự nguyện, khoản thu hộ điện, nước, internet, gửi xe; theo dõi công nợ; gửi thông báo; tiếp nhận góp ý; lập báo cáo cho Ban quản trị và cơ quan chức năng. Cư dân dùng hệ thống để xem hộ của mình, công nợ, thông tin chuyển khoản, thông báo, gửi đề nghị và góp ý.
+BlueMoon là ứng dụng web giúp Ban quản trị và kế toán chung cư BlueMoon thay sổ giấy và Excel trong các việc: quản lý căn hộ, hộ gia đình, nhân khẩu và biến động cư trú; lập và thu các khoản phí bắt buộc, khoản đóng góp tự nguyện, khoản thu hộ điện, nước, internet, gửi xe; theo dõi công nợ; gửi thông báo; tiếp nhận góp ý và yêu cầu sửa chữa; duyệt đăng ký gửi xe; lập báo cáo cho Ban quản trị và cơ quan chức năng. Cư dân dùng hệ thống để xem hộ của mình, công nợ, thông tin chuyển khoản, thông báo, gửi đề nghị, góp ý, yêu cầu sửa chữa và đăng ký gửi xe.
 
 Ngoài phạm vi phiên bản 1.0:
 
@@ -98,11 +99,11 @@ Quy trình mục tiêu (Visionary) sau khi có hệ thống: `01_Requirements/02
 | 8 | Gửi thông báo chung đến cư dân | Ban quản trị | US-26, US-27 | Hoàn thành |
 | 9 | Quản lý đợt đóng góp, thống kê và biên bản giao nhận | Ban quản trị, Kế toán | US-18, US-36 | Hoàn thành |
 | 10 | Thống kê và báo cáo thu phí | Ban quản trị, Kế toán | US-34, US-35 | Hoàn thành |
-| 11 | Cung cấp thông tin cho cơ quan chức năng | Cơ quan chức năng, Ban quản trị | US-07, US-37 | Hoàn thành một phần |
+| 11 | Cung cấp thông tin cho cơ quan chức năng | Cơ quan chức năng, Ban quản trị | US-07, US-37 | Hoàn thành |
 | 12 | Thu hộ dịch vụ tòa nhà (điện, nước, internet, gửi xe) | Kế toán, Ban quản trị | US-29 | Hoàn thành |
 | 13 | Thanh toán qua QR tĩnh | Cư dân, Ban quản trị | US-21, US-22 | Hoàn thành một phần |
 | 14 | Góp ý, đánh giá dịch vụ | Cư dân, Ban quản trị | US-33 | Hoàn thành một phần |
-| 15 | Đăng ký phương tiện, báo cáo sự cố | Cư dân, Ban quản trị | US-28, US-30, US-31, US-32 | Chưa làm |
+| 15 | Đăng ký phương tiện, báo cáo sự cố | Cư dân, Ban quản trị, Kế toán | US-28, US-30, US-31, US-32 | Hoàn thành một phần |
 
 
 ## 2.2 Chức năng chính
@@ -126,9 +127,9 @@ Quy trình mục tiêu (Visionary) sau khi có hệ thống: `01_Requirements/02
 
 | Tác nhân | Đặc điểm | Quyền chính |
 |---|---|---|
-| Ban quản trị (BQT) | Vài người, dùng máy tính văn phòng, quen Excel | Toàn quyền quản lý cư trú, tài khoản, khoản thu, kỳ thu, đóng sổ, thông báo chung, góp ý, đợt vận động, biên bản |
-| Kế toán | 1–2 người, thao tác nhiều với số liệu | Khoản thu, kỳ thu, lập danh sách phải thu, thu tiền, công nợ, thu hộ, thông báo thu phí / nhắc nợ, báo cáo; xem dữ liệu cư trú |
-| Cư dân | Nhiều người, đủ lứa tuổi, chủ yếu dùng điện thoại | Xem hộ, công nợ, QR chuyển khoản, thông báo, đóng góp; gửi đề nghị, góp ý |
+| Ban quản trị (BQT) | Vài người, dùng máy tính văn phòng, quen Excel | Toàn quyền quản lý cư trú, tài khoản, khoản thu, kỳ thu, đóng sổ, thông báo chung, góp ý, đợt vận động, biên bản; xử lý yêu cầu sửa chữa, duyệt đăng ký gửi xe |
+| Kế toán | 1–2 người, thao tác nhiều với số liệu | Khoản thu, kỳ thu, lập danh sách phải thu, thu tiền, công nợ, thu hộ, thông báo thu phí / nhắc nợ, báo cáo; xử lý yêu cầu sửa chữa, duyệt đăng ký gửi xe; xem dữ liệu cư trú |
+| Cư dân | Nhiều người, đủ lứa tuổi, chủ yếu dùng điện thoại | Xem hộ, công nợ, QR chuyển khoản, thông báo, đóng góp; gửi đề nghị, góp ý, yêu cầu sửa chữa; đăng ký gửi xe |
 | Cơ quan chức năng | Cán bộ được BQT cấp tài khoản | Tra cứu xác thực cư trú, báo cáo cư trú / biến động / PCCC (chỉ đọc) |
 | Bộ lập lịch (hệ thống) | Tác nhân thời gian | Tự tạo kỳ thu và danh sách phải thu ngày 1 hằng tháng |
 
@@ -164,7 +165,7 @@ Mỗi yêu cầu chức năng tương ứng một user story (US). Bảng tổng
 | US-04 | As a ban quản trị hoặc kế toán, I want to tìm kiếm nhanh hộ gia đình và nhân khẩu theo họ tên (gõ không dấu vẫn tìm được), số căn hộ hoặc mã hộ khẩu, so that xử lý công việc và tra cứu thông tin tức thì. | Must | Sprint 1 | Hoàn thành |
 | US-05 | As a cư dân, I want to xem thông tin hộ của mình và gửi đề nghị chỉnh sửa thông tin cá nhân, nhân khẩu, so that dữ liệu luôn chuẩn xác mà không cần đến gặp trực tiếp Ban quản trị. | Must | Sprint 1 | Hoàn thành |
 | US-06 | As a cư dân, I want to gửi tờ khai tạm vắng, tạm trú trực tuyến cho Ban quản trị phê duyệt, so that tiết kiệm thời gian đi lại làm thủ tục. | Must | Sprint 1 | Hoàn thành |
-| US-07 | As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư trú của cư dân ở chế độ chỉ xem khi được cấp quyền, so that phục vụ quản lý nhân khẩu và đảm bảo an ninh trật tự. | Should | Sprint 2 | Hoàn thành một phần |
+| US-07 | As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư trú của cư dân ở chế độ chỉ xem khi được cấp quyền, so that phục vụ quản lý nhân khẩu và đảm bảo an ninh trật tự. | Should | Sprint 2 | Hoàn thành |
 | US-08 | As a người dùng, I want to đăng nhập bằng tài khoản và mật khẩu được cấp, so that bảo vệ thông tin và chỉ người có thẩm quyền mới truy cập được hệ thống. | Must | Sprint 1 | Hoàn thành |
 | US-09 | As a ban quản trị, I want to cấp tài khoản, gán vai trò, khóa/mở khóa và đặt lại mật khẩu, so that mỗi cá nhân chỉ thao tác trong phạm vi trách nhiệm được giao. | Must | Sprint 1 | Hoàn thành |
 | US-10 | As a người dùng, I want to xem, sửa thông tin cá nhân và chủ động đổi mật khẩu, so that nâng cao tính bảo mật cho tài khoản cá nhân. | Must | Sprint 1 | Hoàn thành |
@@ -181,11 +182,11 @@ Mỗi yêu cầu chức năng tương ứng một user story (US). Bảng tổng
 | US-25 | As a kế toán hoặc ban quản trị, I want to gửi thông báo nhắc nợ đến các hộ còn nợ hoặc quá hạn, so that thu hồi công nợ đầy đủ và đúng thời hạn. | Should | Sprint 2 | Hoàn thành |
 | US-26 | As a ban quản trị, I want to gửi các thông báo chung (bảo trì, điện/nước, an ninh, thông tin chung) đến một hộ, nhóm hộ, theo tầng hoặc toàn bộ, so that mọi người nắm bắt kịp thời các sự kiện trong chung cư. | Should | Sprint 2 | Hoàn thành |
 | US-27 | As a cư dân, I want to xem các thông báo gửi đến hộ mình, lọc thông báo quan trọng/chưa đọc, so that không bỏ lỡ tin quan trọng và không bị làm phiền. | Should | Sprint 2 | Hoàn thành |
-| US-28 | As a ban quản trị, I want to quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng, so that tính đúng biểu phí cho xe máy và ô tô. | Could | Chưa xếp | Chưa làm |
+| US-28 | As a ban quản trị, I want to quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng, so that tính đúng biểu phí cho xe máy và ô tô. | Could | Sprint 3 (danh mục phương tiện); Chưa xếp (tự động tính phí) | Hoàn thành một phần |
 | US-29 | As a kế toán hoặc ban quản trị, I want to nhập số tiền/chỉ số điện, nước, internet, gửi xe của từng hộ theo kỳ (nhập tay hoặc file Excel), so that thu hộ đầy đủ và tập trung vào một lần thu. | Should | Sprint 2 | Hoàn thành |
-| US-30 | As a cư dân, I want to đăng ký phương tiện gửi xe và kiểm tra chỗ để xe của căn hộ mình, so that nắm rõ chi phí và thông tin dịch vụ tòa nhà. | Won't (v1.0) | Chưa xếp | Chưa làm |
-| US-31 | As a cư dân, I want to gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý, so that Ban quản trị kịp thời tiếp nhận và khắc phục. | Won't (v1.0) | Chưa xếp | Chưa làm |
-| US-32 | As a ban quản trị, I want to tiếp nhận và cập nhật tiến độ xử lý sự cố, so that cư dân nắm được tình hình và nâng cao hiệu quả vận hành. | Won't (v1.0) | Chưa xếp | Chưa làm |
+| US-30 | As a cư dân, I want to đăng ký phương tiện gửi xe và kiểm tra chỗ để xe của căn hộ mình, so that nắm rõ chi phí và thông tin dịch vụ tòa nhà. | Won't (v1.0) | Sprint 3 | Hoàn thành |
+| US-31 | As a cư dân, I want to gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý, so that Ban quản trị kịp thời tiếp nhận và khắc phục. | Won't (v1.0) | Sprint 3 | Hoàn thành một phần |
+| US-32 | As a ban quản trị, I want to tiếp nhận và cập nhật tiến độ xử lý sự cố, so that cư dân nắm được tình hình và nâng cao hiệu quả vận hành. | Won't (v1.0) | Sprint 3 | Hoàn thành |
 | US-33 | As a cư dân, I want to gửi góp ý, khiếu nại hoặc đánh giá dịch vụ vận hành (kèm ảnh) và nhận phản hồi; ban quản trị tiếp nhận, phản hồi và cập nhật trạng thái xử lý, so that Ban quản trị lắng nghe và nâng cao chất lượng phục vụ. | Could | Sprint 2 | Hoàn thành một phần |
 | US-34 | As a ban quản trị hoặc kế toán, I want to xem tổng quan số tiền đã thu, còn thiếu, tỷ lệ hoàn thành, top hộ nợ và thống kê theo tháng, năm, so that nắm bắt tình hình tài chính của khu dân cư. | Must | Sprint 2 | Hoàn thành |
 | US-35 | As a kế toán, I want to lập báo cáo thu phí (tổng hợp, chi tiết theo hộ, danh sách phiếu thu, danh sách nợ) theo khoảng thời gian và xuất file Excel/PDF, so that báo cáo tình hình nộp phí cho Ban quản trị. | Should | Sprint 2 | Hoàn thành |
@@ -354,20 +355,20 @@ As a cư dân, I want to gửi tờ khai tạm vắng, tạm trú trực tuyến
 | AC3 | Nhân khẩu không thuộc hộ | Cư dân đã đăng nhập. | Khai báo tạm vắng cho người không thuộc hộ mình. | Hệ thống từ chối khai báo. | Đáp ứng |
 | AC4 | Duyệt khai báo | Khai báo đang chờ duyệt. | Ban quản trị duyệt. | Hệ thống ghi vào lịch sử biến động nhân khẩu (liên kết US-03). | Đáp ứng |
 
-### US-07 – Hoàn thành một phần
+### US-07 – Hoàn thành
 
 As a cơ quan chức năng, I want to tra cứu và xác thực thông tin cư trú của cư dân ở chế độ chỉ xem khi được cấp quyền, so that phục vụ quản lý nhân khẩu và đảm bảo an ninh trật tự.
 
 - Ưu tiên: Should · Sprint: Sprint 2 · Use case: UC15
-- Hiện thực: GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityService
-- Ghi chú rà soát: AC4 (ghi log mỗi lần cơ quan chức năng xem) chưa có trong AuthorityService; cần bổ sung ghi vào report_access_log. Đồng bộ nguồn với Client wishlist: thêm RAW-033.
+- Hiện thực: GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityController, AuthorityService, ReportAccessLogService
+- Ghi chú rà soát: AC4 đã được hiện thực ở commit 355c6ef (BL-01): AuthorityController ghi một dòng report_access_log (người xem, thời điểm, từ khóa / mã hộ / mã nhân khẩu đã xem, số kết quả) cho mỗi lượt tra cứu và mỗi lượt xem chi tiết hộ, nhân khẩu thành công; ghi log lỗi thì không trả dữ liệu. Tra cứu được theo số CCCD, mã hộ, số căn hộ, họ tên. Đồng bộ nguồn với Client wishlist: thêm RAW-033.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|---------|-------------|-----------|--------------|--------|
 | AC1 | Xem và xác thực | Cơ quan chức năng có tài khoản được cấp quyền. | Tìm hộ hoặc nhân khẩu cần rà soát. | Hệ thống hiển thị thông tin cư trú ở chế độ chỉ xem. | Đáp ứng |
 | AC2 | Không tìm thấy hộ | Cơ quan chức năng đã đăng nhập. | Tìm mã hộ khẩu không tồn tại. | Hệ thống báo không tìm thấy, không hiển thị dữ liệu của hộ khác. | Đáp ứng |
 | AC3 | Không có quyền | Người dùng không thuộc vai trò cơ quan chức năng. | Truy cập chức năng này. | Hệ thống từ chối. | Đáp ứng |
-| AC4 | Ghi log | Cơ quan chức năng vừa xem thông tin. | Phiên xem kết thúc. | Hệ thống ghi log gồm người xem, thời điểm, dữ liệu đã xem. | Chưa đáp ứng |
+| AC4 | Ghi log | Cơ quan chức năng vừa xem thông tin. | Phiên xem kết thúc. | Hệ thống ghi log gồm người xem, thời điểm, dữ liệu đã xem. | Đáp ứng |
 
 
 ## 3.3 Thu phí và công nợ
@@ -514,13 +515,14 @@ As a ban quản trị, I want to tạo và quản lý các đợt vận động 
 | AC4 | Đợt đã đóng | Đợt đóng góp đã kết thúc. | Ghi nhận thêm đóng góp. | Hệ thống từ chối. | Đáp ứng |
 | AC5 | Hộ không đóng | Hộ không tham gia đợt. | Xem danh sách đợt. | Hộ không bị tính nợ. | Đáp ứng |
 
-### US-28 – Chưa làm
+### US-28 – Hoàn thành một phần
 
 As a ban quản trị, I want to quản lý phương tiện đăng ký của từng hộ và tự động tính phí gửi xe hằng tháng, so that tính đúng biểu phí cho xe máy và ô tô.
 
-- Ưu tiên: Could · Sprint: Chưa xếp · Use case: —
-- Ghi chú rà soát: Có trong sheet User Story nhưng thiếu trong backlog. Hiện phí gửi xe được thu qua US-29 (nhập số lượng xe theo kỳ); chưa có danh mục phương tiện.
-- Acceptance criteria: chưa viết; sẽ bổ sung khi US được xếp vào sprint.
+- Ưu tiên: Could · Sprint: Sprint 3 (danh mục phương tiện); Chưa xếp (tự động tính phí) · Use case: UC45
+- Hiện thực: GET /vehicles, PATCH /vehicles/{id}/status · VehicleService
+- Ghi chú rà soát: Có trong sheet User Story nhưng thiếu trong backlog. Commit 355c6ef đã làm phần danh mục phương tiện: Ban quản trị và Kế toán xem, lọc phương tiện đăng ký của mọi hộ, duyệt / từ chối đăng ký, xếp chỗ để xe, ngừng gửi xe (GET /vehicles, PATCH /vehicles/{id}/status); mức phí tháng của từng xe lấy từ biểu phí gửi xe ở cấu hình thu hộ (US-29). Chưa làm: tự động đưa phí gửi xe hằng tháng vào kỳ thu; phí gửi xe vẫn được thu qua US-29 (kế toán nhập số lượng xe theo kỳ). BQT / Kế toán không đăng ký xe thay hộ, chỉ cư dân đăng ký (US-30).
+- Acceptance criteria: chưa viết; phần đã làm được kiểm chứng qua AC của US-30 và test us30_vehicleRegistrationLifecycle.
 
 ### US-29 – Hoàn thành
 
@@ -539,19 +541,20 @@ As a kế toán hoặc ban quản trị, I want to nhập số tiền/chỉ số
 | AC5 | Nhập từ file Excel | Kỳ thu đang mở, dịch vụ đã cấu hình đơn giá. | Kế toán tải file mẫu, điền số liệu và tải lên. | Hệ thống kiểm tra từng dòng, lưu các dòng hợp lệ và trả danh sách dòng lỗi kèm lý do. | Đáp ứng |
 | AC6 | Khoản thu hộ đã được thanh toán | Khoản thu hộ của hộ đã có tiền nộp. | Kế toán sửa hoặc xóa khoản đó. | Hệ thống từ chối (UTILITY_CHARGE_LOCKED). | Đáp ứng |
 
-### US-30 – Chưa làm
+### US-30 – Hoàn thành
 
 As a cư dân, I want to đăng ký phương tiện gửi xe và kiểm tra chỗ để xe của căn hộ mình, so that nắm rõ chi phí và thông tin dịch vụ tòa nhà.
 
-- Ưu tiên: Won't (v1.0) · Sprint: Chưa xếp · Use case: —
-- Ghi chú rà soát: Thiếu trong backlog; giữ ở v2.0.
+- Ưu tiên: Won't (v1.0) · Sprint: Sprint 3 · Use case: UC44, UC45
+- Hiện thực: GET/POST /me/vehicles, POST /me/vehicles/{id}/cancel, PATCH /vehicles/{id}/status · VehicleService
+- Ghi chú rà soát: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef (/me/vehicles, /vehicles · VehicleService, trang /gui-xe và /quan-ly-gui-xe): loại xe MOTORBIKE / CAR / BICYCLE, biển số bắt buộc trừ xe đạp; trạng thái PENDING → ACTIVE / REJECTED / CANCELLED, ACTIVE → CANCELLED. Khác với AC4: người xác nhận là Ban quản trị hoặc Kế toán (quyết định của product owner). “Tính phí” ở đây là mức phí tháng hiển thị cho hộ (chỉ cộng xe ACTIVE); việc đưa phí vào kỳ thu vẫn làm qua US-29 (xem US-28).
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|----------|-----------|-----------|-------------|--------|
-| AC1 | Xem dịch vụ | Cư dân đã đăng nhập. | Mở mục dịch vụ. | Hệ thống hiển thị phương tiện, chỗ để xe, mức phí của hộ mình. | Chưa đáp ứng |
-| AC2 | Đăng ký không hợp lệ | Cư dân đang đăng ký xe. | Nhập biển số trùng hoặc thiếu loại xe. | Hệ thống từ chối và báo lỗi. | Chưa đáp ứng |
-| AC3 | Phương tiện hộ khác | Cư dân đã đăng nhập. | Cố xem phương tiện của hộ khác. | Hệ thống từ chối. | Chưa đáp ứng |
-| AC4 | Đăng ký dịch vụ | Cư dân muốn đăng ký thêm xe. | Gửi yêu cầu đăng ký. | Yêu cầu chờ Ban quản trị xác nhận trước khi tính phí. | Chưa đáp ứng |
+| AC1 | Xem dịch vụ | Cư dân đã đăng nhập. | Mở mục dịch vụ. | Hệ thống hiển thị phương tiện, chỗ để xe, mức phí của hộ mình. | Đáp ứng |
+| AC2 | Đăng ký không hợp lệ | Cư dân đang đăng ký xe. | Nhập biển số trùng hoặc thiếu loại xe. | Hệ thống từ chối và báo lỗi. | Đáp ứng |
+| AC3 | Phương tiện hộ khác | Cư dân đã đăng nhập. | Cố xem phương tiện của hộ khác. | Hệ thống từ chối. | Đáp ứng |
+| AC4 | Đăng ký dịch vụ | Cư dân muốn đăng ký thêm xe. | Gửi yêu cầu đăng ký. | Yêu cầu chờ Ban quản trị xác nhận trước khi tính phí. | Đáp ứng |
 
 
 ## 3.5 Thông báo và góp ý
@@ -619,35 +622,37 @@ As a cư dân, I want to xem các thông báo gửi đến hộ mình, lọc th�
 | AC3 | Thông báo của hộ khác | Cư dân đã đăng nhập. | Cố mở thông báo gửi cho hộ khác. | Hệ thống từ chối. | Đáp ứng |
 | AC4 | Phân loại mức quan trọng | Thông báo được gắn mức Quan trọng/Bình thường (phí, nợ, bảo trì, điện nước, an ninh luôn là Quan trọng). | Cư dân bật bộ lọc “Chỉ quan trọng”. | Chỉ thông báo mức Quan trọng được hiển thị; thông báo gửi lỗi/bỏ qua không hiển thị. | Đáp ứng (đã sửa AC) |
 
-### US-31 – Chưa làm
+### US-31 – Hoàn thành một phần
 
 As a cư dân, I want to gửi phản ánh sự cố kỹ thuật kèm hình ảnh và theo dõi trạng thái xử lý, so that Ban quản trị kịp thời tiếp nhận và khắc phục.
 
-- Ưu tiên: Won't (v1.0) · Sprint: Chưa xếp · Use case: —
-- Ghi chú rà soát: Thiếu trong backlog; một phần nhu cầu (khiếu nại kèm ảnh, theo dõi trạng thái) đang được đáp ứng tạm qua US-33 loại COMPLAINT.
+- Ưu tiên: Won't (v1.0) · Sprint: Sprint 3 · Use case: UC42
+- Hiện thực: POST/GET /me/repair-requests, GET /me/repair-requests/{id} · RepairRequestService
+- Ghi chú rà soát: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef dưới tên “yêu cầu sửa chữa” (/me/repair-requests · RepairRequestService, trang /sua-chua): cả 5 AC đáp ứng; mã yêu cầu dạng SC-yyyyMM-xxxx; thời gian xảy ra không bắt buộc; chỉ người gửi xem được yêu cầu của mình. Còn thiếu so với mô tả US: chưa tải được hình ảnh đính kèm (API có trường attachmentUrls nhận tối đa 5 đường dẫn http(s) nhưng chưa có chức năng tải ảnh, giao diện luôn gửi danh sách rỗng) nên US ở trạng thái hoàn thành một phần.
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|----------|----------|------------|-------------|--------|
-| AC1 | Gửi báo cáo sự cố | Cư dân đã đăng nhập. | Nhập mô tả, vị trí, thời gian và gửi. | Sự cố được ghi nhận ở trạng thái “Mới”. | Chưa đáp ứng |
-| AC2 | Theo dõi trạng thái | Sự cố đã gửi. | Cư dân mở danh sách sự cố của mình. | Hệ thống hiển thị trạng thái hiện tại. | Chưa đáp ứng |
-| AC3 | Thiếu mô tả | Cư dân đang báo sự cố. | Bỏ trống mô tả rồi gửi. | Hệ thống từ chối và báo lỗi. | Chưa đáp ứng |
-| AC4 | Sự cố của người khác | Cư dân đã đăng nhập. | Cố xem trạng thái sự cố do người khác gửi. | Hệ thống từ chối. | Chưa đáp ứng |
-| AC5 | Lưu sự cố | Sự cố được gửi. | Hoàn tất gửi. | Hệ thống lưu mã sự cố duy nhất, người gửi và thời điểm. | Chưa đáp ứng |
+| AC1 | Gửi báo cáo sự cố | Cư dân đã đăng nhập. | Nhập mô tả, vị trí, thời gian và gửi. | Sự cố được ghi nhận ở trạng thái “Mới”. | Đáp ứng |
+| AC2 | Theo dõi trạng thái | Sự cố đã gửi. | Cư dân mở danh sách sự cố của mình. | Hệ thống hiển thị trạng thái hiện tại. | Đáp ứng |
+| AC3 | Thiếu mô tả | Cư dân đang báo sự cố. | Bỏ trống mô tả rồi gửi. | Hệ thống từ chối và báo lỗi. | Đáp ứng |
+| AC4 | Sự cố của người khác | Cư dân đã đăng nhập. | Cố xem trạng thái sự cố do người khác gửi. | Hệ thống từ chối. | Đáp ứng |
+| AC5 | Lưu sự cố | Sự cố được gửi. | Hoàn tất gửi. | Hệ thống lưu mã sự cố duy nhất, người gửi và thời điểm. | Đáp ứng |
 
-### US-32 – Chưa làm
+### US-32 – Hoàn thành
 
 As a ban quản trị, I want to tiếp nhận và cập nhật tiến độ xử lý sự cố, so that cư dân nắm được tình hình và nâng cao hiệu quả vận hành.
 
-- Ưu tiên: Won't (v1.0) · Sprint: Chưa xếp · Use case: —
-- Ghi chú rà soát: Thiếu trong backlog; giữ ở v3.0.
+- Ưu tiên: Won't (v1.0) · Sprint: Sprint 3 · Use case: UC43
+- Hiện thực: GET /repair-requests, GET /repair-requests/{id}, PATCH /repair-requests/{id}/status · RepairRequestService
+- Ghi chú rà soát: Thiếu trong backlog. Đã hiện thực ở commit 355c6ef (/repair-requests · RepairRequestService, trang /quan-ly-sua-chua): trạng thái NEW (Mới) → IN_PROGRESS (Đang xử lý) → DONE (Đã xong) / REJECTED (Từ chối, bắt buộc ghi chú); DONE và REJECTED là trạng thái kết thúc; mỗi lần đổi ghi repair_request_history và gửi thông báo trong ứng dụng cho hộ của người gửi. Khác với mô tả US: Kế toán cũng được tiếp nhận và đổi trạng thái như Ban quản trị (quyết định của product owner).
 
 | AC | Tên | Given | When | Then | Kiểm chứng |
 |------|----------|----------|------------|-------------|--------|
-| AC1 | Tiếp nhận sự cố | Có sự cố mới. | Ban quản trị mở danh sách sự cố. | Hệ thống hiển thị đầy đủ thông tin do cư dân gửi. | Chưa đáp ứng |
-| AC2 | Cập nhật trạng thái | Sự cố đang xử lý. | Ban quản trị đổi trạng thái (đang xử lý, đã xong). | Hệ thống lưu và cư dân thấy trạng thái mới. | Chưa đáp ứng |
-| AC3 | Chuyển trạng thái sai | Sự cố đã ở trạng thái “Đã xong”. | Ban quản trị chuyển về “Mới”. | Hệ thống từ chối chuyển trạng thái. | Chưa đáp ứng |
-| AC4 | Không có quyền cập nhật | Người dùng là cư dân. | Đổi trạng thái sự cố. | Hệ thống từ chối. | Chưa đáp ứng |
-| AC5 | Lưu lịch sử trạng thái | Sự cố đổi trạng thái. | Mở lịch sử sự cố. | Hệ thống lưu từng lần đổi gồm người thực hiện và thời điểm. | Chưa đáp ứng |
+| AC1 | Tiếp nhận sự cố | Có sự cố mới. | Ban quản trị mở danh sách sự cố. | Hệ thống hiển thị đầy đủ thông tin do cư dân gửi. | Đáp ứng |
+| AC2 | Cập nhật trạng thái | Sự cố đang xử lý. | Ban quản trị đổi trạng thái (đang xử lý, đã xong). | Hệ thống lưu và cư dân thấy trạng thái mới. | Đáp ứng |
+| AC3 | Chuyển trạng thái sai | Sự cố đã ở trạng thái “Đã xong”. | Ban quản trị chuyển về “Mới”. | Hệ thống từ chối chuyển trạng thái. | Đáp ứng |
+| AC4 | Không có quyền cập nhật | Người dùng là cư dân. | Đổi trạng thái sự cố. | Hệ thống từ chối. | Đáp ứng |
+| AC5 | Lưu lịch sử trạng thái | Sự cố đổi trạng thái. | Mở lịch sử sự cố. | Hệ thống lưu từng lần đổi gồm người thực hiện và thời điểm. | Đáp ứng |
 
 ### US-33 – Hoàn thành một phần
 
@@ -744,7 +749,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 
 
 
-> Bản 18/12/2026, viết theo mã nguồn nhánh `sprint_1` (commit 48cf62c). AD = activity diagram (`05_Activity`), SD = sequence diagram (`06_Sequence`). Mã lỗi là trường `code` trong ApiErrorResponse kèm HTTP status.
+> Bản 18/12/2026, viết theo mã nguồn nhánh `sprint_1` (commit 48cf62c); cập nhật 19/12/2026 theo commit 355c6ef (thêm UC42–UC45, sửa UC15). AD = activity diagram (`05_Activity`), SD = sequence diagram (`06_Sequence`). Mã lỗi là trường `code` trong ApiErrorResponse kèm HTTP status.
 
 ### Danh mục use case
 
@@ -764,7 +769,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | UC12 | Xem hộ của tôi | Cư dân | US-05 | Đã làm |
 | UC13 | Gửi, theo dõi, hủy đề nghị | Cư dân | US-05, US-06 | Đã làm |
 | UC14 | Duyệt, từ chối đề nghị | Ban quản trị | US-05, US-06 | Đã làm |
-| UC15 | Tra cứu xác thực cư trú | Cơ quan chức năng | US-07 | Một phần |
+| UC15 | Tra cứu xác thực cư trú | Cơ quan chức năng | US-07 | Đã làm |
 | UC16 | Quản lý khoản thu | Kế toán, Ban quản trị | US-12 | Đã làm |
 | UC17 | Tính thử phí cho một hộ | Kế toán, Ban quản trị | US-13 | Đã làm |
 | UC18 | Quản lý kỳ thu | Kế toán, Ban quản trị | US-14 | Đã làm |
@@ -791,6 +796,10 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | UC39 | Lập, xuất báo cáo thu phí | Kế toán, Ban quản trị | US-35 | Đã làm |
 | UC40 | Thống kê đóng góp, biên bản giao nhận | Ban quản trị | US-36 | Đã làm |
 | UC41 | Báo cáo cư trú, biến động, PCCC | Cơ quan chức năng, Ban quản trị | US-37 | Đã làm |
+| UC42 | Gửi, theo dõi yêu cầu sửa chữa | Cư dân | US-31 | Một phần |
+| UC43 | Xử lý yêu cầu sửa chữa | Ban quản trị, Kế toán | US-32 | Đã làm |
+| UC44 | Đăng ký gửi xe, xem phương tiện của hộ | Cư dân | US-30 | Đã làm |
+| UC45 | Duyệt, quản lý đăng ký gửi xe | Ban quản trị, Kế toán | US-28, US-30 | Một phần |
 
 ### 1. Tài khoản và phân quyền
 
@@ -824,7 +833,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 - 2a. Thiếu trường: báo lỗi tại form, không gọi API.
 - 3a. Sai tên đăng nhập, sai mật khẩu hoặc tài khoản bị khóa: 401 INVALID_CREDENTIALS, cùng một thông điệp để không lộ tài khoản tồn tại.
 - 5a. GET /me lỗi (khác 404): xóa phiên, báo lỗi.
-- 6a. Tài khoản có mustChangePassword = true (tài khoản mới, vừa được đặt lại mật khẩu): API trả cờ này trong kết quả đăng nhập và GET /me nhưng không chặn thao tác; frontend hiện tại chưa nhắc và chưa bắt buộc đổi mật khẩu, người dùng tự đổi ở /ho-so (UC04). Khoảng trống, xem BL-07.
+- 6a. Tài khoản có mustChangePassword = true (tài khoản mới, vừa được đặt lại mật khẩu): API trả cờ này trong kết quả đăng nhập và GET /me; frontend chuyển người dùng về /ho-so, mở sẵn tab Đổi mật khẩu và không cho vào chức năng khác cho tới khi đổi xong (UC04). API không chặn request khi cờ còn bật.
 
 **Quy tắc nghiệp vụ, ghi chú**
 
@@ -946,7 +955,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 
 - Mỗi nhân khẩu có tối đa một tài khoản.
 - Không xóa tài khoản, chỉ khóa.
-- Lưu ý về 5a, 5b (đọc mã nguồn, chưa chạy kiểm thử): UserService so sánh username của tài khoản đích với getName() của Authentication, nhưng principal do JwtAuthenticationFilter đặt là đối tượng AppUser (không implement UserDetails / Principal), nên getName() không trả username và điều kiện "chính mình" gần như không bao giờ đúng. Hiện chỉ frontend chặn (isSelf, canAssignRoles); cần sửa phép so sánh và viết test API (BL-08).
+- Lưu ý về 5a, 5b: trước commit c30a7fb, UserService so sánh username của tài khoản đích với getName() của Authentication trong khi principal là đối tượng AppUser, nên điều kiện "chính mình" không bao giờ đúng. Đã sửa: UserService lấy username từ AppUser và có test đơn vị cho SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED (BL-08); frontend vẫn chặn thêm bằng isSelf, canAssignRoles.
 
 ### 2. Cư trú: căn hộ, hộ gia đình, nhân khẩu
 
@@ -1234,16 +1243,16 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | User story | US-07 |
 | Mô tả | Cán bộ được cấp quyền tra cứu thông tin cư trú ở chế độ chỉ xem. |
 | Tiền điều kiện | Tài khoản AUTHORITY. |
-| Hậu điều kiện | Không thay đổi dữ liệu. |
+| Hậu điều kiện | Không thay đổi dữ liệu cư trú; mỗi lượt tra cứu, xem chi tiết thành công ghi một dòng report_access_log. |
 | Sơ đồ liên quan | AD 9.35 · SD 10.35 |
-| Trạng thái triển khai | Một phần |
+| Trạng thái triển khai | Đã làm |
 
 **Luồng sự kiện chính**
 
 1. Cán bộ mở /tra-cuu-cu-tru, chọn kiểu tra cứu (CCCD, mã hộ, số căn hộ, họ tên), nhập từ khóa.
 2. Frontend gọi GET /authority/residence/verify.
-3. Hệ thống kiểm tra từ khóa 2–100 ký tự, tìm và trả kết quả tối thiểu.
-4. Cán bộ mở chi tiết hộ / nhân khẩu (chỉ đọc).
+3. Hệ thống kiểm tra từ khóa 2–100 ký tự, tìm, ghi nhật ký truy cập rồi trả kết quả tối thiểu.
+4. Cán bộ mở chi tiết hộ / nhân khẩu (chỉ đọc): GET /authority/households/{id}, /authority/residents/{id}; mỗi lượt xem cũng được ghi nhật ký.
 
 **Luồng thay thế / ngoại lệ**
 
@@ -1252,7 +1261,8 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 
 **Quy tắc nghiệp vụ, ghi chú**
 
-- Khoảng trống: chưa ghi nhật ký lượt tra cứu (AC4 của US-07).
+- Nhật ký (AC4 của US-07, BL-01): report_access_log ghi người xem, thời điểm, mã AUTHORITY_RESIDENCE_VERIFY / AUTHORITY_HOUSEHOLD_DETAIL / AUTHORITY_RESIDENT_DETAIL, hành động VIEW, mức PERSONAL, tham số (từ khóa và kiểu tra cứu, hoặc mã hộ / nhân khẩu), số kết quả.
+- Nhật ký được ghi trước khi trả dữ liệu; ghi lỗi thì yêu cầu thất bại. Yêu cầu bị từ chối (400, 403, 404) không phát sinh nhật ký.
 
 ### 3. Thu phí và công nợ
 
@@ -1632,7 +1642,7 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | Tác nhân chính | Ban quản trị |
 | Tác nhân phụ | Kế toán (xem) |
 | User story | US-29 |
-| Mô tả | BQT cấu hình cách nhập và đơn giá (cố định hoặc bậc thang) cho điện, nước, internet, gửi xe. |
+| Mô tả | BQT cấu hình cách nhập và đơn giá (cố định hoặc bậc thang) cho điện, nước, internet, gửi xe. Đơn giá gửi xe theo loại xe cũng là mức phí tháng hiển thị ở đăng ký gửi xe (UC44, UC45). |
 | Tiền điều kiện | Đăng nhập BQT. |
 | Hậu điều kiện | utility_rate và utility_rate_tier được lưu. |
 | Sơ đồ liên quan | AD 9.27 |
@@ -1676,6 +1686,80 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 - 1b. Chưa có đơn giá: 422 UTILITY_RATE_NOT_CONFIGURED.
 - 2a. File không phải .xlsx, > 5 MB, thiếu cột: 400.
 - 3a. Hộ INACTIVE: 422. Version lệch: 409. Khoản đã thu tiền: 409 UTILITY_CHARGE_LOCKED.
+
+#### UC44 – Đăng ký gửi xe, xem phương tiện của hộ
+
+| Mục | Nội dung |
+|------------|--------------------------------------------------|
+| Mã, tên | UC44 – Đăng ký gửi xe, xem phương tiện của hộ |
+| Tác nhân chính | Cư dân |
+| Tác nhân phụ | — |
+| User story | US-30 |
+| Mô tả | Cư dân xem phương tiện, chỗ để xe, mức phí gửi xe của hộ mình; đăng ký gửi xe mới; hủy đăng ký hoặc ngừng gửi xe. |
+| Tiền điều kiện | Tài khoản RESIDENT gắn với nhân khẩu thuộc một hộ. |
+| Hậu điều kiện | Vehicle PENDING được tạo (chờ duyệt ở UC45), hoặc chuyển CANCELLED khi cư dân hủy / ngừng gửi. |
+| Sơ đồ liên quan | AD 9.39 · SD 10.40 |
+| Trạng thái triển khai | Đã làm |
+
+**Luồng sự kiện chính**
+
+1. Mở /gui-xe: GET /me/vehicles trả danh sách xe của hộ (loại xe, biển số, chỗ để xe, trạng thái, phí tháng), biểu phí theo loại xe và tổng phí tháng của hộ.
+2. Bấm đăng ký, chọn loại xe (MOTORBIKE / CAR / BICYCLE), nhập biển số (bắt buộc trừ xe đạp), nhãn hiệu, màu, ghi chú.
+3. POST /me/vehicles.
+4. Hệ thống chuẩn hóa biển số (in hoa, bỏ khoảng trắng), kiểm tra, lưu đăng ký ở trạng thái PENDING chờ BQT / Kế toán duyệt.
+5. Khi cần, cư dân hủy đăng ký đang chờ duyệt hoặc ngừng gửi xe đang hoạt động (có hỏi xác nhận): POST /me/vehicles/{id}/cancel.
+
+**Luồng thay thế / ngoại lệ**
+
+- 1a. Tài khoản chưa gắn nhân khẩu / hộ: 422 RESIDENT_LINK_REQUIRED.
+- 4a. Thiếu loại xe; thiếu biển số (xe máy, ô tô); biển số không phải 4–20 ký tự chữ, số, dấu chấm, gạch nối: 400 VALIDATION_ERROR.
+- 4b. Biển số đang có đăng ký PENDING hoặc ACTIVE (của bất kỳ hộ nào): 409 DUPLICATE.
+- 5a. Phương tiện của hộ khác: 403 FORBIDDEN. Phương tiện đã REJECTED / CANCELLED: 422 INVALID_STATUS_TRANSITION.
+
+**Quy tắc nghiệp vụ, ghi chú**
+
+- Cư dân chỉ thấy phương tiện của hộ mình: hộ lấy từ tài khoản đăng nhập, không truyền từ client.
+- Phí tháng của một xe = đơn giá gửi xe đang bật của loại xe đó ở cấu hình thu hộ (PARKING_MOTORBIKE / PARKING_CAR / PARKING_BICYCLE, UC29) cộng VAT; loại xe chưa cấu hình thì không có mức phí.
+- Tổng phí tháng của hộ chỉ cộng các xe ACTIVE; xe PENDING chưa được tính.
+- Biển số của đăng ký đã CANCELLED / REJECTED được đăng ký lại.
+- Khoảng trống (US-28): phí gửi xe chưa tự động đưa vào kỳ thu; kế toán vẫn nhập khoản thu hộ gửi xe ở UC30.
+
+#### UC45 – Duyệt, quản lý đăng ký gửi xe
+
+| Mục | Nội dung |
+|------------|--------------------------------------------------|
+| Mã, tên | UC45 – Duyệt, quản lý đăng ký gửi xe |
+| Tác nhân chính | Ban quản trị, Kế toán |
+| Tác nhân phụ | — |
+| User story | US-28, US-30 |
+| Mô tả | BQT / Kế toán xem phương tiện đăng ký gửi của các hộ, duyệt và xếp chỗ để xe, từ chối hoặc ngừng gửi xe. |
+| Tiền điều kiện | Đăng nhập BQT / ACCOUNTANT. |
+| Hậu điều kiện | Trạng thái, chỗ để xe, người duyệt và thời điểm duyệt được lưu; hộ nhận thông báo. |
+| Sơ đồ liên quan | AD 9.39 · SD 10.40 |
+| Trạng thái triển khai | Một phần |
+
+**Luồng sự kiện chính**
+
+1. Mở /quan-ly-gui-xe, lọc theo trạng thái, loại xe, từ khóa (biển số, mã hộ, số căn hộ, chỗ để xe, nhãn hiệu): GET /vehicles.
+2. Duyệt đăng ký PENDING, nhập chỗ để xe (không bắt buộc): PATCH /vehicles/{id}/status với status = ACTIVE, parkingSlot.
+3. Hoặc từ chối đăng ký (REJECTED, bắt buộc lý do), ngừng gửi một xe đang ACTIVE (CANCELLED): PATCH /vehicles/{id}/status.
+4. Hệ thống lưu trạng thái, chỗ để xe, lý do, người duyệt, thời điểm và gửi thông báo trong ứng dụng cho hộ.
+
+**Luồng thay thế / ngoại lệ**
+
+- 1a. Cư dân, cơ quan chức năng gọi /vehicles: 403 FORBIDDEN.
+- 2a. Chỗ để xe đã xếp cho một xe ACTIVE khác (không phân biệt hoa thường): 409 DUPLICATE.
+- 3a. Từ chối thiếu lý do: 400 VALIDATION_ERROR.
+- 3b. Chuyển trạng thái không hợp lệ (ví dụ ACTIVE về PENDING): 422 INVALID_STATUS_TRANSITION.
+- 3c. Phương tiện không tồn tại: 404 NOT_FOUND.
+
+**Quy tắc nghiệp vụ, ghi chú**
+
+- PENDING → ACTIVE / REJECTED / CANCELLED; ACTIVE → CANCELLED; REJECTED và CANCELLED là trạng thái kết thúc.
+- Xe không còn ACTIVE thì trả chỗ để xe (parking_slot để trống).
+- BQT / Kế toán không đăng ký xe thay hộ; đăng ký do cư dân gửi ở UC44.
+- US-28, US-30 chỉ nêu Ban quản trị; mã nguồn cho cả Kế toán duyệt (quyết định của product owner).
+- Khoảng trống (US-28): chưa tự động tính và đưa phí gửi xe hằng tháng của các xe ACTIVE vào kỳ thu; phí gửi xe vẫn nhập qua UC30.
 
 ### 5. Thông báo và góp ý
 
@@ -1880,6 +1964,73 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 
 - NEW → IN_PROGRESS / RESOLVED / REJECTED; IN_PROGRESS → RESOLVED / REJECTED; RESOLVED / REJECTED → IN_PROGRESS.
 
+#### UC42 – Gửi, theo dõi yêu cầu sửa chữa
+
+| Mục | Nội dung |
+|------------|--------------------------------------------------|
+| Mã, tên | UC42 – Gửi, theo dõi yêu cầu sửa chữa |
+| Tác nhân chính | Cư dân |
+| Tác nhân phụ | — |
+| User story | US-31 |
+| Mô tả | Cư dân gửi yêu cầu sửa chữa (phản ánh sự cố kỹ thuật) và theo dõi trạng thái, lịch sử xử lý yêu cầu của chính mình. |
+| Tiền điều kiện | Tài khoản RESIDENT gắn với nhân khẩu thuộc một hộ. |
+| Hậu điều kiện | RepairRequest NEW được tạo kèm mã SC-yyyyMM-xxxx và một dòng repair_request_history. |
+| Sơ đồ liên quan | AD 9.38 · SD 10.39 |
+| Trạng thái triển khai | Một phần |
+
+**Luồng sự kiện chính**
+
+1. Mở /sua-chua, bấm gửi yêu cầu, chọn hạng mục (ELECTRICITY / WATER / ELEVATOR / STRUCTURE / EQUIPMENT / OTHER), nhập mô tả, vị trí; tiêu đề và thời điểm xảy ra không bắt buộc.
+2. POST /me/repair-requests.
+3. Hệ thống kiểm tra, lấy hộ và người gửi từ tài khoản đăng nhập, lưu trạng thái NEW, sinh mã SC-yyyyMM-xxxx, ghi dòng lịch sử đầu tiên.
+4. Cư dân theo dõi ở /sua-chua (GET /me/repair-requests, lọc theo trạng thái, hạng mục) và /sua-chua/{id} (GET /me/repair-requests/{id}): trạng thái hiện tại và lịch sử từng lần đổi; hộ nhận thông báo khi trạng thái đổi (UC43).
+
+**Luồng thay thế / ngoại lệ**
+
+- 3a. Thiếu hạng mục, mô tả hoặc vị trí; mô tả > 5000 ký tự; thời điểm xảy ra ở tương lai: 400 VALIDATION_ERROR.
+- 3b. Tài khoản chưa gắn nhân khẩu / hộ: 422 RESIDENT_LINK_REQUIRED.
+- 4a. Mở yêu cầu do người khác gửi: 403 FORBIDDEN. Yêu cầu không tồn tại: 404 NOT_FOUND.
+
+**Quy tắc nghiệp vụ, ghi chú**
+
+- Nội dung yêu cầu chỉ ghi một lần lúc tạo; không có API sửa hoặc hủy yêu cầu.
+- Bỏ trống tiêu đề thì hệ thống lấy 80 ký tự đầu của mô tả.
+- Chỉ tài khoản đã gửi mới xem được yêu cầu (lọc theo người gửi, không theo hộ).
+- Khoảng trống: chưa tải được ảnh đính kèm như mô tả US-31 (API có trường attachmentUrls nhận tối đa 5 đường dẫn http(s), giao diện chưa dùng).
+
+#### UC43 – Xử lý yêu cầu sửa chữa
+
+| Mục | Nội dung |
+|------------|--------------------------------------------------|
+| Mã, tên | UC43 – Xử lý yêu cầu sửa chữa |
+| Tác nhân chính | Ban quản trị, Kế toán |
+| Tác nhân phụ | — |
+| User story | US-32 |
+| Mô tả | BQT / Kế toán tiếp nhận yêu cầu sửa chữa của cư dân, cập nhật tiến độ xử lý kèm ghi chú. |
+| Tiền điều kiện | Đăng nhập BQT / ACCOUNTANT. |
+| Hậu điều kiện | Trạng thái mới và một dòng repair_request_history được lưu; hộ của người gửi nhận thông báo. |
+| Sơ đồ liên quan | AD 9.38 · SD 10.39 |
+| Trạng thái triển khai | Đã làm |
+
+**Luồng sự kiện chính**
+
+1. Mở /quan-ly-sua-chua, lọc theo trạng thái, hạng mục, từ khóa (mã, tiêu đề, mô tả, vị trí, người gửi, mã hộ, số căn hộ): GET /repair-requests.
+2. Mở chi tiết /quan-ly-sua-chua/{id}: GET /repair-requests/{id} (nội dung cư dân gửi, lịch sử xử lý).
+3. Cập nhật tiến độ: chọn trạng thái mới, nhập ghi chú: PATCH /repair-requests/{id}/status.
+4. Hệ thống lưu trạng thái, ghi repair_request_history (trạng thái cũ, trạng thái mới, ghi chú, người thực hiện, thời điểm) và gửi thông báo trong ứng dụng cho hộ của người gửi.
+
+**Luồng thay thế / ngoại lệ**
+
+- 1a. Cư dân, cơ quan chức năng gọi /repair-requests: 403 FORBIDDEN.
+- 3a. Chuyển trạng thái không hợp lệ (ví dụ DONE về NEW): 422 INVALID_STATUS_TRANSITION.
+- 3b. Từ chối thiếu ghi chú: 400 VALIDATION_ERROR.
+- 3c. Yêu cầu không tồn tại: 404 NOT_FOUND.
+
+**Quy tắc nghiệp vụ, ghi chú**
+
+- NEW → IN_PROGRESS / DONE / REJECTED; IN_PROGRESS → DONE / REJECTED; DONE và REJECTED là trạng thái kết thúc (ghi resolved_at).
+- US-32 chỉ nêu Ban quản trị; mã nguồn cho cả Kế toán xử lý (quyết định của product owner).
+
 ### 6. Báo cáo, thống kê
 
 ![Sơ đồ use case 6. Báo cáo, thống kê](../02_UseCase/UC06_BaoCao.png)
@@ -2016,10 +2167,14 @@ Bản đầy đủ có trong `07_UseCase_Spec/DacTa_UseCase.md` (và .docx); n�
 | /thong-bao-da-gui, /thong-bao-da-gui/:id | Thông báo đã gửi, soạn thông báo chung, chi tiết đợt gửi | BQT, Kế toán |
 | /tai-khoan-ngan-hang | Cấu hình tài khoản nhận tiền | BQT (sửa), Kế toán (chỉ xem) |
 | /quan-ly-gop-y, /quan-ly-gop-y/:id | Xử lý góp ý | BQT |
+| /quan-ly-sua-chua, /quan-ly-sua-chua/:id | Xử lý yêu cầu sửa chữa | BQT, Kế toán |
+| /quan-ly-gui-xe | Duyệt, quản lý đăng ký gửi xe | BQT, Kế toán |
 | /tong-quan-thu-phi, /bao-cao-thu-phi | Tổng quan, báo cáo thu phí | BQT, Kế toán |
 | /ho-cua-toi, /de-nghi, /de-nghi/:id | Hộ của tôi, đề nghị | Cư dân |
 | /cong-no-cua-toi, /chuyen-khoan | Công nợ, QR chuyển khoản | Cư dân |
 | /thong-bao, /gop-y, /gop-y/:id | Thông báo, góp ý | Cư dân |
+| /sua-chua, /sua-chua/:id | Gửi, theo dõi yêu cầu sửa chữa | Cư dân |
+| /gui-xe | Phương tiện của hộ, đăng ký gửi xe | Cư dân |
 | /tra-cuu-cu-tru, /tra-cuu-cu-tru/ho/:id, /tra-cuu-cu-tru/nhan-khau/:id | Tra cứu xác thực cư trú | CQCN |
 | /bao-cao-cu-tru | Báo cáo cư trú, biến động, PCCC | CQCN, BQT |
 
@@ -2031,7 +2186,7 @@ Thiết kế giao diện chi tiết: tệp Figma của nhóm (Sprint 1, Sprint 2
 - Kết quả thành công: `{ success: true, message, data }`. Lỗi: `{ success: false, code, message, errors, details }` với các mã như VALIDATION_ERROR (400), UNAUTHORIZED / TOKEN_INVALID / INVALID_CREDENTIALS (401), FORBIDDEN (403), NOT_FOUND (404), DUPLICATE / VERSION_CONFLICT / ALREADY_GENERATED / ALREADY_NOTIFIED (409), các lỗi nghiệp vụ 422, FEEDBACK_LIMIT_EXCEEDED (429).
 - Danh sách phân trang trả `{ content, page, size, totalElements, totalPages }`.
 - Xuất file: Excel (.xlsx, Apache POI), PDF (OpenPDF, phông DejaVu), Word (.docx) qua header `Content-Disposition: attachment`.
-- Mô tả chi tiết từng API nằm trong tài liệu API contract riêng của nhóm.
+- Mô tả chi tiết từng API nằm trong tài liệu API contract riêng của nhóm (137 endpoint ở 36 controller sau commit 355c6ef).
 
 ## 4.3 Giao diện phần cứng, truyền thông
 
@@ -2052,9 +2207,9 @@ Danh sách đã chuẩn hóa từ hai sheet NFR trên Drive (bỏ các dòng cò
 | NFR-05 | Bảo mật | Mật khẩu băm BCrypt, không lưu văn bản thô. | Đáp ứng |
 | NFR-06 | Bảo mật | Chỉ người đã đăng nhập mới dùng được chức năng; mỗi vai trò chỉ thấy và thao tác đúng quyền (RBAC); cư dân chỉ xem dữ liệu hộ mình; cơ quan chức năng chỉ xem. | Đáp ứng |
 | NFR-07 | Bảo mật | Khóa tài khoản tạm thời khi đăng nhập sai nhiều lần (đề xuất 5 lần/15 phút). | Chưa đáp ứng |
-| NFR-08 | Truy vết | Ghi log mọi lần cơ quan chức năng truy cập, xuất dữ liệu cư dân (ai, lúc nào, xem gì). | Một phần (báo cáo có log; tra cứu US-07 chưa) |
+| NFR-08 | Truy vết | Ghi log mọi lần cơ quan chức năng truy cập, xuất dữ liệu cư dân (ai, lúc nào, xem gì). | Đáp ứng (tra cứu US-07, báo cáo mức PERSONAL và mọi lượt xuất file đều ghi report_access_log; lượt xem báo cáo mức tổng hợp không ghi) |
 | NFR-09 | Truy vết | Ghi log thao tác thêm, sửa, xóa dữ liệu quan trọng (hộ, nhân khẩu, khoản thu, phiếu thu). | Một phần (lưu người tạo/thời điểm; chưa có bảng audit chung) |
-| NFR-10 | Pháp lý | Tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân; dữ liệu cư dân chỉ cung cấp cho cơ quan có thẩm quyền. | Đáp ứng một phần (RBAC + log báo cáo) |
+| NFR-10 | Pháp lý | Tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân; dữ liệu cư dân chỉ cung cấp cho cơ quan có thẩm quyền. | Đáp ứng một phần (RBAC + log báo cáo và tra cứu) |
 | NFR-11 | Quyền riêng tư | Báo cáo gửi bên ngoài mặc định không chứa thông tin cá nhân chi tiết; mức chi tiết cá nhân phải nêu mục đích và số văn bản yêu cầu. | Đáp ứng |
 | NFR-12 | Toàn vẹn dữ liệu | Thay đổi do cư dân đề nghị chỉ có hiệu lực sau khi BQT duyệt. | Đáp ứng |
 | NFR-13 | Toàn vẹn dữ liệu | Không sửa, xóa khoản thu đã phát sinh giao dịch; kỳ đã đóng không ghi thêm. | Đáp ứng |
@@ -2076,11 +2231,13 @@ Danh sách đã chuẩn hóa từ hai sheet NFR trên Drive (bỏ các dòng cò
 
 # 6. Mô hình dữ liệu
 
-Hệ thống có 25 bảng: 17 bảng ánh xạ JPA (apartment, household, resident, resident_movement, resident_request, app_user, app_role, fee_category, billing_period, receivable, payment_receipt, payment_receipt_detail, bank_payment_config, donation_campaign, donation_record, notification_batch, household_notification), bảng nối user_role và 7 bảng tạo bằng JDBC (utility_rate, utility_rate_tier, utility_charge, feedback, feedback_response, donation_handover, report_access_log).
+Hệ thống có 28 bảng: 17 bảng ánh xạ JPA (apartment, household, resident, resident_movement, resident_request, app_user, app_role, fee_category, billing_period, receivable, payment_receipt, payment_receipt_detail, bank_payment_config, donation_campaign, donation_record, notification_batch, household_notification), bảng nối user_role và 10 bảng tạo bằng JDBC (utility_rate, utility_rate_tier, utility_charge, feedback, feedback_response, repair_request, repair_request_history, vehicle, donation_handover, report_access_log). Ba bảng repair_request, repair_request_history, vehicle được thêm ở commit 355c6ef (US-31, US-32, US-28, US-30).
 
 ![Mô hình miền](../03_Class/CL00_DomainModel.png)
 
-Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
+Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL10` (`CL10_SuaChua_GuiXe` cho yêu cầu sửa chữa và đăng ký gửi xe).
+
+![Sơ đồ lớp sửa chữa, gửi xe](../03_Class/CL10_SuaChua_GuiXe.png)
 
 # 7. Kiến trúc hệ thống
 
@@ -2103,7 +2260,7 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | US-04 | EP-01 / F01.4 | RAW-030 | UC11 | 9.11 | 10.11 | GET /search · SearchService | Hoàn thành |
 | US-05 | EP-01 / F01.5 | RAW-001, RAW-005 | UC12, UC13, UC14 | 9.12, 9.13, 9.14 | 10.12, 10.13, 10.14 | GET /me/household, POST /me/resident-requests, POST /resident-requests/{id}/approve, POST /resident-requests/{id}/reject · ResidentRequestService | Hoàn thành |
 | US-06 | EP-01 / F01.5 | RAW-010 | UC13, UC14 | 9.12, 9.13, 9.14 | 10.12, 10.13, 10.14 | POST /me/resident-requests (TEMPORARY_ABSENCE/RESIDENCE) · ResidentRequestService | Hoàn thành |
-| US-07 | EP-01 / F01.6 | RAW-033, RAW-046, RAW-047, RAW-050, RAW-056 | UC15 | 9.35 | 10.35 | GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityService | Hoàn thành một phần |
+| US-07 | EP-01 / F01.6 | RAW-033, RAW-046, RAW-047, RAW-050, RAW-056 | UC15 | 9.35 | 10.35 | GET /authority/residence/verify, /authority/households/{id}, /authority/residents/{id} · AuthorityService, ReportAccessLogService | Hoàn thành |
 | US-08 | EP-02 / F02.1 | RAW-015, đề bài | UC01, UC02 | 9.1, 9.2 | 10.1, 10.2 | POST /auth/login · AuthService, JwtService | Hoàn thành |
 | US-09 | EP-02 / F02.2 | RAW-015, RAW-050, RAW-056 | UC05 | 9.3, 9.4 | 10.3, 10.4 | /users, /roles · UserService | Hoàn thành |
 | US-10 | EP-02 / F02.3 | RAW-005, RAW-016 | UC03, UC04 | 9.5 | 10.5 | GET/PUT /me, PATCH /me/password · MeService | Hoàn thành |
@@ -2120,11 +2277,11 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | US-25 | EP-06 / F06.2 | RAW-037, RAW-063 | UC32, UC34 | 9.29 | 10.29 | POST /billing-periods/{id}/notifications/debt-reminders, POST /notifications/batches/{id}/retry | Hoàn thành |
 | US-26 | EP-06 / F06.3 | RAW-004, RAW-006, RAW-053, RAW-054 | UC33, UC34 | 9.30 | 10.30 | POST /notifications/broadcast · NotificationService.broadcast | Hoàn thành |
 | US-27 | EP-06 / F06.4 | RAW-004, RAW-013 | UC35 | 9.31 | 10.31 | GET /me/notifications, PATCH /me/notifications/{id}/read · ResidentNotificationService | Hoàn thành |
-| US-28 | EP-07 / F07.1 | RAW-006, đề bài | — | — | — | — | Chưa làm |
+| US-28 | EP-07 / F07.1 | RAW-006, đề bài | UC45 | 9.39 | 10.40 | GET /vehicles, PATCH /vehicles/{id}/status · VehicleService | Hoàn thành một phần |
 | US-29 | EP-07 / F07.2 | RAW-003, RAW-053, RAW-054 | UC29, UC30 | 9.27 | 10.27 | /billing-periods/{id}/utility-charges, /utility-rates · UtilityChargeService, UtilityImportService | Hoàn thành |
-| US-30 | EP-07 / F07.3 | RAW-003, RAW-006 | — | — | — | — | Chưa làm |
-| US-31 | EP-08 / F08.1 | RAW-007, RAW-061 | — | — | — | — | Chưa làm |
-| US-32 | EP-08 / F08.1 | RAW-007, RAW-061 | — | — | — | — | Chưa làm |
+| US-30 | EP-07 / F07.3 | RAW-003, RAW-006 | UC44, UC45 | 9.39 | 10.40 | GET/POST /me/vehicles, POST /me/vehicles/{id}/cancel, PATCH /vehicles/{id}/status · VehicleService | Hoàn thành |
+| US-31 | EP-08 / F08.1 | RAW-007, RAW-061 | UC42 | 9.38 | 10.39 | POST/GET /me/repair-requests, GET /me/repair-requests/{id} · RepairRequestService | Hoàn thành một phần |
+| US-32 | EP-08 / F08.1 | RAW-007, RAW-061 | UC43 | 9.38 | 10.39 | GET /repair-requests, GET /repair-requests/{id}, PATCH /repair-requests/{id}/status · RepairRequestService | Hoàn thành |
 | US-33 | EP-08 / F08.2 | RAW-007, RAW-009, RAW-017, RAW-058, RAW-061, RAW-072 | UC36, UC37 | 9.32, 9.33 | 10.32, 10.33 | /me/feedbacks, /feedbacks · FeedbackService | Hoàn thành một phần |
 | US-34 | EP-09 / F09.1 | RAW-031, RAW-040, RAW-049 | UC38 | 9.34 | 10.38 | GET /dashboard/fee-overview, /fee-statistics, /top-debtors · FeeStatisticsService | Hoàn thành |
 | US-35 | EP-09 / F09.1 | RAW-039, RAW-040 | UC39 | 9.34 | 10.34 | GET /reports/fee-collection, /export · FeeReportService | Hoàn thành |
@@ -2137,16 +2294,16 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 
 | # | Vấn đề | Ảnh hưởng | Đề xuất |
 |---|---|---|---|
-| 1 | US-07 AC4: lượt tra cứu xác thực cư trú của cơ quan chức năng chưa ghi nhật ký truy cập (chỉ báo cáo US-37 có ghi). | Không kiểm soát được ai đã xem dữ liệu cá nhân. | Ghi report_access_log trong AuthorityService (BL-01). |
+| 1 | US-07 AC4: trước đây lượt tra cứu xác thực cư trú của cơ quan chức năng chưa ghi nhật ký truy cập (chỉ báo cáo US-37 có ghi). | Không còn: mỗi lượt tra cứu và xem chi tiết hộ, nhân khẩu thành công đều ghi report_access_log. | Đã sửa ở commit 355c6ef: AuthorityController ghi report_access_log, có test tích hợp (BL-01). |
 | 2 | US-22 (xác nhận chuyển khoản theo sao kê) chưa làm. | Kế toán vẫn phải lập phiếu thu tay cho tiền chuyển khoản. | Giữ trong backlog (Chưa xếp, v2.0). |
 | 3 | US-33: chỉ cư dân gửi được góp ý (BQT / kế toán bị chặn ở SecurityConfig); chưa đính kèm ảnh. | Lệch so với mô tả US. | Mở quyền hoặc sửa US; thêm tải ảnh đính kèm (BL-03). |
 | 4 | Chưa khóa tài khoản sau nhiều lần đăng nhập sai (NFR-07). | Rủi ro dò mật khẩu. | Thêm bộ đếm lần sai và khóa tạm thời. |
 | 5 | Chưa có bảng nhật ký thao tác (audit log) chung cho thao tác ghi. | Khó truy vết ai sửa dữ liệu. | Thêm audit log ở tầng service. |
 | 6 | Chưa có script sao lưu / phục hồi CSDL. | Mất dữ liệu khi hỏng volume. | Thêm pg_dump định kỳ. |
-| 7 | US-28, US-30, US-31, US-32 (gửi xe, sự cố kỹ thuật) chưa làm; phí gửi xe hiện nhập qua thu hộ. | — | Giữ trong backlog. |
+| 7 | US-30, US-32 và phần danh mục phương tiện của US-28, phần gửi / theo dõi của US-31 đã làm ở commit 355c6ef. Còn lại: US-28 chưa tự động đưa phí gửi xe hằng tháng của các xe đang gửi vào kỳ thu; US-31 chưa tải được ảnh đính kèm yêu cầu sửa chữa. | Kế toán vẫn phải nhập số lượng xe qua thu hộ (US-29) mỗi kỳ; cư dân chưa gửi được ảnh sự cố. | Sinh khoản thu hộ gửi xe từ danh sách xe ACTIVE khi lập kỳ thu (US-28, v2.0); thêm tải ảnh đính kèm cùng BL-03. |
 | 8 | Cư dân muốn xem công khai thu chi quỹ (góp ý nhóm SE_04) nằm ngoài phạm vi 1.0. | — | Ghi nhận cho phiên bản sau. |
-| 9 | UC05 luồng 5a, 5b: kiểm tra "chính mình" khi gỡ vai trò BQT, khóa tài khoản, đặt lại mật khẩu so sánh username với getName() trong khi principal là AppUser (ghi chú ở AD 9.4); theo đọc mã nguồn, điều kiện gần như không bao giờ đúng, hiện chỉ frontend chặn. | BQT có thể tự khóa, tự gỡ quyền hoặc tự đặt lại mật khẩu của mình khi gọi thẳng API. | Sửa phép so sánh theo AppUser và viết test API cho SELF_LOCKOUT, SELF_RESET_NOT_ALLOWED (BL-08). |
-| 10 | UC01 luồng 6a: API trả cờ mustChangePassword (tài khoản mới, vừa được đặt lại mật khẩu) nhưng frontend chưa nhắc, chưa bắt buộc đổi mật khẩu; API cũng không chặn thao tác khi cờ còn bật. | Mật khẩu tạm do BQT cấp có thể được dùng lâu dài. | Sau đăng nhập, chuyển người dùng tới màn hình đổi mật khẩu khi cờ bật (BL-07). |
+| 9 | UC05 luồng 5a, 5b: trước đây kiểm tra "chính mình" khi gỡ vai trò BQT, khóa tài khoản, đặt lại mật khẩu so sánh username với getName() trong khi principal là AppUser nên không bao giờ đúng. | Không còn: gọi thẳng API cũng bị từ chối với 422. | Đã sửa ở commit c30a7fb: UserService lấy username từ AppUser, có test đơn vị (BL-08). |
+| 10 | UC01 luồng 6a: trước đây frontend không nhắc, không bắt buộc đổi mật khẩu khi cờ mustChangePassword bật; API vẫn không chặn thao tác khi cờ còn bật. | Đã giảm: giao diện buộc đổi mật khẩu; gọi thẳng API vẫn dùng được mật khẩu tạm. | Đã sửa ở commit c30a7fb: frontend chuyển người dùng về tab Đổi mật khẩu cho tới khi đổi xong (BL-07). |
 
 # Phụ lục A. Danh mục activity diagram
 
@@ -2191,6 +2348,8 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | 9.35 | Cơ quan chức năng tra cứu xác thực cư trú (US-07) | `../05_Activity/png/9.35.png` |
 | 9.36 | Báo cáo cư trú, biến động và phòng cháy chữa cháy (US-37) | `../05_Activity/png/9.36.png` |
 | 9.37 | Tự động lập kỳ thu và danh sách phải thu hằng tháng | `../05_Activity/png/9.37.png` |
+| 9.38 | Yêu cầu sửa chữa (US-31, US-32) | `../05_Activity/png/9.38.png` |
+| 9.39 | Đăng ký gửi xe (US-30, US-28) | `../05_Activity/png/9.39.png` |
 
 
 # Phụ lục B. Danh mục sequence diagram
@@ -2235,3 +2394,5 @@ Sơ đồ lớp chi tiết theo phân hệ: `03_Class/CL01` đến `CL09`.
 | 10.36 | Báo cáo cư trú, biến động, PCCC (US-37) | `../06_Sequence/png/10.36.png` |
 | 10.37 | Tự động lập kỳ thu hằng tháng | `../06_Sequence/png/10.37.png` |
 | 10.38 | Tổng quan thu phí (US-34) | `../06_Sequence/png/10.38.png` |
+| 10.39 | Yêu cầu sửa chữa (US-31, US-32) | `../06_Sequence/png/10.39.png` |
+| 10.40 | Đăng ký gửi xe (US-30, US-28) | `../06_Sequence/png/10.40.png` |
