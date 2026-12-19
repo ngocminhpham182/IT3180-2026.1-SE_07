@@ -286,7 +286,7 @@ public class VehicleService {
                 if (row.get("parkingSlot") != null) {
                     content.append(" Chỗ để xe: ").append(row.get("parkingSlot")).append('.');
                 }
-                content.append(" Phí gửi xe được tính từ kỳ thu tiếp theo.");
+                content.append(" Phí gửi xe hằng tháng áp dụng theo biểu phí hiện hành.");
             }
             case REJECTED -> content.append(" đã bị từ chối. Lý do: ").append(reason);
             default -> {
