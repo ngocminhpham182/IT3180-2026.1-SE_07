@@ -64,7 +64,7 @@ Frontend dùng biến `VITE_API_BASE_URL`, mặc định `/api/v1` (`frontend2/s
 - Mỗi request, `JwtAuthenticationFilter` đọc lại người dùng từ CSDL: tài khoản không tồn tại hoặc bị khóa, hoặc token được cấp trước thời điểm đổi/đặt lại mật khẩu (`passwordChangedAt`) đều bị từ chối `401 TOKEN_INVALID`. Vai trò cũng được nạp lại từ CSDL ở mỗi request (không đọc từ token), nên khi vai trò thay đổi token vẫn dùng được nhưng quyền mới có hiệu lực ngay: gọi endpoint không còn quyền sẽ nhận `403 FORBIDDEN`.
 - `POST /auth/logout` không thu hồi token phía máy chủ; frontend tự xóa token.
 - Thiếu header `Authorization` ở endpoint cần đăng nhập: `401 UNAUTHORIZED` (`"Chưa đăng nhập hoặc phiên làm việc đã hết hạn"`).
-- Token sai chữ ký, hỏng hoặc hết hạn: `401 TOKEN_INVALID` (`"Token không hợp lệ hoặc đã hết hạn"` / `"Token không hợp lệ"`), do `JwtAuthenticationFilter` trả trực tiếp.
+- Token sai chữ ký, hỏng hoặc hết hạn: `401 TOKEN_INVALID` (`"Token không hợp lệ hoặc đã hết hạn"` / `"Token không hợp lệ"`), do `JwtAuthenticationFilter` trả trực tiếp. Tài khoản không tồn tại hoặc bị khóa: `401 TOKEN_INVALID` (`"Tài khoản không tồn tại hoặc đã bị khóa"`); token cấp trước lần đổi/đặt lại mật khẩu: `401 TOKEN_INVALID` (`"Token không còn hợp lệ"`).
 - Đủ đăng nhập nhưng sai vai trò: `403 FORBIDDEN`. Thông điệp riêng cho `/dashboard/**` (`"Bạn không có quyền xem tổng quan thu phí toàn chung cư"`), `/reports/**` (`"Bạn không có quyền lập báo cáo thu phí"`), `/authority/reports/**` (`"Bạn không có quyền xem báo cáo dân cư"`); còn lại `"Bạn không có quyền thực hiện thao tác này"`.
 
 Vai trò (`RoleCode`): `BQT` (Ban quản trị), `ACCOUNTANT` (Kế toán), `RESIDENT` (Cư dân), `AUTHORITY` (Cơ quan chức năng). Một tài khoản có thể có nhiều vai trò.
@@ -95,7 +95,7 @@ Vai trò (`RoleCode`): `BQT` (Ban quản trị), `ACCOUNTANT` (Kế toán), `RES
 ```
 
 - `page` bắt đầu từ **1**. `size` mặc định **20**.
-- Giới hạn `size`: tối đa **100** ở hầu hết endpoint. Ở các endpoint dùng `Integer page/size` không bắt buộc (US-29, 33, 35, 37), giá trị sai được tự chuẩn hóa (`page < 1` thành 1, `size < 1` thành 20, `size > 100` thành 100) thay vì báo lỗi. Ở các endpoint có `@Min/@Max`, giá trị sai trả `400 VALIDATION_ERROR`.
+- Giới hạn `size`: tối đa **100** ở hầu hết endpoint. Ở các endpoint dùng `Integer page/size` không bắt buộc (US-29, 33, 35, 37), giá trị sai được tự chuẩn hóa (`page < 1` thành 1, `size < 1` thành 20, `size > 100` thành 100) thay vì báo lỗi. Ở các endpoint có `@Min/@Max`, giá trị sai trả `400 VALIDATION_ERROR`. Ngoại lệ: `GET /users`, `GET /households`, `GET /apartments` **không** giới hạn `size` tối đa (xem `API_CONTRACT_DIFF_REPORT.md` C-04); `GET /users` không kiểm tra `page/size`, gửi `page < 1` hoặc `size < 1` trả `400 VALIDATION_ERROR` với thông điệp tiếng Anh của Spring Data.
 - Ngoại lệ: `GET /billing-periods/{id}/receivables` trả `ReceivablePageResponse` (thêm trường `summary`).
 
 ### 1.5 Khuôn response lỗi – `ApiErrorResponse`
@@ -221,7 +221,7 @@ Các header trên được expose qua CORS. Nếu có lỗi, endpoint xuất fil
 | 422 | `FEE_INACTIVE` | Khoản thu đã ngừng sử dụng | – |
 | 422 | `FEE_NOT_BILLABLE` | Khoản tự nguyện/nhập tay không tính tự động | – |
 | 422 | `PERIOD_OVERLAP` | Khoảng ngày kỳ thu chồng lấn kỳ khác | `details: { overlapping: { id, code } }` |
-| 422 | `PERIOD_CLOSED` | Kỳ thu đã đóng | `details` (US-29: `closedAt`) |
+| 422 | `PERIOD_CLOSED` | Kỳ thu đã đóng | Chỉ US-29 có `details` (gồm `closedAt`); các module khác không có `details` |
 | 422 | `PERIOD_NOT_OPEN` | Kỳ thu chưa mở (US-29) | `details` |
 | 422 | `PERIOD_NOT_GENERATED` | Kỳ thu chưa lập danh sách khoản phải thu | `details: { billingPeriodId }` khi có |
 | 422 | `NO_ACTIVE_FEE` | Không có khoản bắt buộc đang hiệu lực | – |
@@ -496,8 +496,9 @@ Controller: `UserController`, `RoleController`. Quyền: chỉ `BQT`.
 - **Lỗi**: `409 DUPLICATE` (`errors.username` `"Username đã tồn tại"`, `errors.email` `"Email đã tồn tại"`, `errors.residentId` `"Nhân khẩu này đã có tài khoản"`); `400 VALIDATION_ERROR` (`"Password không được trùng với username"`, `"Nhân khẩu không tồn tại"`, `"Nhân khẩu phải đang cư trú"`, `"Role không tồn tại: ..."`); `422 RESIDENT_LINK_REQUIRED`.
 
 #### 5.2.3 `GET /users`
-- **Query**: `keyword` (username hoặc họ tên), `role` (`RoleCode`), `active` (boolean), `page` (1), `size` (20).
-- **200 OK** – `data: PageResponse<UserResponse>`, sắp xếp theo `username` tăng dần.
+- **Query**: `keyword` (username hoặc họ tên), `role` (chuỗi mã vai trò, so khớp đúng chữ hoa/thường; giá trị không tồn tại trả trang rỗng, không báo lỗi), `active` (boolean), `page` (mặc định 1), `size` (mặc định 20, không giới hạn tối đa).
+- **200 OK** – message `"OK"`, `data: PageResponse<UserResponse>`, sắp xếp theo `username` tăng dần.
+- **Lỗi**: `400 VALIDATION_ERROR` khi `page < 1` hoặc `size < 1` (thông điệp tiếng Anh của Spring Data), hoặc `active` sai kiểu.
 
 #### 5.2.4 `GET /users/{id}`
 - **200 OK** – `data: UserResponse`. **Lỗi**: `404 NOT_FOUND` (`"Không tìm thấy tài khoản"`).
@@ -513,7 +514,7 @@ Controller: `UserController`, `RoleController`. Quyền: chỉ `BQT`.
 - **Lỗi**: `404`; `422 SELF_LOCKOUT` (tự khóa mình).
 
 #### 5.2.7 `POST /users/{id}/password-reset`
-- **Body** (`ResetPasswordRequest`, có thể rỗng `{}`): `newPassword` (8–128, khác username). Bỏ trống thì hệ thống tự sinh mật khẩu tạm 10 ký tự.
+- **Body** (`ResetPasswordRequest`, bắt buộc có body, có thể là `{}`): `newPassword` (8–128, khác username). Chỉ khi **không gửi** `newPassword` (hoặc gửi `null`) hệ thống mới tự sinh mật khẩu tạm 10 ký tự; gửi chuỗi rỗng `""` trả `400` (`"Mật khẩu phải có từ 8 đến 128 ký tự"`). Không gửi body trả `400 VALIDATION_ERROR` (`"Dữ liệu gửi lên không hợp lệ"`).
 - **200 OK** – message `"Đã đặt lại mật khẩu"`, `data: PasswordResetResponse { userId, username, temporaryPassword, mustChangePassword: true }`.
 - **Lỗi**: `404`; `422 SELF_RESET_NOT_ALLOWED`; `400 VALIDATION_ERROR` (`"Mật khẩu không được trùng với username"`).
 
@@ -536,15 +537,16 @@ Controller: `ApartmentController`. Từ sprint 2, hộ gia đình tham chiếu c
 
 #### 5.3.2 `GET /apartments`
 - **Quyền**: B, K.
-- **Query**: `keyword` (số căn hộ), `availableOnly` (boolean, mặc định `false`: chỉ lấy căn hộ chưa có hộ ở), `excludeHouseholdId` (khi sửa hộ: vẫn hiện căn hộ đang gắn với hộ này), `page` (≥1, mặc định 1), `size` (≥1, mặc định 20).
+- **Query**: `keyword` (số căn hộ), `availableOnly` (boolean, mặc định `false`: chỉ lấy căn hộ chưa có hộ ở), `excludeHouseholdId` (khi sửa hộ: vẫn hiện căn hộ đang gắn với hộ này), `page` (≥1, mặc định 1), `size` (≥1, mặc định 20, không giới hạn tối đa).
 - **200 OK** – message `"Lấy danh sách căn hộ thành công"`, `data: PageResponse<ApartmentResponse>`.
+- **Lỗi**: `400 VALIDATION_ERROR` (`page`/`size` < 1: `errors.page`/`errors.size`; tham số sai kiểu: `"Tham số không hợp lệ"`).
 
 #### 5.3.3 `GET /apartments/{id}`
-- **Quyền**: B, K. **200 OK** – `data: ApartmentResponse`. **Lỗi**: `404` (`"Không tìm thấy căn hộ"`).
+- **Quyền**: B, K. **200 OK** – message `"Lấy thông tin căn hộ thành công"`, `data: ApartmentResponse`. **Lỗi**: `404` (`"Không tìm thấy căn hộ"`).
 
 #### 5.3.4 `PUT /apartments/{id}`
 - **Quyền**: B. **Body** (`UpdateApartmentRequest`): như 5.3.1 (riêng `area` tối đa 4 chữ số phần nguyên).
-- **200 OK** – message `"Cập nhật căn hộ thành công"`. **Lỗi**: `404`, `409 DUPLICATE`.
+- **200 OK** – message `"Cập nhật căn hộ thành công"`, `data: ApartmentResponse`. **Lỗi**: `404`, `400 VALIDATION_ERROR`, `409 DUPLICATE`.
 
 ### 5.4 Hộ gia đình (US-01)
 
@@ -585,8 +587,9 @@ Controller: `HouseholdController`.
 
 #### 5.4.2 `GET /households`
 - **Quyền**: B, K.
-- **Query**: `keyword` (mã hộ hoặc số căn hộ), `status` (`ALL` mặc định, `ACTIVE`, `INACTIVE`), `page` (≥1), `size` (≥1).
+- **Query**: `keyword` (mã hộ hoặc số căn hộ), `status` (`ALL` mặc định, `ACTIVE`, `INACTIVE`), `page` (≥1, mặc định 1), `size` (≥1, mặc định 20, không giới hạn tối đa).
 - **200 OK** – message `"Lấy danh sách hộ gia đình thành công"`, `data: PageResponse<HouseholdListItem>` với mỗi phần tử `{ id, householdCode, apartmentId, apartmentNo, floor, area, status, headName }`, sắp xếp theo `householdCode`.
+- **Lỗi**: `400 VALIDATION_ERROR` (`status` sai giá trị: `"Tham số không hợp lệ"`, `errors.status`; `page`/`size` < 1: `errors.page`/`errors.size`).
 
 #### 5.4.3 `GET /households/{id}`
 - **Quyền**: B, K.
@@ -630,10 +633,12 @@ Controller: `ResidentController`.
 | `phone` | string | không | `0xxxxxxxxx` / `+84xxxxxxxxx` |
 | `relationshipToHead` | string | có | 1–50 |
 | `entryType` | `ResidentEntryType` | không | mặc định `MOVE_IN` |
-| `startDate`, `endDate` | date | khi `entryType = TEMPORARY_RESIDENCE` | chỉ dùng cho tạm trú; `endDate ≥ startDate` |
-| `entryDate` | date | không | không ở tương lai |
+| `startDate` | date | khi `entryType = TEMPORARY_RESIDENCE` | ngày bắt đầu tạm trú, lưu làm ngày chuyển đến |
+| `endDate` | date | không | `endDate ≥ startDate`; bỏ trống thì `statusUntil = null` |
+| `entryDate` | date | không | không ở tương lai; mặc định hôm nay; **bị bỏ qua** khi `entryType = TEMPORARY_RESIDENCE` |
 
 - Tự ghi biến động ban đầu `isInitial = true` (trừ `EXISTING`).
+- `startDate`/`endDate` chỉ có ý nghĩa với `TEMPORARY_RESIDENCE`; với loại khác server không dùng hai trường này. DTO có khai báo ràng buộc "chỉ dùng cho tạm trú" (`areTemporaryDatesValid()`), nhưng chưa xác nhận được ràng buộc này có thực sự được kiểm tra hay không (tên method không theo dạng getter `is/get/has`), nên client **không gửi** hai trường này với loại khác.
 - **201 Created** – message `"Thêm nhân khẩu thành công"`, `data: ResidentResponse`.
 - **Lỗi**: `404` (hộ); `422 HOUSEHOLD_INACTIVE`; `409 DUPLICATE` (`errors.identityNumber = "Số CCCD/CMND đã tồn tại"`); `400 VALIDATION_ERROR` (lỗi ngày được gom về `errors.dateOfBirth`, `errors.startDate`, `errors.endDate`).
 
@@ -671,13 +676,16 @@ Controller: `ResidentController`.
 | Trường | Kiểu | Bắt buộc | Ghi chú |
 | --- | --- | :-: | --- |
 | `movementType` | `MovementType` | có | không nhận `BIRTH` |
-| `effectiveDate` | date | có | không trước ngày chuyển đến |
-| `startDate`, `endDate` | date | với `TEMPORARY_ABSENCE`, `TEMPORARY_RESIDENCE` | `endDate ≥ startDate` |
-| `newHouseholdId` | long | với `TRANSFER` | khác hộ hiện tại, hộ đích `ACTIVE` |
-| `relationshipToHead` | string | với `TRANSFER` | tối đa 50 |
+| `effectiveDate` | date | với `MOVE_IN`, `MOVE_OUT`, `TRANSFER`, `DEATH`, `RETURN` | bị bỏ qua với `TEMPORARY_ABSENCE`/`TEMPORARY_RESIDENCE` (khi đó `startDate` là ngày hiệu lực) |
+| `startDate` | date | với `TEMPORARY_ABSENCE`, `TEMPORARY_RESIDENCE` | |
+| `endDate` | date | không | `endDate ≥ startDate`; bỏ trống thì `statusUntil = null` |
+| `newHouseholdId` | long | với `TRANSFER` và `MOVE_IN` | hộ đích (với `MOVE_IN` là hộ nhân khẩu chuyển vào); với `TRANSFER` phải khác hộ hiện tại; hộ đích `ACTIVE` |
+| `relationshipToHead` | string | với `TRANSFER` và `MOVE_IN` | tối đa 50 |
 | `newHeadResidentId` | long | khi chủ hộ rời hộ | người thay làm chủ hộ |
 | `note` | string | không | tối đa 500 |
 
+- Ngày hiệu lực (`effectiveDate`, hoặc `startDate` với tạm vắng/tạm trú): không ở tương lai; không trước ngày sinh; không trước ngày hiệu lực của biến động gần nhất của nhân khẩu. Riêng `MOVE_OUT`/`DEATH`: không trước ngày chuyển đến (`moveInDate`).
+- `MOVE_IN` chỉ dùng cho nhân khẩu đang `MOVED_OUT` (chuyển đến lại); `RETURN` chỉ từ `TEMPORARILY_ABSENT`; `TEMPORARY_ABSENCE`/`TEMPORARY_RESIDENCE` chỉ từ `RESIDING`.
 - Khóa dòng nhân khẩu (`PESSIMISTIC_WRITE`). Kiểm tra cặp (loại biến động, trạng thái hiện tại). Khi chủ hộ `MOVE_OUT`/`TRANSFER`/`DEATH` mà hộ còn người đang ở thì bắt buộc `newHeadResidentId`. `MOVE_OUT`/`DEATH` tự khóa tài khoản đăng nhập gắn với nhân khẩu. Lịch sử biến động chỉ thêm, không sửa/xóa.
 - **201 Created** – message `"Ghi nhận biến động thành công"`, `data: RecordMovementResponse { movement: MovementResponse, resident: ResidentResponse }`.
 - **Lỗi**: `404` (nhân khẩu/hộ đích); `400 VALIDATION_ERROR` (`movementType`, `effectiveDate`, `startDate`, `endDate`, `newHouseholdId`, `relationshipToHead`, `note`); `422 RESIDENT_NOT_RESIDING`; `422 INVALID_TRANSITION`; `422 HOUSEHOLD_INACTIVE`; `422 HEAD_REQUIRED` (kèm `candidates`); `422 INVALID_NEW_HEAD` (`SAME_PERSON`, `NOT_FOUND`, `NOT_IN_HOUSEHOLD`, `ALREADY_HEAD`, `NOT_RESIDING`).
@@ -714,7 +722,8 @@ Controller: `MeController`, `ResidentRequestController`.
 
 #### 5.7.1 `GET /me/household`
 - **Quyền**: C.
-- **200 OK** – `data: MyHouseholdResponse { household: { id, householdCode, apartmentNo, floor, area, status }, myResidentId, residents: ResidentInHouseholdResponse[], pendingRequests: [{ id, type, residentId }] }`.
+- **200 OK** – message `"OK"`, `data: MyHouseholdResponse { household: { id, householdCode, apartmentNo, floor, area, status }, myResidentId, residents: ResidentInHouseholdResponse[], pendingRequests: [{ id, type, residentId }] }`.
+- `residents` chỉ gồm người đang ở hộ (`RESIDING`, `TEMPORARILY_ABSENT`, `TEMPORARY_RESIDENCE`), chủ hộ trước rồi theo ngày sinh; khác với `GET /households/{id}` (trả mọi nhân khẩu chưa xóa mềm).
 - **Lỗi**: `404` (`"Tài khoản chưa gắn với hộ gia đình"`).
 
 #### 5.7.2 `POST /me/resident-requests`
@@ -728,10 +737,10 @@ Controller: `MeController`, `ResidentRequestController`.
 | `residentId` | long | với `PROFILE_UPDATE`, `TEMPORARY_ABSENCE` | nhân khẩu thuộc hộ của cư dân |
 | `profile` | `ResidentInfo` | với `PROFILE_UPDATE` | dữ liệu mới đề xuất |
 | `person` | `ResidentInfo` | với `TEMPORARY_RESIDENCE` | thông tin khách tạm trú |
-| `startDate`, `endDate` | date | với tạm vắng/tạm trú | `startDate` không ở tương lai, không trước ngày sinh; `endDate ≥ startDate` |
+| `startDate`, `endDate` | date | với tạm vắng/tạm trú | `startDate` không ở tương lai, không trước ngày sinh; với `TEMPORARY_ABSENCE` còn không được trước ngày biến động gần nhất của nhân khẩu (`"Ngày bắt đầu không được trước ngày biến động gần nhất"`); `endDate ≥ startDate` |
 | `note` | string | không | tối đa 500 |
 
-`ResidentInfo`: `fullName` (2–150, bắt buộc), `dateOfBirth` (bắt buộc), `gender`, `identityNumber` (9/12 số), `phone`, `relationshipToHead` (1–50, bắt buộc).
+`ResidentInfo`: `fullName` (2–150, bắt buộc), `dateOfBirth` (bắt buộc; không ở tương lai, không trước 01/01/1900), `gender`, `identityNumber` (9/12 số), `phone`, `relationshipToHead` (1–50, bắt buộc). Lỗi trả theo đường dẫn, ví dụ `errors["profile.dateOfBirth"]`.
 
 ```json
 {
@@ -743,28 +752,30 @@ Controller: `MeController`, `ResidentRequestController`.
 }
 ```
 
-- Hệ thống chụp dữ liệu hiện tại vào `before`; đề nghị ở trạng thái `PENDING`, dữ liệu gốc chưa đổi (AC1).
+- Hệ thống chụp dữ liệu hiện tại vào `before`; đề nghị ở trạng thái `PENDING`, dữ liệu gốc chưa đổi (AC1). Trong response, `before` và `changes` chỉ có giá trị với `PROFILE_UPDATE` (loại khác là `null`).
 - **201 Created** – message `"Đã gửi đề nghị, đang chờ Ban quản trị duyệt"`, `data: ResidentRequestResponse`.
 - **Lỗi**: `400 VALIDATION_ERROR`; `403 RESIDENT_NOT_IN_HOUSEHOLD`; `409 DUPLICATE` (`profile.identityNumber`, `person.identityNumber`); `409 PENDING_REQUEST_EXISTS` (`details.requestId`); `422 RESIDENT_LINK_REQUIRED`; `422 HOUSEHOLD_INACTIVE`; `422 RESIDENT_NOT_RESIDING`; `422 INVALID_TRANSITION`; `422 NO_CHANGES`.
 
 #### 5.7.3 `GET /me/resident-requests`
 - **Quyền**: C. **Query**: `status` (`ALL` mặc định, hoặc danh sách trạng thái), `type`, `page` (1), `size` (20, tối đa 100).
-- **200 OK** – `data: PageResponse<ResidentRequestResponse>`, chỉ đề nghị do chính mình gửi, mới nhất trước.
+- **200 OK** – message `"OK"`, `data: PageResponse<ResidentRequestResponse>`, chỉ đề nghị do chính mình gửi, mới nhất trước.
+- **Lỗi**: `400 VALIDATION_ERROR` (`errors.status` `"Trạng thái đề nghị không hợp lệ"`, `errors.type` `"Loại đề nghị không hợp lệ"`, `errors.page` `"Số trang phải lớn hơn hoặc bằng 1"`, `errors.size` `"Kích thước trang phải từ 1 đến 100"`).
 
 #### 5.7.4 `GET /me/resident-requests/{id}`
-- **Quyền**: C. **200 OK** – `data: ResidentRequestResponse`. Không phải của mình cũng trả `404` để không lộ dữ liệu.
+- **Quyền**: C. **200 OK** – message `"OK"`, `data: ResidentRequestResponse`. Không phải của mình cũng trả `404` để không lộ dữ liệu.
 
 #### 5.7.5 `POST /me/resident-requests/{id}/cancel`
 - **Quyền**: C. Không body. Chuyển `CANCELLED`.
-- **200 OK** – message `"Đã hủy đề nghị"`. **Lỗi**: `404`; `409 REQUEST_NOT_PENDING`.
+- **200 OK** – message `"Đã hủy đề nghị"`, `data: ResidentRequestResponse` (`status = CANCELLED`, `decision` có `decidedBy` là chính cư dân và `decidedAt`). **Lỗi**: `404` (`"Không tìm thấy đề nghị"`, kể cả đề nghị của người khác); `409 REQUEST_NOT_PENDING`.
 
 #### 5.7.6 `GET /resident-requests`
 - **Quyền**: B.
 - **Query**: `status` (mặc định `PENDING`), `type`, `householdId`, `keyword` (mã hộ/số căn hộ), `page` (1), `size` (20, tối đa 100).
-- **200 OK** – `data: PageResponse<ResidentRequestResponse>`. Lọc riêng `PENDING` thì cũ nhất trước (hàng đợi), còn lại mới nhất trước.
+- **200 OK** – message `"OK"`, `data: PageResponse<ResidentRequestResponse>`. Lọc riêng `PENDING` thì cũ nhất trước (hàng đợi), còn lại mới nhất trước.
+- **Lỗi**: `400 VALIDATION_ERROR` (`errors.status`, `errors.type`, `errors.page`, `errors.size` – như 5.7.3).
 
 #### 5.7.7 `GET /resident-requests/{id}`
-- **Quyền**: B. **200 OK** – `data: ResidentRequestResponse`. **Lỗi**: `404`.
+- **Quyền**: B. **200 OK** – message `"OK"`, `data: ResidentRequestResponse`. **Lỗi**: `404`.
 
 #### 5.7.8 `POST /resident-requests/{id}/approve`
 - **Quyền**: B. **Body** (tùy chọn): `{ "note": "..." }` (tối đa 500).
@@ -804,7 +815,7 @@ Controller: `FeeCategoryController`, `FeeCalculationController`. Quyền: B, K.
 
 | Trường | Kiểu | Khoản `MANDATORY` | Khoản `VOLUNTARY` |
 | --- | --- | --- | --- |
-| `code` | string | bắt buộc, 2–30, chữ in hoa/số/`_`, duy nhất | như bên trái |
+| `code` | string | bắt buộc, 2–30, chữ cái/số/`_`, duy nhất; server tự chuyển thành **chữ in hoa** trước khi kiểm tra và lưu | như bên trái |
 | `name` | string | bắt buộc, tối đa 150 | như bên trái |
 | `description` | string | tối đa 1000 | tối đa 1000 |
 | `feeKind` | `FeeKind` | bắt buộc | bắt buộc |
@@ -827,11 +838,12 @@ Controller: `FeeCategoryController`, `FeeCalculationController`. Quyền: B, K.
 ```
 
 - **201 Created** – message `"Tạo danh mục khoản thu thành công"`, `data: FeeCategoryResponse`.
-- **Lỗi**: `400 VALIDATION_ERROR` (message `"Dữ liệu khoản thu không hợp lệ"`, lỗi ở `errors` và `details.errors`); `409 DUPLICATE` (`errors.code = "Mã khoản thu đã tồn tại"`).
+- **Lỗi**: `400 VALIDATION_ERROR` – hai dạng: (1) thiếu/sai định dạng trường (`@NotBlank`, `@Size`, `@Pattern`, `@NotNull` trên `code`, `name`, `description`, `feeKind`, `calculationMethod`): message `"Dữ liệu không hợp lệ"`, lỗi chỉ ở `errors`, không có `details`; (2) kiểm tra nghiệp vụ trong service (đơn giá, chu kỳ, hạn nộp, tổ hợp loại/cách tính...): message `"Dữ liệu khoản thu không hợp lệ"`, lỗi ở cả `errors` và `details.errors`. `409 DUPLICATE` (`errors.code = "Mã khoản thu đã tồn tại"`).
 
 #### 5.9.2 `GET /fee-categories`
 - **Query**: `kind` (`FeeKind`), `active` (boolean), `keyword` (mã/tên).
-- **200 OK** – `data: FeeCategoryResponse[]` (không phân trang; `MANDATORY` trước, rồi theo `code`).
+- **200 OK** – message `"OK"`, `data: FeeCategoryResponse[]` (không phân trang; `MANDATORY` trước, rồi theo `code`).
+- **Lỗi**: `400 VALIDATION_ERROR` (`kind`/`active` sai giá trị: `"Tham số không hợp lệ"`).
 
 #### 5.9.3 `GET /fee-categories/{id}`
 - **200 OK** – message `"Lấy thông tin khoản thu thành công"`, `data: FeeCategoryResponse` (có `inUse` = đã phát sinh công nợ). **Lỗi**: `404` (`"Không tìm thấy khoản thu"`).
@@ -840,11 +852,11 @@ Controller: `FeeCategoryController`, `FeeCalculationController`. Quyền: B, K.
 - **Body**: như 5.9.1.
 - Khi `inUse = true`, không được đổi `code`, `feeKind`, `calculationMethod`, `billingCycle`.
 - **200 OK** – message `"Cập nhật khoản thu thành công"`, `data: FeeCategoryResponse`.
-- **Lỗi**: `404`; `400`; `409 DUPLICATE`; `409 HAS_TRANSACTIONS` (`details.suggestedAction = "CREATE_NEW"`); `409 VERSION_CONFLICT` (sửa đồng thời).
+- **Lỗi**: `404`; `400` (hai dạng như 5.9.1); `409 DUPLICATE`; `409 HAS_TRANSACTIONS` (`details.suggestedAction = "CREATE_NEW"`). Khoản thu không có khóa lạc quan nên endpoint này không trả `VERSION_CONFLICT`.
 
 #### 5.9.5 `PATCH /fee-categories/{id}/status`
 - **Body**: `{ "active": false }` (bắt buộc). Ngừng sử dụng khoản thu thay cho xóa.
-- **200 OK** – message `"Cập nhật trạng thái khoản thu thành công"`. **Lỗi**: `404`.
+- **200 OK** – message `"Cập nhật trạng thái khoản thu thành công"`, `data: FeeCategoryResponse`. **Lỗi**: `404`; `400 VALIDATION_ERROR` (`errors.active = "Trạng thái active không được để trống"`).
 
 #### 5.9.6 `POST /fee-calculation/preview`
 - **Mục đích**: tính thử số tiền một khoản thu cho một hộ (US-13).
@@ -880,14 +892,15 @@ Controller: `BillingPeriodController`, `BillingGenerationController`.
 
 #### 5.10.2 `GET /billing-periods`
 - **Quyền**: B, K. **Query**: `year`, `status` (`OPEN`/`CLOSED`), `generated` (boolean), `page` (≥1), `size` (1–100).
-- **200 OK** – `data: PageResponse<BillingPeriodResponse>`, mới nhất trước (`startDate` giảm dần).
+- **200 OK** – message `"Lấy danh sách kỳ thu thành công"`, `data: PageResponse<BillingPeriodResponse>`, mới nhất trước (`startDate` giảm dần).
+- **Lỗi**: `400 VALIDATION_ERROR` (`errors.page` `"page phải lớn hơn hoặc bằng 1"`, `errors.size` `"size phải lớn hơn 0"` / `"size không được vượt quá 100"`; `status`/`generated`/`year` sai kiểu: `"Tham số không hợp lệ"`).
 
 #### 5.10.3 `GET /billing-periods/{id}`
-- **Quyền**: B, K. **200 OK** – `data: BillingPeriodDetailResponse` (thêm `generated`, `generatedBy`, `closedBy`, `summary { receivableCount, householdCount, totalDue }`). **Lỗi**: `404` (`"Không tìm thấy kỳ thu"`).
+- **Quyền**: B, K. **200 OK** – message `"Lấy chi tiết kỳ thu thành công"`, `data: BillingPeriodDetailResponse` (thêm `generated`, `generatedBy`, `closedBy`, `summary { receivableCount, householdCount, totalDue }`). **Lỗi**: `404` (`"Không tìm thấy kỳ thu"`).
 
 #### 5.10.4 `PUT /billing-periods/{id}`
 - **Quyền**: B, K. **Body**: như 5.10.1. Chỉ sửa khi kỳ chưa lập danh sách.
-- **200 OK** – message `"Cập nhật kỳ thu thành công"`. **Lỗi**: `404`, `400`, `409 ALREADY_GENERATED`, `409 DUPLICATE`, `422 PERIOD_OVERLAP`.
+- **200 OK** – message `"Cập nhật kỳ thu thành công"`, `data: BillingPeriodResponse`. **Lỗi**: `404`, `400`, `409 ALREADY_GENERATED`, `409 DUPLICATE`, `422 PERIOD_OVERLAP`.
 
 #### 5.10.5 `DELETE /billing-periods/{id}`
 - **Quyền**: B, K. Chỉ xóa khi chưa lập danh sách. **204 No Content**. **Lỗi**: `404`, `409 ALREADY_GENERATED`.
@@ -914,7 +927,8 @@ Controller: `BillingPeriodController`, `BillingGenerationController`.
 }
 ```
 
-- Sắp xếp: mã hộ, mã khoản thu, id. **Lỗi**: `404`.
+- Sắp xếp: mã hộ, mã khoản thu, id. **Lỗi**: `404`; `400 VALIDATION_ERROR` (`errors.page`, `errors.size`).
+- **Lỗi đã biết của code (chưa sửa)**: `ReceivableResponse.from()` (`dto/ReceivableResponse.java`) luôn gán `paidAmount = 0` và `outstanding = amountDue`, bỏ qua số đã thu thực tế (`Receivable.paidAmount`). Vì vậy ở endpoint này **`paidAmount` luôn bằng 0 và `outstanding` luôn bằng `amountDue`**, kể cả khi hộ đã nộp. Không dùng hai trường này để hiển thị tình trạng thu; dùng `GET /billing-periods/{id}/household-debts` hoặc `GET /households/{id}/debt-details`. Xem `API_CONTRACT_DIFF_REPORT.md` C-07.
 
 #### 5.10.8 `POST /billing-periods/{id}/generate`
 - **Mục đích**: lập danh sách khoản phải thu cho mọi hộ đang hoạt động.
@@ -1001,14 +1015,16 @@ Controller: `MeController`. Quyền: C. Hộ luôn được xác định từ t�
 
 #### 5.13.2 `GET /me/receivables/summary`
 - **200 OK** – message `"Lấy thông tin tóm tắt công nợ thành công"`, `data: MyReceivableSummaryResponse { householdCode, apartmentNo, totalCurrentPeriodDue, totalCurrentPeriodPaid, currentPeriodOutstanding, totalOverdueDebt, totalPayableAmount }`.
+- **Lỗi**: `422 RESIDENT_LINK_REQUIRED` (`"Tài khoản cư dân phải được liên kết với nhân khẩu"`).
 
 #### 5.13.3 `GET /me/payments`
 - **Query**: `year`, `page` (≥1), `size` (1–100).
 - **200 OK** – message `"Lấy lịch sử thanh toán thành công"`, `data: PageResponse<MyPaymentItemResponse>` (`{ receiptId, receiptCode, paymentDate, totalAmount, paymentMethod, note, collectorName, details: [{ feeName, amountPaid }] }`).
+- **Lỗi**: `422 RESIDENT_LINK_REQUIRED`; `400` (`errors.page`, `errors.size`).
 
 #### 5.13.4 `GET /me/payments/{id}`
 - **200 OK** – message `"Lấy chi tiết phiếu thu thành công"`, `data: PaymentReceiptDetailResponse`.
-- **Lỗi**: `404`; `403 FORBIDDEN` (`"Bạn không có quyền xem phiếu thu của hộ khác"`).
+- **Lỗi**: `404` (`"Không tìm thấy phiếu thu"`); `422 RESIDENT_LINK_REQUIRED`; `403 FORBIDDEN` khi phiếu thu thuộc hộ khác. Service ném `AccessDeniedException` của Spring Security với nội dung `"Bạn không có quyền xem phiếu thu của hộ khác"`, nhưng `GlobalExceptionHandler` không bắt lỗi này nên response 403 do `SecurityConfig` trả, với thông điệp chung `"Bạn không có quyền thực hiện thao tác này"` (suy ra từ cấu hình, chưa chạy thử). Client chỉ nên dựa vào `code = FORBIDDEN`.
 
 ### 5.14 Đợt vận động đóng góp (US-18)
 
@@ -1016,31 +1032,32 @@ Controller: `DonationCampaignController`, `MeController`.
 
 #### 5.14.1 `POST /donation-campaigns`
 - **Quyền**: B.
-- **Body** (`CreateDonationCampaignRequest`): `code` (bắt buộc, 2–30, `^[A-Za-z0-9_]+$`, duy nhất), `title` (bắt buộc, 3–200), `description` (tối đa 2000), `targetAmount` (≥ 0, tùy chọn), `startDate`, `endDate` (bắt buộc, `endDate ≥ startDate`).
+- **Body** (`CreateDonationCampaignRequest`): `code` (bắt buộc, 2–30, `^[A-Za-z0-9_]+$`, duy nhất; server tự chuyển thành chữ in hoa trước khi kiểm tra trùng và lưu), `title` (bắt buộc, 3–200), `description` (tối đa 2000), `targetAmount` (≥ 0, tùy chọn), `startDate`, `endDate` (bắt buộc, `endDate ≥ startDate`).
 - **201 Created** – message `"Tạo đợt vận động thành công"`, `data: DonationCampaignResponse { id, code, title, description, targetAmount, totalCollected, donorCount, startDate, endDate, status, createdAt }`.
 - **Lỗi**: `409 DUPLICATE` (`errors.code = "Mã đợt vận động đã tồn tại"`); `400` (`errors.endDate`).
 
 #### 5.14.2 `GET /donation-campaigns`
 - **Quyền**: B, K, C. **Query**: `status` (`OPEN`, `CLOSED`, `ALL`), `keyword`, `page` (≥1), `size` (1–100).
 - **200 OK** – message `"Lấy danh sách đợt vận động thành công"`, `data: PageResponse<DonationCampaignResponse>`.
+- **Lỗi**: `400 VALIDATION_ERROR` (`status` sai: message `"Trạng thái lọc không hợp lệ"`, `errors.status = "Trạng thái phải là OPEN, CLOSED hoặc ALL"`; `errors.page`, `errors.size`).
 
 #### 5.14.3 `GET /donation-campaigns/{id}`
-- **Quyền**: B, K, C. **200 OK** – `data: DonationCampaignDetailResponse` (thêm `completionRate`, `createdByName`). **Lỗi**: `404`.
+- **Quyền**: B, K, C. **200 OK** – message `"Lấy chi tiết đợt vận động thành công"`, `data: DonationCampaignDetailResponse` (thêm `completionRate`, `createdByName`). **Lỗi**: `404`.
 
 #### 5.14.4 `PUT /donation-campaigns/{id}`
 - **Quyền**: B. **Body** (`UpdateDonationCampaignRequest`): `title`, `description`, `targetAmount`, `startDate`, `endDate` (không đổi được `code`).
-- **200 OK** – message `"Cập nhật đợt vận động thành công"`. **Lỗi**: `404`, `400`.
+- **200 OK** – message `"Cập nhật đợt vận động thành công"`, `data: DonationCampaignResponse`. **Lỗi**: `404`, `400`.
 
 #### 5.14.5 `PATCH /donation-campaigns/{id}/status`
-- **Quyền**: B. **Body**: `{ "status": "CLOSED" }`.
-- **200 OK** – message `"Cập nhật trạng thái đợt vận động thành công"`. **Lỗi**: `404`.
+- **Quyền**: B. **Body**: `{ "status": "CLOSED" }` (bắt buộc, `OPEN` hoặc `CLOSED`).
+- **200 OK** – message `"Cập nhật trạng thái đợt vận động thành công"`, `data: DonationCampaignResponse`. **Lỗi**: `404`; `400` (`errors.status = "Trạng thái không được để trống"`).
 
 #### 5.14.6 `POST /donation-campaigns/{id}/donations`
 - **Mục đích**: ghi nhận một khoản đóng góp tự nguyện (tách biệt khỏi công nợ bắt buộc).
 - **Quyền**: B, K.
-- **Body** (`RecordDonationRequest`): `householdId` (tùy chọn; bỏ trống = người ngoài), `residentId` (tùy chọn, phải thuộc hộ), `donorName` (bắt buộc, tối đa 150), `amount` (bắt buộc, ≥ 1), `donationDate` (bắt buộc, không ở tương lai), `note` (tối đa 500).
+- **Body** (`RecordDonationRequest`): `householdId` (tùy chọn; bỏ trống = người ngoài), `residentId` (tùy chọn; chỉ được kiểm tra thuộc hộ khi có gửi kèm `householdId` – gửi `residentId` mà không có `householdId` thì bản ghi được lưu với `household = null`), `donorName` (bắt buộc, tối đa 150), `amount` (bắt buộc, ≥ 1), `donationDate` (bắt buộc, không ở tương lai), `note` (tối đa 500).
 - **201 Created** – message `"Ghi nhận đóng góp tự nguyện thành công"`, `data: DonationRecordResponse`.
-- **Lỗi**: `404` (đợt/hộ/nhân khẩu); `422 CAMPAIGN_CLOSED` (đợt `CLOSED` hoặc đã qua `endDate`); `400` (`donationDate`, `residentId`, `amount`).
+- **Lỗi**: `404` (đợt/hộ/nhân khẩu); `422 CAMPAIGN_CLOSED` (đợt `CLOSED` hoặc đã qua `endDate`; `details: { campaignId, status, endDate }`, trong đó `details.status` luôn là `"CLOSED"` kể cả khi đợt còn `OPEN` nhưng đã quá `endDate`); `400` (`donationDate`, `residentId` `"Nhân khẩu không thuộc hộ gia đình đã chọn"`, `amount`).
 
 #### 5.14.7 `GET /donation-campaigns/{id}/donations`
 - **Quyền**: B, K. **Query**: `householdId`, `keyword`, `page`, `size` (1–100).
@@ -1049,6 +1066,7 @@ Controller: `DonationCampaignController`, `MeController`.
 #### 5.14.8 `GET /me/donations`
 - **Quyền**: C. **Query**: `page`, `size` (1–100).
 - **200 OK** – message `"Lấy lịch sử đóng góp của hộ thành công"`, `data: PageResponse<MyDonationItemResponse>` (`{ id, campaignId, campaignTitle, amount, donationDate, note }`).
+- **Lỗi**: `422 RESIDENT_LINK_REQUIRED`; `400` (`errors.page`, `errors.size`).
 
 ### 5.15 Thông tin chuyển khoản và QR (US-21)
 
@@ -1071,6 +1089,7 @@ Controller: `MePaymentController`, `PaymentConfigController`.
 ```
 
 - **200 OK** khi đã đóng đủ – message `"Căn hộ đã hoàn thành đóng phí kỳ này, không còn khoản nợ cần thanh toán"`, `allPaid = true`, `outstandingAmount = 0`, `bankInfo = null`, `transferSyntax = null`.
+- Khi hộ chưa có kỳ thu nào (không truyền `billingPeriodId` và chưa phát sinh kỳ): cũng trả dạng "đã đóng đủ" ở trên, với `billingPeriodId`, `billingPeriodCode`, `billingPeriodName` = `null`.
 - Cú pháp chuyển khoản sinh từ `syntaxTemplate` với các biến `{APARTMENT_NO}`, `{HOUSEHOLD_CODE}`, `{PERIOD_CODE}`.
 - **Lỗi**: `403 FORBIDDEN`; `404` (kỳ thu không tồn tại; `"Ban quản trị chưa cấu hình tài khoản ngân hàng nhận chuyển khoản"`); `422 RESIDENT_LINK_REQUIRED`.
 
@@ -1084,6 +1103,7 @@ Controller: `MePaymentController`, `PaymentConfigController`.
 - **Body** (`UpdateBankPaymentConfigRequest`): `bankCode` (bắt buộc, tối đa 30, lưu in hoa), `bankName` (bắt buộc, tối đa 150), `accountNumber` (bắt buộc, tối đa 50, chỉ chữ/số không dấu), `accountHolder` (bắt buộc, tối đa 150), `qrImageUrl` (bắt buộc; URL `http(s)` hoặc ảnh `data:image/(png|jpeg|webp|gif);base64,...`, tối đa 1.000.000 ký tự).
 - Tạo mới nếu chưa có, ngược lại cập nhật cấu hình đang hiệu lực.
 - **200 OK** – message `"Cập nhật tài khoản ngân hàng thành công"`, `data: BankPaymentConfigResponse`.
+- **Lỗi**: `400 VALIDATION_ERROR` (thiếu/sai định dạng trường, `errors` theo tên trường; ví dụ `errors.qrImageUrl = "Ảnh mã QR quá lớn"`). Không có lỗi nghiệp vụ khác.
 
 ### 5.16 Thông báo (US-24, US-25, US-26, US-27)
 
@@ -1114,7 +1134,7 @@ Controller: `BillingNotificationController`, `NotificationController`, `MeNotifi
 | `title` | string | có | tối đa 200 |
 | `content` | string | có | tối đa 5000 |
 | `targetType` | `NotificationTargetType` | có | |
-| `householdIds` | long[] | với `SINGLE_HOUSEHOLD` (đúng 1) và `HOUSEHOLD_GROUP` (≥ 1) | hộ tồn tại, đang hoạt động |
+| `householdIds` | long[] | với `SINGLE_HOUSEHOLD` (đúng 1) và `HOUSEHOLD_GROUP` (≥ 1) | hộ phải tồn tại (id không tồn tại: `400`, `errors.householdIds = "Không tìm thấy hộ gia đình có ID: [...]"`). `SINGLE_HOUSEHOLD`: hộ `INACTIVE` trả `422 HOUSEHOLD_INACTIVE`. `HOUSEHOLD_GROUP`: hộ `INACTIVE` bị **bỏ qua không báo lỗi**; chỉ khi không còn hộ nào mới trả `422 NO_TARGET_HOUSEHOLDS` |
 | `floors` | int[] | với `BY_FLOOR` (≥ 1) | |
 
 ```json
@@ -1128,18 +1148,19 @@ Controller: `BillingNotificationController`, `NotificationController`, `MeNotifi
 ```
 
 - **201 Created** – message `"Đã gửi thông báo"`, `data: NotificationBatchResponse`.
-- **Lỗi**: `400 VALIDATION_ERROR` (`type`, `householdIds`, `floors`); `422 HOUSEHOLD_INACTIVE`; `422 NO_TARGET_HOUSEHOLDS`.
+- **Lỗi**: `400 VALIDATION_ERROR` (`type`, `householdIds`, `floors`); `422 HOUSEHOLD_INACTIVE` (chỉ `SINGLE_HOUSEHOLD`); `422 NO_TARGET_HOUSEHOLDS`.
 
 #### 5.16.4 `GET /notifications/batches`
-- **Quyền**: B, K. **Query**: `type`, `billingPeriodId`, `status` (`NotificationBatchStatus`), `page`, `size` (1–100).
-- **200 OK** – message `"Lấy danh sách thành công"`, `data: PageResponse<NotificationBatchSummaryResponse>`.
+- **Quyền**: B, K. **Query**: `type`, `billingPeriodId`, `status` (`NotificationBatchStatus`), `page` (≥1, mặc định 1), `size` (1–100, mặc định 20).
+- **200 OK** – message `"Lấy danh sách thành công"`, `data: PageResponse<NotificationBatchSummaryResponse>`, mới nhất trước (`createdAt` giảm dần, rồi `id` giảm dần).
+- **Lỗi**: `400 VALIDATION_ERROR` (`errors.page`, `errors.size`; `type`/`status` sai giá trị: `"Tham số không hợp lệ"`).
 
 #### 5.16.5 `GET /notifications/batches/{batchId}`
 - **Quyền**: B, K. **200 OK** – message `"Lấy chi tiết đợt gửi thành công"`, `data: NotificationBatchResponse`. **Lỗi**: `404` (`"Không tìm thấy đợt gửi thông báo"`).
 
 #### 5.16.6 `GET /notifications/batches/{batchId}/deliveries`
-- **Quyền**: B, K. **Query**: `deliveryStatus` (`SENT`/`FAILED`/`SKIPPED`), `keyword`, `page`, `size` (1–100).
-- **200 OK** – `data: PageResponse<NotificationDeliveryItemResponse>` (`{ id, householdId, householdCode, apartmentNo, deliveryStatus, failureReason, failureDetail, isRead, readAt, sentAt }`). **Lỗi**: `404`.
+- **Quyền**: B, K. **Query**: `deliveryStatus` (`SENT`/`FAILED`/`SKIPPED`), `keyword` (tìm theo mã hộ hoặc số căn hộ, không phân biệt hoa thường), `page`, `size` (1–100).
+- **200 OK** – message `"Lấy danh sách thành công"`, `data: PageResponse<NotificationDeliveryItemResponse>` (`{ id, householdId, householdCode, apartmentNo, deliveryStatus, failureReason, failureDetail, isRead, readAt, sentAt }`), sắp theo `id` tăng dần (tương đương theo mã hộ). **Lỗi**: `404` (`"Không tìm thấy đợt gửi thông báo"`); `400` (`errors.page`, `errors.size`).
 
 #### 5.16.7 `POST /notifications/batches/{batchId}/retry`
 - **Quyền**: B, K. Không body. Gửi lại cho các hộ `FAILED` của đợt.
@@ -1153,13 +1174,14 @@ Controller: `BillingNotificationController`, `NotificationController`, `MeNotifi
 - **Lỗi**: `422 RESIDENT_LINK_REQUIRED`.
 
 #### 5.16.9 `GET /me/notifications/{id}`
-- **Quyền**: C. **200 OK** – message `"Lấy chi tiết thông báo thành công"`. **Lỗi**: `404`; `403 FORBIDDEN` (thông báo của hộ khác).
+- **Quyền**: C. **200 OK** – message `"Lấy chi tiết thông báo thành công"`, `data: ResidentNotificationResponse`. **Lỗi**: `404` (`"Không tìm thấy thông báo"`; cũng trả `404` với thông báo của hộ mình nhưng ở trạng thái `FAILED`/`SKIPPED`); `403 FORBIDDEN` (`"Bạn không có quyền xem thông báo của hộ gia đình khác"`); `422 RESIDENT_LINK_REQUIRED`.
 
 #### 5.16.10 `PATCH /me/notifications/{id}/read`
-- **Quyền**: C. **200 OK** – message `"Đã đánh dấu thông báo là đã đọc"`, `data: ResidentNotificationResponse`. **Lỗi**: `404`, `403`.
+- **Quyền**: C. **200 OK** – message `"Đã đánh dấu thông báo là đã đọc"`, `data: ResidentNotificationResponse`. **Lỗi**: như 5.16.9 (`404`, `403`, `422 RESIDENT_LINK_REQUIRED`).
 
 #### 5.16.11 `PATCH /me/notifications/read-all`
 - **Quyền**: C. **200 OK** – message `"Đã đánh dấu tất cả thông báo là đã đọc"`, `data: { "updatedCount": 4 }`.
+- **Lỗi**: `422 RESIDENT_LINK_REQUIRED`.
 
 ### 5.17 Thu hộ điện, nước, internet, gửi xe (US-29)
 
@@ -1188,6 +1210,8 @@ Quy tắc cách nhập theo dịch vụ:
 }]
 ```
 
+- **Lỗi**: chỉ các lỗi chung `401`/`403` (không có lỗi nghiệp vụ riêng).
+
 #### 5.17.2 `PUT /utility-rates/{serviceType}`
 - **Mục đích**: tạo hoặc sửa cấu hình một dịch vụ thu hộ.
 - **Quyền**: chỉ B.
@@ -1201,12 +1225,12 @@ Quy tắc cách nhập theo dịch vụ:
 | `pricingModel` | `PricingModel` | khi `inputMode ≠ FIXED_AMOUNT` | `TIERED` chỉ với `METER_READING` |
 | `unitPrice` | decimal | khi `pricingModel = FLAT` | ≥ 0 |
 | `unitLabel` | string | không | tối đa 20 |
-| `vatRate` | decimal | không | 0–100 (%) |
-| `tiers[]` | `{ fromUnit, toUnit, unitPrice }` | khi `TIERED` | ít nhất một bậc, liên tục |
-| `isActive` | boolean | không | |
+| `vatRate` | decimal | không | 0–100 (%); mặc định `0` |
+| `tiers[]` | `{ fromUnit, toUnit, unitPrice }` | khi `TIERED` | ít nhất một bậc; bậc đầu `fromUnit = 0`; mỗi bậc sau bắt đầu đúng bằng `toUnit` của bậc trước; `toUnit > fromUnit` với mọi bậc trừ bậc cuối; bậc cuối `toUnit = null`; `unitPrice ≥ 0` |
+| `isActive` | boolean | không | mặc định `true` |
 
 - **200 OK** – message `"Đã lưu cấu hình thu hộ"`, `data`: cấu hình như 5.17.1.
-- **Lỗi**: `404` (`"Không tìm thấy danh mục phí"`); `400` (`feeCategoryId`, `inputMode`, `pricingModel`, `unitPrice`, `tiers`).
+- **Lỗi**: `404` (`"Không tìm thấy danh mục phí"`); `400` (`feeCategoryId`, `inputMode`, `pricingModel`, `unitPrice`, `tiers`; lỗi bậc giá theo khóa `tiers[i].fromUnit` (`"Bậc đầu tiên phải bắt đầu từ 0"`, `"Các bậc phải liên tục: bậc này phải bắt đầu từ <n>"`), `tiers[i].toUnit` (`"Giới hạn trên phải lớn hơn giới hạn dưới"`, `"Bậc cuối cùng không có giới hạn trên"`), `tiers[i].unitPrice` (`"Đơn giá bậc không hợp lệ"`)).
 
 #### 5.17.3 `GET /billing-periods/{id}/utility-charges`
 - **Quyền**: B, K.
@@ -1245,13 +1269,14 @@ Quy tắc cách nhập theo dịch vụ:
 | `items` | array | có | 1–500 phần tử, không trùng hộ |
 | `items[].householdId` | long | có | hộ tồn tại, đang hoạt động |
 | `items[].amount` | number | với `FIXED_AMOUNT` | số tiền |
-| `items[].previousIndex`, `items[].currentIndex` | number | với `METER_READING` | `currentIndex ≥ previousIndex`; lần đầu phải có chỉ số cũ |
+| `items[].currentIndex` | number | với `METER_READING` | `currentIndex ≥ previousIndex` |
+| `items[].previousIndex` | number | với `METER_READING` khi hộ nhập lần đầu | bỏ trống thì server lấy chỉ số mới của kỳ trước (`suggestedPreviousIndex`); hộ chưa có kỳ trước mà bỏ trống: `"Hộ nhập chỉ số lần đầu, vui lòng nhập chỉ số cũ"` |
 | `items[].quantity` | integer | với `QUANTITY` | số xe |
 | `items[].providerReference` | string | không | tối đa 100 (số thông báo của nhà cung cấp) |
-| `items[].note` | string | không | tối đa 500 |
-| `items[].expectedVersion` | long | khi sửa bản ghi đã có | khóa lạc quan |
+| `items[].note` | string | **bắt buộc** khi `previousIndex` gửi lên khác `suggestedPreviousIndex`; còn lại không | tối đa 500; thiếu thì lỗi `errors["items[i].note"] = "Chỉ số cũ khác chỉ số kỳ trước (<n>), vui lòng ghi chú lý do"` |
+| `items[].expectedVersion` | long | khi sửa bản ghi đã có | khóa lạc quan; thiếu thì `errors["items[i].expectedVersion"]` |
 
-- Thành tiền = tiền trước thuế (theo đơn giá phẳng hoặc bậc thang) + VAT.
+- Thành tiền: `FIXED_AMOUNT` = `amount` (làm tròn về đồng), **không cộng VAT** (`vatAmount = 0`); `METER_READING` và `QUANTITY` = tiền trước thuế (đơn giá phẳng hoặc bậc thang) + VAT theo `vatRate`.
 - **200 OK** – message `"Đã lưu <n> khoản thu hộ và cập nhật phần thu của hộ trong kỳ <billingPeriodCode>"`, `data: { billingPeriodId, billingPeriodCode, serviceType, savedCount, items: [{ chargeId, householdId, householdCode, amount, receivableId, receivableAction, version }] }`.
 - **Lỗi**: `400 VALIDATION_ERROR` (lỗi theo từng dòng, ví dụ `errors["items[0].currentIndex"]`); `404`; `422 HOUSEHOLD_INACTIVE`; `422 PERIOD_NOT_OPEN`; `422 PERIOD_CLOSED`; `422 UTILITY_RATE_NOT_CONFIGURED`; `409 VERSION_CONFLICT` (`details: { chargeId, currentVersion, expectedVersion }`); `409 UTILITY_CHARGE_LOCKED`.
 
@@ -1262,18 +1287,20 @@ Quy tắc cách nhập theo dịch vụ:
 #### 5.17.6 `GET /billing-periods/{id}/utility-charges/import-template`
 - **Quyền**: B, K. **Query**: `serviceType` (bắt buộc).
 - **200 OK** – file XLSX `MauNhap_<serviceType>_<mã kỳ>.xlsx`, cột: `householdCode`, `apartmentNo`, `headFullName`, cột nhập liệu (`amount` | `previousIndex`, `currentIndex` | `quantity`), `providerReference`, `note`; điền sẵn danh sách hộ.
-- **Lỗi**: `400` (`errors.serviceType`); `422 UTILITY_RATE_NOT_CONFIGURED`.
+- **Lỗi**: `404` (`"Không tìm thấy kỳ thu"`); `400` (`errors.serviceType`); `422 UTILITY_RATE_NOT_CONFIGURED`.
 
 #### 5.17.7 `POST /billing-periods/{id}/utility-charges/import`
 - **Quyền**: B, K. **Content-Type**: `multipart/form-data`.
 - **Tham số**: part `file` (bắt buộc, `.xlsx`, tối đa 5 MB); query `serviceType` (bắt buộc), `dryRun` (mặc định `false`: `true` chỉ kiểm tra).
 - Dòng hợp lệ được lưu, dòng lỗi được báo lại (không phải "tất cả hoặc không").
-- **200 OK** – message `"Import hoàn tất: <x> dòng thành công, <y> dòng lỗi"` (hoặc `"Kiểm tra file hoàn tất: ..."`), `data: { dryRun, serviceType, totalRows, successCount, failedCount, errors: [{ rowNumber, householdCode, field, message }] }`.
-- **Lỗi**: `400 VALIDATION_ERROR` với `errors.file` (`"Vui lòng chọn file Excel (.xlsx)"`, `"Chỉ hỗ trợ file Excel định dạng .xlsx"`, `"Dung lượng file tối đa 5 MB"`, `"File thiếu cột ..."`, `"Không đọc được file Excel, vui lòng dùng file mẫu của hệ thống"`); `422 UTILITY_RATE_NOT_CONFIGURED`; `422 PERIOD_NOT_OPEN`/`PERIOD_CLOSED`.
+- Import **không** kiểm tra khóa lạc quan (`expectedVersion`): dòng của hộ đã có số liệu sẽ ghi đè bản ghi hiện có (nếu khoản phải thu tương ứng đã có thanh toán và số tiền mới khác số cũ thì dòng đó được đưa vào `errors` của kết quả với thông điệp của lỗi khóa thu hộ và `field = null`; khi `dryRun = true` bước này không chạy nên không phát hiện).
+- **200 OK** – message `"Import hoàn tất: <x> dòng thành công, <y> dòng lỗi"` (hoặc `"Kiểm tra file hoàn tất: ..."`), `data: { dryRun, serviceType, totalRows, successCount, failedCount, errors: [{ rowNumber, householdCode, field, message }] }`. Với lỗi nghiệp vụ của dòng (ví dụ khoản đã có thanh toán), `field = null`.
+- **Lỗi**: `404` (`"Không tìm thấy kỳ thu"`); `400 VALIDATION_ERROR` với `errors.file` (`"Vui lòng chọn file Excel (.xlsx)"`, `"Chỉ hỗ trợ file Excel định dạng .xlsx"`, `"File không có dòng tiêu đề"`, `"File thiếu cột ..."`, `"Không đọc được file Excel, vui lòng dùng file mẫu của hệ thống"`); file vượt `spring.servlet.multipart.max-file-size` (5MB) bị Spring chặn trước khi vào service: message `"File tải lên vượt quá dung lượng cho phép"`, `errors.file = "Dung lượng file tối đa 5MB"` (thông điệp `"Dung lượng file tối đa 5 MB"` trong service thực tế khó xảy ra); `422 UTILITY_RATE_NOT_CONFIGURED`; `422 PERIOD_NOT_OPEN`/`PERIOD_CLOSED`.
 
 #### 5.17.8 `GET /billing-periods/{id}/utility-charges/summary`
 - **Quyền**: B, K.
-- **200 OK** – message `"Lấy tổng hợp thu hộ thành công"`, `data: { billingPeriodId, billingPeriodCode, billingPeriodStatus, totalActiveHouseholds, services: [{ serviceType, providerName, enteredCount, notEnteredCount, totalAmount, totalPaid, totalOutstanding }] }`.
+- **200 OK** – message `"Lấy tổng hợp thu hộ thành công"`, `data: { billingPeriodId, billingPeriodCode, billingPeriodStatus, totalActiveHouseholds, services: [{ serviceType, providerName, enteredCount, notEnteredCount, totalAmount, totalPaid, totalOutstanding }] }`. `services` chỉ gồm dịch vụ đang bật (`isActive = true`); số liệu chỉ tính hộ `ACTIVE`.
+- **Lỗi**: `404` (`"Không tìm thấy kỳ thu"`).
 
 ### 5.18 Góp ý và đánh giá dịch vụ (US-33)
 
@@ -1312,7 +1339,7 @@ Phía cư dân chỉ thấy phản hồi công khai và tên người phản h�
 | `feedbackType` | `FeedbackType` | có | |
 | `category` | `ServiceCategory` | có | |
 | `rating` | int | khi `SERVICE_RATING` | 1–5 |
-| `title` | string | không | tối đa 200 |
+| `title` | string | không | tối đa 200; bỏ trống thì server lấy 80 ký tự đầu của `content` (đã trim) làm tiêu đề |
 | `content` | string | có | tối đa 5000 |
 | `attachmentUrls` | string[] | không | tối đa 5 URL `http(s)`, mỗi URL ≤ 500 ký tự |
 
@@ -1322,7 +1349,8 @@ Phía cư dân chỉ thấy phản hồi công khai và tên người phản h�
 
 #### 5.18.2 `GET /me/feedbacks`
 - **Quyền**: C. **Query**: `status`, `feedbackType`, `category`, `page`, `size`.
-- **200 OK** – message `"Lấy danh sách góp ý của bạn thành công"`, `data: PageResponse` mỗi phần tử `{ id, code, feedbackType, category, rating, title, status, responseCount, hasUnreadResponse, createdAt }`, mới nhất trước.
+- **200 OK** – message `"Lấy danh sách góp ý của bạn thành công"`, `data: PageResponse` mỗi phần tử `{ id, code, feedbackType, category, rating, title, status, responseCount, hasUnreadResponse, createdAt }`, mới nhất trước. `page/size` sai được tự chuẩn hóa (mục 1.4).
+- **Lỗi**: `400 VALIDATION_ERROR` (`status`/`feedbackType`/`category` sai giá trị: `"Tham số không hợp lệ"`).
 
 #### 5.18.3 `GET /me/feedbacks/{id}`
 - **Quyền**: C. Mở góp ý của mình, đồng thời đánh dấu đã đọc các phản hồi.
@@ -1331,16 +1359,16 @@ Phía cư dân chỉ thấy phản hồi công khai và tên người phản h�
 #### 5.18.4 `GET /feedbacks`
 - **Quyền**: B.
 - **Query**: `status`, `feedbackType`, `category`, `senderRole` (`RESIDENT`/`BQT`/`ACCOUNTANT`), `rating` (đúng bằng), `maxRating` (≤), `fromDate`, `toDate`, `keyword` (mã, tiêu đề, nội dung, người gửi, mã hộ, số căn hộ), `page`, `size`.
-- **200 OK** – message `"Lấy danh sách góp ý thành công"`, `data: PageResponse` mỗi phần tử `{ id, code, feedbackType, category, rating, title, contentPreview (120 ký tự), sender, status, responseCount, createdAt }`.
+- **200 OK** – message `"Lấy danh sách góp ý thành công"`, `data: PageResponse` mỗi phần tử `{ id, code, feedbackType, category, rating, title, contentPreview, sender, status, responseCount, createdAt }`; `contentPreview` = 120 ký tự đầu của nội dung, nội dung dài hơn thì thêm `"..."` (tối đa 123 ký tự).
 - **Lỗi**: `400` (`errors.fromDate = "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc"`).
 
 #### 5.18.5 `GET /feedbacks/statistics`
-- **Quyền**: B. **Query**: `fromDate`, `toDate` (khoảng tối đa 366 ngày).
+- **Quyền**: B. **Query**: `fromDate`, `toDate` (khoảng tối đa 366 ngày). Mặc định `toDate` = hôm nay, `fromDate` = `toDate` − 29 ngày (30 ngày gần nhất).
 - **200 OK** – message `"Lấy thống kê góp ý thành công"`, `data: { fromDate, toDate, totalFeedbacks, ratedCount, averageRating, ratingDistribution: { "1": n, ..., "5": n }, byStatus: { NEW: n, ... }, byType: { SUGGESTION: n, ... }, byCategory: [{ category, count, ratedCount, averageRating }], averageResolutionHours }`.
-- **Lỗi**: `400` (`fromDate`, `toDate`).
+- **Lỗi**: `400` (`errors.fromDate = "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc"`; `errors.toDate = "Khoảng thời gian tối đa 366 ngày"`).
 
 #### 5.18.6 `GET /feedbacks/{id}`
-- **Quyền**: B. **200 OK** – `data: FeedbackDetail` (có ghi chú nội bộ). **Lỗi**: `404`.
+- **Quyền**: B. **200 OK** – message `"Lấy chi tiết góp ý thành công"`, `data: FeedbackDetail` (có ghi chú nội bộ). **Lỗi**: `404`.
 
 #### 5.18.7 `POST /feedbacks/{id}/responses`
 - **Quyền**: B.
@@ -1367,7 +1395,7 @@ Controller: `DashboardController`. Quyền: B, K.
   "asOfDate": "2026-12-18",
   "scope": { "type": "PERIOD", "label": "Kỳ thu tháng 12/2026", "fromDate": "2026-12-01", "toDate": "2026-12-31", "billingPeriods": [{ "id": 5, "code": "KY_2026_12", "name": "Kỳ thu tháng 12/2026", "dueDate": "2026-12-10", "status": "OPEN" }] },
   "hasData": true,
-  "kpi": { "totalHouseholds": 100, "paidHouseholdsCount": 60, "partiallyPaidHouseholdsCount": 10, "unpaidHouseholdsCount": 30, "overdueHouseholdsCount": 25, "totalAmountDue": 85000000, "totalAmountPaid": 60000000, "totalOutstandingAmount": 25000000, "completionRate": 70.59, "householdCompletionRate": 60.0, "receivableCount": 200 },
+  "kpi": { "totalHouseholds": 100, "paidHouseholdsCount": 60, "partiallyPaidHouseholdsCount": 10, "unpaidHouseholdsCount": 30, "overdueHouseholdsCount": 25, "totalAmountDue": 85000000, "totalAmountPaid": 60000000, "totalOutstandingAmount": 25000000, "completionRate": 70.59, "householdCompletionRate": 60.0 },
   "comparisonWithPrevious": { "label": "Kỳ thu tháng 11/2026", "completionRate": 80.0, "completionRateChange": -9.41 },
   "byFeeCategory": [{ "feeCategoryId": 2, "feeCategoryName": "Phí quản lý", "isCollectionOnBehalf": false, "totalDue": 52850000, "totalPaid": 40000000, "outstanding": 12850000, "completionRate": 75.69 }],
   "collectionsThisMonth": { "month": "2026-12", "totalCollected": 60000000, "receiptCount": 70, "byPaymentMethod": [{ "paymentMethod": "CASH", "amount": 60000000, "receiptCount": 70 }] },
@@ -1376,17 +1404,19 @@ Controller: `DashboardController`. Quyền: B, K.
 ```
 
 - `scope.type` = `PERIOD`, `MONTH` hoặc `YEAR`. `debtAging.buckets` luôn có đủ 5 nhóm: `NOT_DUE`, `DAYS_1_30`, `DAYS_31_60`, `DAYS_61_90`, `OVER_90`.
+- `kpi` **không** có `receivableCount` (server dùng nội bộ để tính `hasData` rồi bỏ đi).
+- `comparisonWithPrevious` là `null` khi `hasData = false`, khi không có phạm vi liền trước, hoặc phạm vi liền trước không có khoản phải thu.
 - **Lỗi**: `400` (`"Phạm vi thống kê không hợp lệ"`: `errors.year` `"Chỉ chọn một trong hai: kỳ thu hoặc tháng/năm"`, `"Vui lòng chọn năm khi thống kê theo tháng"`, `"Năm không hợp lệ"` (2000–2100); `errors.month`); `404` (kỳ thu).
 
 #### 5.19.2 `GET /dashboard/fee-statistics`
-- **Query**: `granularity` (bắt buộc, `MONTH` hoặc `YEAR`; thiếu → `400` với `errors.granularity` = `"Vui lòng chọn thống kê theo tháng hoặc năm"`), `year` (khi `MONTH`, mặc định năm hiện tại), `fromYear`, `toYear` (khi `YEAR`, tối đa 10 năm).
+- **Query**: `granularity` (bắt buộc, `MONTH` hoặc `YEAR`; thiếu → `400` với `errors.granularity` = `"Vui lòng chọn thống kê theo tháng hoặc năm"`), `year` (khi `MONTH`, mặc định năm hiện tại), `fromYear`, `toYear` (khi `YEAR`, tối đa 10 năm; mặc định `toYear` = năm hiện tại, `fromYear` = `toYear` − 4, tức 5 năm gần nhất).
 - **200 OK** – message `"Lấy thống kê thu phí theo tháng thành công"` / `"... theo năm thành công"`, `data: { granularity, asOfDate, items: [{ label, year, month, periodCount, totalAmountDue, totalAmountPaid, totalOutstandingAmount, completionRate }], totals: { totalAmountDue, totalAmountPaid, totalOutstandingAmount, completionRate } }` (`month` chỉ có khi `MONTH`). Theo tháng luôn trả đủ 12 điểm (tháng không có dữ liệu = 0).
-- **Lỗi**: `400` (`granularity`, `year`, `fromYear`, `toYear`).
+- **Lỗi**: `400` (`granularity`; `year` `"Năm không hợp lệ"` (2000–2100); khi `YEAR`: message `"Khoảng năm không hợp lệ"`, `errors.fromYear` `"Năm bắt đầu phải nhỏ hơn hoặc bằng năm kết thúc"` / `"Năm không hợp lệ"`, `errors.toYear` `"Khoảng thống kê tối đa 10 năm"`).
 
 #### 5.19.3 `GET /dashboard/top-debtors`
 - **Query**: `limit` (1–50, mặc định 10).
-- **200 OK** – message `"Lấy danh sách hộ nợ nhiều nhất thành công"`, `data: [{ householdId, householdCode, apartmentNo, headFullName, phone, totalOutstanding, overduePeriodsCount, oldestDueDate }]`.
-- **Lỗi**: `400` (`errors.limit`).
+- **200 OK** – message `"Lấy danh sách hộ nợ nhiều nhất thành công"`, `data: [{ householdId, householdCode, apartmentNo, headFullName, phone, totalOutstanding, overduePeriodsCount, oldestDueDate, maxOverdueDays }]` (`maxOverdueDays` = số ngày từ `oldestDueDate` đến hôm nay, tối thiểu 0), nợ nhiều nhất trước.
+- **Lỗi**: `400` (`errors.limit = "Số lượng phải từ 1 đến 50"`).
 
 ### 5.20 Báo cáo thu phí (US-35)
 
@@ -1406,14 +1436,14 @@ Tham số chung:
 
 | `reportType` | Nội dung `rows` | `summary` chính |
 | --- | --- | --- |
-| `FEE_SUMMARY` | mỗi khoản thu: `feeCategoryId, feeCategoryName, feeKind, householdCount, totalDue, totalPaid, outstanding, completionRate` | tổng phải thu/đã thu, danh sách kỳ, `byMonth` |
+| `FEE_SUMMARY` | mỗi khoản thu: `feeCategoryId, feeCategoryName, feeKind, householdCount, totalDue, totalPaid, outstanding, completionRate` (khoản `VOLUNTARY` chỉ có `totalPaid`; `totalDue`, `outstanding`, `completionRate` = `null` và không cộng vào tổng) | `billingPeriods[{ id, code, name }]`, `totalHouseholds`, tổng phải thu/đã thu (`byMonth` nằm ở `data.byMonth`, **không** trong `summary`) |
 | `HOUSEHOLD_DETAIL` | mỗi hộ: `householdId, householdCode, apartmentNo, floor, headFullName, phone, totalDue, totalPaid, outstanding, status, isOverdue, lastPaymentDate, items[]` | số hộ đã nộp/nộp một phần/chưa nộp |
 | `RECEIPT_LIST` | mỗi phiếu thu: `receiptId, receiptCode, paymentDate, householdCode, apartmentNo, payerHeadName, totalAmount, paymentMethod, collectorName, note` | `totalCollected`, `receiptCount`, `byPaymentMethod` |
-| `DEBT_LIST` | mỗi hộ nợ: dư nợ theo kỳ (`periods`) và nhóm tuổi nợ | `debtorHouseholdsCount`, `totalOutstanding`, `buckets` |
+| `DEBT_LIST` | mỗi hộ nợ: `householdId, householdCode, apartmentNo, floor, headFullName, phone, totalOutstanding, overduePeriodsCount, oldestDueDate, maxOverdueDays, periods[{ billingPeriodCode, outstanding }]` | `asOfDate`, `debtorHouseholdsCount`, `totalOutstanding`, `buckets` |
 
 #### 5.20.1 `GET /reports/fee-collection`
 - **Query**: tham số chung + `page`, `size` (phân trang `rows`).
-- **200 OK** – message `"Lập báo cáo thu phí thành công"` (hoặc `"Không có dữ liệu thu phí trong khoảng thời gian đã chọn"`), `data: { reportType, title, generatedAt, generatedBy, filters, summary, reconciliation: { ..., matched: true }, rows: PageResponse }`.
+- **200 OK** – message `"Lập báo cáo thu phí thành công"` (hoặc `"Không có dữ liệu thu phí trong khoảng thời gian đã chọn"`), `data: { reportType, title, generatedAt, generatedBy, filters, summary, byMonth, reconciliation: { ..., matched: true }, empty, rows: PageResponse }` (`byMonth: [{ label: "12/2026", totalAmountDue, totalAmountPaid, ... }]` chỉ có với `FEE_SUMMARY`; `empty = true` khi không có dòng nào).
 - Mỗi báo cáo tự đối soát với giao dịch gốc (`reconciliation`); lệch số liệu trả `500 REPORT_RECONCILIATION_FAILED`.
 - **Lỗi**: `400 VALIDATION_ERROR` (`"Vui lòng chọn khoảng thời gian báo cáo"`, `"Khoảng thời gian không hợp lệ, vui lòng chọn lại"`; `errors.fromDate`, `toDate`, `asOfDate`, `paymentStatus`, `paymentMethod`); `500 REPORT_RECONCILIATION_FAILED`.
 
@@ -1440,11 +1470,12 @@ Controller: `DonationStatisticsController`, `DonationHandoverController`. Một 
   "canExportHandover": true, "canExportDraft": true, "warning": null,
   "byFloor": [{ "floor": 1, "totalHouseholds": 10, "donatedHouseholds": 9, "amount": 9000000 }],
   "byDate": [{ "date": "2026-10-05", "donationCount": 12, "amount": 6000000 }],
-  "topDonors": [{ "donorName": "Nguyễn Văn An", "householdCode": "H001", "apartmentNo": "A101", "totalAmount": 5000000 }]
+  "topDonors": [{ "donorName": "Nguyễn Văn An", "householdCode": "H001", "apartmentNo": "A101", "totalAmount": 5000000, "donationCount": 2 }]
 }
 ```
 
 - `warning` có nội dung khi đợt đã có tiền nhưng chưa kết thúc; `canExportHandover = ended && totalCollected > 0`.
+- Khoản của người đóng góp bên ngoài (không gắn hộ) được gom vào một dòng `byFloor` riêng có `floor: null` (`totalHouseholds = 0`, `donatedHouseholds = 0`), để tổng `byFloor[].amount` bằng `totalCollected`. Khi đó `topDonors[].householdCode`/`apartmentNo` cũng là `null`.
 - **Lỗi**: `404`; `400` (`errors.topLimit`).
 
 #### 5.21.2 `GET /donation-campaigns/{id}/statistics/export`
@@ -1454,7 +1485,7 @@ Controller: `DonationStatisticsController`, `DonationHandoverController`. Một 
 #### 5.21.3 `GET /donation-campaigns/{id}/handover-draft/export`
 - **Quyền**: chỉ B. **Query**: `format` (bắt buộc, `PDF` hoặc `DOCX`).
 - **200 OK** – file biên bản **nháp**, header `X-Document-Status: DRAFT` (dùng được cả khi đợt chưa kết thúc).
-- **Lỗi**: `404`; `400`; `422 NO_DONATIONS`.
+- **Lỗi**: `404`; `400` (`errors.format`); `422 NO_DONATIONS`; `422 REPORT_TOO_LARGE` (phụ lục liệt kê từng khoản đóng góp, vượt giới hạn dòng xuất file).
 
 #### 5.21.4 `POST /donation-campaigns/{id}/handovers`
 - **Mục đích**: lập biên bản giao nhận tiền ủng hộ chính thức.
@@ -1470,7 +1501,7 @@ Controller: `DonationStatisticsController`, `DonationHandoverController`. Một 
 | `receiverOrganization` | string | có | tối đa 255 |
 | `receiverRepresentative`, `receiverPosition` | string | có | tối đa 150 / 100 |
 | `receiverPhone` | string | không | tối đa 20 |
-| `witnesses[]` | `{ fullName, position }` | không | tối đa 5 người |
+| `witnesses[]` | `{ fullName, position }` | không | tối đa 5 người; mỗi người: `fullName` bắt buộc, tối đa 150 (`"Vui lòng nhập họ tên người chứng kiến"`), `position` bắt buộc, tối đa 100 (`"Vui lòng nhập chức vụ người chứng kiến"`); lỗi trả theo khóa dạng `witnesses[0].fullName` |
 | `note` | string | không | tối đa 500 |
 
 - **201 Created** – message `"Lập biên bản giao nhận thành công"`, `data: Handover` (xem 5.21.6).
@@ -1494,7 +1525,7 @@ Controller: `DonationStatisticsController`, `DonationHandoverController`. Một 
 #### 5.21.8 `GET /donation-handovers/{handoverId}/export`
 - **Quyền**: B, K. **Query**: `format` (bắt buộc, `PDF` hoặc `DOCX`).
 - **200 OK** – file biên bản, header `X-Document-Status: OFFICIAL`; biên bản đã hủy có watermark "ĐÃ HỦY".
-- **Lỗi**: `404`; `400` (`errors.format`).
+- **Lỗi**: `404`; `400` (`errors.format`); `422 REPORT_TOO_LARGE`.
 
 ### 5.22 Báo cáo dân cư cho cơ quan chức năng (US-37)
 
@@ -1522,34 +1553,34 @@ Khuôn response xem báo cáo: `data: { reportTitle, asOfDate, detailLevel, ...,
 
 #### 5.22.2 `GET /authority/reports/residence`
 - **Mục đích**: số người cư trú và tình trạng cư trú theo hộ hoặc theo tầng.
-- **Query**: phạm vi chung + `groupBy` (`HOUSEHOLD` mặc định, `FLOOR`), `residencyStatus` (lọc trạng thái), `page`, `size`.
+- **Query**: phạm vi chung + `groupBy` (`HOUSEHOLD` mặc định, `FLOOR`), `residencyStatus` (lọc trạng thái, không phân biệt hoa thường: `RESIDING`, `TEMPORARY_RESIDENCE`, `TEMPORARILY_ABSENT`, `ALL` hoặc bỏ trống = tất cả; chấp nhận thêm bí danh `TEMPORARY_RESIDENT` = `TEMPORARY_RESIDENCE`; giá trị khác → `400` với `errors.residencyStatus = "Tình trạng cư trú không hợp lệ"`), `page`, `size`.
 - **200 OK** – message `"Lấy báo cáo cư trú thành công"` (hoặc `"Không có dữ liệu cư trú"`), `data: { reportTitle, asOfDate, groupBy, detailLevel, summary: { totalHouseholds, totalResidents, byResidencyStatus }, accessLogId, rows }`. Dạng dòng:
   - `SUMMARY` + `HOUSEHOLD`: `{ householdId, householdCode, apartmentNo, floor, totalResidents, residingCount, temporaryResidentCount, temporarilyAbsentCount }`.
   - `SUMMARY` + `FLOOR`: `{ floor, householdCount, totalResidents, residingCount, temporaryResidentCount, temporarilyAbsentCount }`.
   - `PERSONAL`: mỗi người một dòng `{ residentId, householdCode, apartmentNo, floor, fullName, dateOfBirth, gender, identityNumber, relationshipToHead, isHead, residencyStatus, statusFrom, statusUntil, moveInDate }`.
-- **Lỗi**: `400` (`asOfDate`, `purpose`, `requestReference`, `residencyStatus`); `404` (hộ/tầng không có dữ liệu).
+- **Lỗi**: `400` (`asOfDate` `"Ngày báo cáo không được ở tương lai"`; `purpose` `"Vui lòng nhập mục đích sử dụng dữ liệu"` / `"Mục đích sử dụng dữ liệu phải từ 5 đến 255 ký tự"`; `requestReference` `"Vui lòng nhập số văn bản yêu cầu của cơ quan có thẩm quyền"` / `"Số văn bản yêu cầu tối đa 100 ký tự"`; `residencyStatus`); `404` (`"Không có dữ liệu cư trú cho hộ/tầng đã chọn"` khi `householdId` không tồn tại hoặc `floor` không có hộ nào).
 
 #### 5.22.3 `GET /authority/reports/residence/export`
-- **Query**: như 5.22.2 (không có `page/size`) + `format` (bắt buộc, `XLSX` hoặc `PDF`). **200 OK** – file. **Lỗi**: như 5.22.2; `422 REPORT_TOO_LARGE`.
+- **Query**: như 5.22.2 (không có `page/size`) + `format` (bắt buộc, `XLSX` hoặc `PDF`). **200 OK** – file. **Lỗi**: như 5.22.2; `400` (`errors.format = "Định dạng xuất phải là XLSX hoặc PDF"`); `422 REPORT_TOO_LARGE`.
 
 #### 5.22.4 `GET /authority/reports/movements`
 - **Query**: `fromDate`, `toDate` (bắt buộc, ≤ 366 ngày), `movementType`, `householdId`, `floor`, `detailLevel`, `purpose`, `requestReference`, `page`, `size`.
-- **200 OK** – `data: { reportTitle, fromDate, toDate, detailLevel, summary: { totalMovements, byMovementType }, accessLogId, rows }`. Dạng dòng:
+- **200 OK** – message `"Lấy báo cáo biến động nhân khẩu thành công"` (hoặc `"Không có biến động nhân khẩu trong khoảng thời gian đã chọn"`), `data: { reportTitle, fromDate, toDate, detailLevel, summary: { totalMovements, byMovementType }, accessLogId, rows }`. Dạng dòng:
   - `SUMMARY`: gom theo tháng và tầng `{ month: "12/2026", floor, moveInCount, moveOutCount, temporaryResidenceCount, temporaryAbsenceCount, otherCount }`.
   - `PERSONAL`: mỗi biến động `{ movementId, movementType, effectiveDate, startDate, endDate, resident: { id, fullName, dateOfBirth, gender, identityNumber }, household: { householdCode, apartmentNo, floor }, note, recordedAt }`.
-- **Lỗi**: `400` (`fromDate`, `toDate`, `movementType`, `purpose`, `requestReference`).
+- **Lỗi**: `400` (`fromDate` `"Vui lòng chọn ngày bắt đầu"` / `"Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc"`; `toDate` `"Vui lòng chọn ngày kết thúc"` / `"Khoảng thời gian tối đa 366 ngày"`; `movementType` `"Loại biến động không hợp lệ"`; `purpose`, `requestReference` như 5.22.2); `404` (`"Không có dữ liệu cư trú cho hộ/tầng đã chọn"` khi `householdId` không tồn tại hoặc `floor` không có hộ nào).
 
 #### 5.22.5 `GET /authority/reports/movements/export`
-- **Query**: như 5.22.4 + `format` (`XLSX`/`PDF`). **200 OK** – file.
+- **Query**: như 5.22.4 (không có `page/size`) + `format` (bắt buộc, `XLSX`/`PDF`). **200 OK** – file. **Lỗi**: như 5.22.4; `400` (`errors.format = "Định dạng xuất phải là XLSX hoặc PDF"`); `422 REPORT_TOO_LARGE`.
 
 #### 5.22.6 `GET /authority/reports/fire-safety`
 - **Mục đích**: báo cáo phục vụ PCCC theo tầng (số người thực tế, người cao tuổi, trẻ em).
 - **Query**: phạm vi chung + `elderlyAgeFrom` (1–150, mặc định 60), `childAgeUnder` (1–18, mặc định 6), `page`, `size`.
-- **200 OK** – `data: { reportTitle, asOfDate, detailLevel, summary: { totalFloors, occupiedApartments, totalRegistered, totalPresent, elderlyCount, childrenCount, byFloor: [{ floor, registeredCount, presentCount, temporarilyAbsentCount, elderlyCount, childrenCount }] }, accessLogId, rows }`. Mỗi dòng là một căn hộ `{ floor, apartmentNo, householdCode, registeredCount, presentCount, temporarilyAbsentCount, elderlyCount, childrenCount }`; khi `PERSONAL` thêm `headFullName`, `contactPhone`.
-- **Lỗi**: `400` (`elderlyAgeFrom`, `childAgeUnder`, ...).
+- **200 OK** – message `"Lấy báo cáo phục vụ PCCC thành công"` (hoặc `"Không có dữ liệu cư trú"`), `data: { reportTitle, asOfDate, detailLevel, summary: { totalFloors, occupiedApartments, totalRegistered, totalPresent, elderlyCount, childrenCount, byFloor: [{ floor, occupiedApartments, presentCount, elderlyCount, childrenCount }] }, accessLogId, rows }`. Mỗi dòng là một căn hộ `{ floor, apartmentNo, householdCode, registeredCount, presentCount, temporarilyAbsentCount, elderlyCount, childrenCount }`; khi `PERSONAL` thêm `headFullName`, `contactPhone`.
+- **Lỗi**: `400` (`elderlyAgeFrom` `"Tuổi người cao tuổi phải từ 1 đến 150"`, `childAgeUnder` `"Tuổi trẻ em phải từ 1 đến 18"`, `asOfDate`, `purpose`, `requestReference` như 5.22.2); `404` (`"Không có dữ liệu cư trú cho hộ/tầng đã chọn"` khi `householdId` không tồn tại hoặc `floor` không có hộ nào).
 
 #### 5.22.7 `GET /authority/reports/fire-safety/export`
-- **Query**: như 5.22.6 + `format` (`XLSX`/`PDF`). **200 OK** – file.
+- **Query**: như 5.22.6 (không có `page/size`) + `format` (bắt buộc, `XLSX`/`PDF`). **200 OK** – file. **Lỗi**: như 5.22.6; `400` (`errors.format = "Định dạng xuất phải là XLSX hoặc PDF"`); `422 REPORT_TOO_LARGE`.
 
 ### 5.23 Health check
 
@@ -1681,6 +1712,8 @@ Sinh trực tiếp từ các `record`/class trong `backend/src/main/java/com/exa
 | `moveOutDate` | `LocalDate` |
 | `createdAt` | `Instant` |
 | `updatedAt` | `Instant` |
+
+Lưu ý (chưa kiểm chứng khi chạy): class dùng `@JsonProperty("isHead")` trên field kèm getter `isHead()`, nên Jackson **có thể** sinh thêm khóa `head` trùng giá trị bên cạnh `isHead`. Client chỉ nên đọc `isHead`.
 
 ### `ResidentResponse`
 
@@ -1910,6 +1943,13 @@ Sinh trực tiếp từ các `record`/class trong `backend/src/main/java/com/exa
 | `closedBy` | `UserBriefResponse` |
 | `summary` | `BillingPeriodSummaryResponse` |
 
+### `UserBriefResponse`
+
+| Trường | Kiểu |
+| --- | --- |
+| `id` | `Long` |
+| `fullName` | `String` |
+
 ### `BillingPeriodSummaryResponse`
 
 | Trường | Kiểu |
@@ -1929,6 +1969,14 @@ Sinh trực tiếp từ các `record`/class trong `backend/src/main/java/com/exa
 | `totalElements` | `long` |
 | `totalPages` | `int` |
 
+### `ReceivableSummaryResponse`
+
+| Trường | Kiểu |
+| --- | --- |
+| `totalDue` | `BigDecimal` |
+
+`totalDue` là tổng `amountDue` của **toàn bộ** khoản phải thu khớp bộ lọc (không chỉ trang hiện tại).
+
 ### `ReceivableResponse`
 
 | Trường | Kiểu |
@@ -1947,6 +1995,8 @@ Sinh trực tiếp từ các `record`/class trong `backend/src/main/java/com/exa
 | `dueDate` | `LocalDate` |
 | `paidAmount` | `BigDecimal` |
 | `outstanding` | `BigDecimal` |
+
+Lưu ý: code hiện tại luôn trả `paidAmount = 0` và `outstanding = amountDue` (xem 5.10.7 và `API_CONTRACT_DIFF_REPORT.md` C-07).
 
 ### `BillingGenerationResponse`
 

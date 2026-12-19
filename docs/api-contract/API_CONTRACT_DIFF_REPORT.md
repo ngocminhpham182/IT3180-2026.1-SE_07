@@ -19,7 +19,7 @@ Mức độ: **Cao** = gọi API theo tài liệu cũ sẽ lỗi; **TB** = sai m
 | Endpoint frontend gọi nhưng backend không có | 0 |
 | Endpoint backend có nhưng frontend không gọi | 2 (`POST /auth/logout`, `GET /health`) |
 | Điểm lệch nội dung (contract cũ ↔ code) | 10 (mục 3; D-08 đã rút lại) |
-| Điểm không nhất quán bên trong code | 6 (mục 4) |
+| Điểm không nhất quán bên trong code | 7 (mục 4) |
 | Lệch với User Story / AC trong Drive | 6 (mục 5) |
 
 Trong Google Drive **không có** tài liệu API riêng; Drive chỉ dùng để đối chiếu phạm vi (User Story, Acceptance Criteria) và các vấn đề đã nêu trong `sprint1_review.md`.
@@ -52,7 +52,7 @@ Toàn bộ đã được đặc tả trong `API_CONTRACT_FULL.md`.
 | D-01 | **Cao** | `POST /households` | Body có `apartmentNo`, `floor`, `area` | Body là `{ householdCode, apartmentId, head }`; số căn hộ, tầng, diện tích chuyển sang bảng `apartment` (API `/apartments`) | Dùng contract mới; frontend đã cập nhật (`HouseholdForm.jsx` gửi `apartmentId`) |
 | D-02 | **Cao** | `PUT /households/{id}` | `{ householdCode, apartmentNo, floor, area }` | `{ householdCode, apartmentId }` | Như D-01 |
 | D-03 | **Cao** | `POST /households` – lỗi trùng | `409 DUPLICATE` các trường `householdCode`, `apartmentNo`, `head.identityNumber` | Trường thứ hai là `apartmentId` (`"Căn hộ này đã có hộ gia đình sinh sống"`) | Frontend bắt lỗi theo `errors.apartmentId` |
-| D-04 | TB | Mọi lỗi của `FeeCategory` | Lỗi chỉ nằm ở `details.errors` (khác chuẩn) | Đã có ở **cả** `errors` (top-level) và `details.errors` | Frontend chỉ cần đọc `errors` |
+| D-04 | TB | Mọi lỗi của `FeeCategory` | Lỗi chỉ nằm ở `details.errors` (khác chuẩn) | Lỗi do service kiểm tra (`"Dữ liệu khoản thu không hợp lệ"`) có ở **cả** `errors` (top-level) và `details.errors`; riêng lỗi Bean Validation của body (`"Dữ liệu không hợp lệ"`) **chỉ** có ở `errors`, không có `details` | Frontend chỉ cần đọc `errors` |
 | D-05 | TB | `POST/PUT /billing-periods` – `endDate < startDate` | Lỗi ở `details.endDate` | Có ở cả `errors.endDate` và `details.endDate` | Như D-04 |
 | D-06 | TB | `GET /residents`, `GET /households/{id}/residents` – sai tham số | `400` không có `code`, khuôn `ApiResponse(false, ...)` | `400` có `code: "VALIDATION_ERROR"`, message `INVALID_PAGE_PARAMETERS`/`INVALID_RESIDENCY_STATUS` (khuôn `ApiErrorResponse`) | Cập nhật theo code |
 | D-07 | TB | `HouseholdResponse`, `HouseholdDetailResponse`, danh sách hộ | Không có `apartmentId` | Có thêm `apartmentId`; danh sách hộ trả `{ id, householdCode, apartmentId, apartmentNo, floor, area, status, headName }` | Cập nhật theo code |
@@ -73,6 +73,7 @@ Các vấn đề trong `sprint1_review.md` (Drive) **đã được khắc phục
 | C-04 | Thấp | Phân trang | Có 2 kiểu: endpoint dùng `@Min/@Max` báo lỗi `400`; endpoint US-29/33/35/37 tự chuẩn hóa `page/size` sai. `GET /households`, `/apartments`, `/users` không giới hạn `size` tối đa | Thống nhất một cách xử lý, giới hạn `size ≤ 100` |
 | C-05 | Thấp | `POST /auth/logout` | Không thu hồi token (JWT stateless); frontend cũng không gọi endpoint này | Giữ nguyên và ghi rõ, hoặc thêm danh sách token bị thu hồi |
 | C-06 | Thấp | Response dạng map | Các module US-29, 33, 34, 35, 36, 37 trả `Map<String, Object>` thay vì DTO, nên cấu trúc không hiện trong Swagger/IDE | Chuyển sang `record` DTO khi có thời gian |
+| C-07 | TB | `GET /billing-periods/{id}/receivables` – `dto/ReceivableResponse.java` (`from()`) | `ReceivableResponse.from()` luôn gán `paidAmount = 0` và `outstanding = amountDue`, nên mọi khoản đã nộp (một phần hoặc đủ) vẫn hiện như chưa nộp. Các API công nợ (`household-debts`, `debt-details`) tính đúng | Dùng `r.getPaidAmount()` và `amountDue − paidAmount` trong `ReceivableResponse.from()` |
 
 ## 5. Lệch giữa code và User Story / Acceptance Criteria (Drive: `SE_07-W02-UserStory`)
 
@@ -90,5 +91,5 @@ US-11, US-19, US-20, US-23 không có trong sheet User Story nên không đối 
 ## 6. Việc cần nhóm quyết định
 
 1. Có thay 2 file contract cũ trong `docs/` bằng `API_CONTRACT_FULL.md` không (đề xuất: giữ file cũ, thêm dòng "Đã thay thế bởi API_CONTRACT_FULL.md" ở đầu).
-2. Có sửa backend cho C-01, C-02, R-04 trong sprint tới không (đều là sửa nhỏ).
+2. Có sửa backend cho C-01, C-02, C-07, R-04 trong sprint tới không (đều là sửa nhỏ).
 3. Phạm vi US-22, 28, 30, 31, 32 (R-01..R-03) có làm tiếp hay đưa ra khỏi backlog.
