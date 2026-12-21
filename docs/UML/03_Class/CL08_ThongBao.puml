@@ -1,0 +1,56 @@
+@startuml CL08_ThongBao
+!include _style.iuml
+show methods
+title Lớp thiết kế – Thông báo (US-24, 25, 26, 27)
+class BillingNotificationController <<@RestController /billing-periods/{id}/notifications>> {
+  + sendFeeNotices(id, FeeNoticeRequest)
+  + sendDebtReminders(id, DebtReminderRequest)
+}
+class NotificationController <<@RestController /notifications>> {
+  + broadcast(BroadcastNotificationRequest)
+  + listBatches(...) + getBatch(id) + listDeliveries(id, ...)
+  + retry(batchId)
+}
+class MeNotificationController <<@RestController /me/notifications>> {
+  + list(importantOnly, type, unreadOnly, page, size)
+  + get(id) + markRead(id) + markAllRead()
+}
+class NotificationService {
+  + sendFeeNotices(periodId, req, actor)    // PeriodNotGenerated, AlreadyNotified, NoTargetHouseholds
+  + sendDebtReminders(periodId, req, actor)  // PeriodNotGenerated, NoOverdueHouseholds
+  + broadcast(req, actor)   // HouseholdInactive, NoTargetHouseholds
+  + retry(batchId)
+  + notifyHousehold(...)
+  + listBatches(type, periodId, status, page, size)
+  + getBatch(batchId) + listDeliveries(batchId, ...)
+  - dispatch(...)
+  - attemptDelivery(n): boolean
+}
+class ResidentNotificationService {
+  + list(user, importantOnly, type, unreadOnly, page, size)
+  + get(user, id) + markRead(user, id) + markAllRead(user)
+}
+class CurrentHouseholdResolver <<@Component>> {
+  + resolve(user): Household
+}
+interface NotificationChannel {
+  + deliver(HouseholdNotification)
+}
+class InAppNotificationChannel
+class HouseholdDueService
+BillingNotificationController --> NotificationService
+NotificationController --> NotificationService
+MeNotificationController --> ResidentNotificationService
+NotificationService --> NotificationChannel
+InAppNotificationChannel ..|> NotificationChannel
+NotificationService --> HouseholdDueService
+NotificationService --> NotificationBatchRepository
+NotificationService --> HouseholdNotificationRepository
+NotificationService --> BillingPeriodRepository : khóa kỳ (FOR UPDATE)
+NotificationService --> HouseholdRepository : hộ đích, hộ liên lạc được
+ResidentNotificationService --> HouseholdNotificationRepository
+ResidentNotificationService --> CurrentHouseholdResolver : hộ của tài khoản
+NotificationBatchRepository --> NotificationBatch
+HouseholdNotificationRepository --> HouseholdNotification
+NotificationBatch *-- HouseholdNotification
+@enduml

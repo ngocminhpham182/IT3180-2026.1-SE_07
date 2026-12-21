@@ -1,0 +1,40 @@
+@startuml DP01_Deployment
+!include _style.iuml
+title Sơ đồ triển khai (Deployment Diagram) – Docker Compose (compose.yaml)
+node "Máy người dùng = chính máy chạy Docker\n(truy cập http://127.0.0.1:${WEB_PORT:-3000})" as Client {
+  node "Trình duyệt web" as Browser {
+    artifact "BlueMoon SPA\n(HTML/JS/CSS)" as SPA
+  }
+}
+node "Máy chủ Docker Host" as Host {
+  node "container: frontend\n<<nginx:stable-alpine>>" as FE {
+    artifact "dist/ (vite build)" as Dist
+    component "nginx.conf\n/ → SPA, /api/v1/ và /api/ → backend:8080\n/healthz" as Nginx
+  }
+  node "container: backend\n<<eclipse-temurin:25-jre-jammy>>" as BE {
+    artifact "bluemoon-0.0.1-SNAPSHOT.jar" as Jar
+    note right of Jar
+      ENV: SPRING_PROFILES_ACTIVE=docker,
+      DB_URL, DB_USERNAME, DB_PASSWORD,
+      JWT_SECRET, BLUEMOON_DEMO_ENABLED,
+      BLUEMOON_DEMO_PASSWORD
+      Health: GET /health
+    end note
+  }
+  node "container: db\n<<postgres:17-alpine>>" as DBN {
+    database "bluemoon" as DB
+  }
+  storage "volume: postgres_data" as Vol
+}
+Browser --> Nginx : HTTP 127.0.0.1:${WEB_PORT:-3000} → :80
+Nginx --> Jar : HTTP :8080 (mạng nội bộ Compose)
+Jar --> DB : JDBC :5432
+DB --> Vol
+note bottom of Host
+  Cổng web bind 127.0.0.1 nên chỉ truy cập được từ chính máy chạy Docker;
+  muốn mở cho thiết bị khác (điện thoại, máy khác trong LAN) phải đổi bind trong compose.yaml.
+  Môi trường phát triển (compose.dev.yaml): frontend chạy Vite dev server (port 80, hot reload),
+  backend mở 127.0.0.1:8080, db mở 127.0.0.1:5433.
+  Thứ tự khởi động: db (healthy) → backend (healthy) → frontend.
+end note
+@enduml

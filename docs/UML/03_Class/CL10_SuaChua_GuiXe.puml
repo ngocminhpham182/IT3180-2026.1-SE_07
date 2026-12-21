@@ -1,0 +1,152 @@
+@startuml CL10_SuaChua_GuiXe
+!include _style.iuml
+show methods
+title Lớp thiết kế – Yêu cầu sửa chữa và đăng ký gửi xe (US-28, 30, 31, 32)
+package "Yêu cầu sửa chữa (US-31, US-32)" {
+  class MeRepairRequestController <<@RestController /me/repair-requests>> {
+    + create(CreateRepairRequest)   // RESIDENT, 201
+    + list(status, category, page, size)
+    + get(id)
+    + upload(file)   // POST /attachments (multipart), 201
+    + attachment(attachmentId)   // GET /attachments/{id}
+  }
+  class RepairRequestController <<@RestController /repair-requests>> {
+    + list(status, category, keyword, page, size)   // BQT, ACCOUNTANT
+    + get(id)
+    + updateStatus(id, RepairStatusRequest)   // PATCH /{id}/status
+    + attachment(attachmentId)   // GET /attachments/{id}
+  }
+  class RepairRequestService {
+    + create(req, user)   // AppValidation, ResidentLinkRequired, sinh mã SC-yyyyMM-xxxx
+    + uploadAttachment(file, user)   // JPG/PNG/WEBP theo nội dung, ≤ 5 MB, ≤ 20 ảnh chờ
+    + loadAttachment(id, user, staff)   // Forbidden nếu khác hộ, NotFound nếu ảnh chưa gắn (staff)
+    + listMine(user, ...) + getMine(id, user)   // lọc theo hộ, Forbidden nếu khác hộ
+    + listAll(...) + getForStaff(id)
+    + updateStatus(id, req, actor)   // InvalidStatusTransition, AppValidation (từ chối thiếu lý do)
+    + canTransition(from, to)   // NEW→IN_PROGRESS/DONE/REJECTED, IN_PROGRESS→DONE/REJECTED
+  }
+  class CreateRepairRequest <<record>> {
+    category: RepairCategory
+    title, description, location: String
+    occurredAt: LocalDateTime
+    attachmentUrls: List<String>
+    attachmentIds: List<Long>   // tối đa 5 ảnh đã tải lên
+  }
+  class RepairStatusRequest <<record>> {
+    status: RepairStatus
+    note: String
+  }
+  enum RepairStatus {
+    NEW
+    IN_PROGRESS
+    DONE
+    REJECTED
+  }
+  enum RepairCategory {
+    ELECTRICITY
+    WATER
+    ELEVATOR
+    STRUCTURE
+    EQUIPMENT
+    OTHER
+  }
+}
+package "Đăng ký gửi xe (US-30, US-28)" {
+  class MeVehicleController <<@RestController /me/vehicles>> {
+    + list()   // RESIDENT: xe, chỗ để, biểu phí của hộ
+    + register(CreateVehicleRequest)   // 201
+    + cancel(id)   // POST /{id}/cancel
+  }
+  class VehicleController <<@RestController /vehicles>> {
+    + list(status, vehicleType, householdId, keyword, page, size)   // BQT, ACCOUNTANT
+    + review(id, VehicleReviewRequest)   // PATCH /{id}/status
+  }
+  class VehicleService {
+    + getMine(user)   // tổng phí tháng chỉ tính xe ACTIVE
+    + register(req, user)   // AppValidation, Duplicate (biển số PENDING/ACTIVE)
+    + cancelMine(id, user)   // Forbidden nếu xe của hộ khác, giữ nguyên người duyệt
+    + listAll(...)
+    + review(id, req, actor)   // AppValidation, Duplicate (chỗ để xe), InvalidStatusTransition; ACTIVE→ACTIVE = đổi chỗ để xe
+    + canTransition(from, to)   // PENDING→ACTIVE/REJECTED/CANCELLED, ACTIVE→CANCELLED
+    + normalizePlate(raw)
+  }
+  class CreateVehicleRequest <<record>> {
+    vehicleType: VehicleType
+    licensePlate, brand, color, note: String
+  }
+  class VehicleReviewRequest <<record>> {
+    status: VehicleStatus
+    parkingSlot, reason: String
+  }
+  enum VehicleStatus {
+    PENDING
+    ACTIVE
+    REJECTED
+    CANCELLED
+  }
+  enum VehicleType {
+    MOTORBIKE
+    CAR
+    BICYCLE
+    + rateServiceType()
+  }
+}
+package "Tự động tính phí gửi xe (US-28)" {
+  class UtilityChargeController <<@RestController /billing-periods/../utility-charges>> {
+    + generateParking(id)   // POST /parking/generate, BQT, ACCOUNTANT
+  }
+  class ParkingBillingService {
+    + generate(periodId, actor)   // PeriodClosed, PeriodNotOpen, không sinh trùng
+    + generateLenient(periodId, actor)   // tác vụ đầu tháng: lỗi của một hộ chỉ ghi log, đếm failedCount
+  }
+  class MonthlyAutoBillingService {
+    + runForMonth(month)   // tác vụ ngày 1 hằng tháng (MonthlyAutoBillingScheduler)
+  }
+  class UtilityChargeService {
+    + openContext(periodId, serviceType, actor)
+    + compute(ctx, item, ...) + persist(ctx, computed)
+  }
+}
+class NotificationService {
+  + notifyHousehold(householdId, type, priority, title, content, actor)
+}
+class Db <<@Component (NamedParameterJdbcTemplate)>>
+class CurrentHouseholdResolver <<@Component>> {
+  + resolve(user): Household
+}
+note bottom of Db
+  Không có entity JPA: RepairRequestService, VehicleService và
+  ParkingBillingService truy vấn SQL qua Db (JDBC) trên các bảng
+  repair_request, repair_request_history, repair_attachment
+  (ảnh lưu trong CSDL), vehicle. Mức phí gửi xe đọc từ
+  utility_rate (service_type PARKING_MOTORBIKE / PARKING_CAR /
+  PARKING_BICYCLE, đang bật), đã cộng VAT.
+  ParkingBillingService đếm xe ACTIVE theo hộ ACTIVE, lưu
+  utility_charge và receivable của kỳ.
+  DDL tạo trong ReportingSchemaInitializer; trên PostgreSQL có
+  chỉ mục duy nhất uq_vehicle_slot_active (chỗ để xe của xe ACTIVE).
+end note
+MeRepairRequestController --> RepairRequestService
+RepairRequestController --> RepairRequestService
+MeRepairRequestController ..> CreateRepairRequest
+RepairRequestController ..> RepairStatusRequest
+RepairRequestService ..> RepairStatus
+RepairRequestService ..> RepairCategory
+RepairRequestService --> Db
+RepairRequestService --> CurrentHouseholdResolver : hộ của cư dân gửi
+RepairRequestService --> NotificationService : báo hộ người gửi khi đổi trạng thái
+MeVehicleController --> VehicleService
+VehicleController --> VehicleService
+MeVehicleController ..> CreateVehicleRequest
+VehicleController ..> VehicleReviewRequest
+VehicleService ..> VehicleStatus
+VehicleService ..> VehicleType
+VehicleService --> Db
+VehicleService --> CurrentHouseholdResolver : hộ của cư dân đăng ký
+VehicleService --> NotificationService : báo hộ khi duyệt / từ chối / ngừng / đổi chỗ
+UtilityChargeController --> ParkingBillingService
+MonthlyAutoBillingService --> ParkingBillingService : sau khi lập phải thu của kỳ,\ntrước khi gửi thông báo thu phí
+ParkingBillingService --> UtilityChargeService : tính tiền, lưu khoản thu hộ
+ParkingBillingService ..> VehicleType
+ParkingBillingService --> Db : đếm xe ACTIVE theo hộ
+@enduml

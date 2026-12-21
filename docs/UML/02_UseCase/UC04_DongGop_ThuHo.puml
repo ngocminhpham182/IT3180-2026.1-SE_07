@@ -1,0 +1,54 @@
+@startuml UC04_DongGop_ThuHo
+!include _style.iuml
+title Phân hệ Đóng góp tự nguyện, Thu hộ dịch vụ & Gửi xe
+left to right direction
+actor "Ban quản trị" as BQT
+actor "Kế toán" as KT
+actor "Cư dân" as CD
+actor "Bộ lập lịch" as TM <<system>>
+rectangle BlueMoon {
+  usecase "UC26 Quản lý đợt vận động" as UC26
+  usecase "Mở / đóng đợt" as U261
+  usecase "UC27 Ghi nhận đóng góp" as UC27
+  usecase "UC28 Xem đóng góp của hộ" as UC28
+  usecase "UC29 Cấu hình đơn giá thu hộ" as UC29
+  usecase "UC30 Nhập khoản thu hộ" as UC30
+  usecase "Nhập từ file Excel" as U301
+  usecase "Xóa khoản thu hộ chưa nộp" as U302
+  usecase "UC44 Đăng ký gửi xe,\nxem phương tiện của hộ" as UC44
+  usecase "Hủy đăng ký / ngừng gửi xe" as U441
+  usecase "UC45 Duyệt, quản lý\nđăng ký gửi xe" as UC45
+  usecase "Xếp / đổi chỗ để xe" as U451
+  usecase "Lập phí gửi xe của kỳ\ntừ xe đang gửi" as U452
+}
+BQT --> UC26
+KT --> UC26 : xem
+CD --> UC26 : xem
+BQT --> UC27
+KT --> UC27
+CD --> UC28
+BQT --> UC29
+KT --> UC29 : xem
+KT --> UC30
+BQT --> UC30
+U261 .> UC26 : <<extend>>
+U301 .> UC30 : <<extend>>
+U302 .> UC30 : <<extend>>
+UC30 ..> UC29 : <<include>>\n(lấy đơn giá)
+CD --> UC44
+BQT --> UC45
+KT --> UC45
+U441 .> UC44 : <<extend>>
+U451 .> UC45 : <<extend>>
+U452 .> UC45 : <<extend>>
+TM --> U452 : đầu tháng
+U452 ..> UC29 : <<include>>\n(lấy đơn giá gửi xe)
+UC44 ..> UC29 : <<include>>\n(lấy biểu phí gửi xe)
+note right of UC45
+  Hộ nhận thông báo khi đăng ký được
+  duyệt / từ chối / ngừng / đổi chỗ.
+  Phí gửi xe của xe ACTIVE được lập
+  thành khoản thu hộ của kỳ (US-28):
+  nút ở trang thu hộ và tác vụ đầu tháng
+end note
+@enduml

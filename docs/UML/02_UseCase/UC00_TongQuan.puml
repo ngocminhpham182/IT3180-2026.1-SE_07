@@ -1,0 +1,45 @@
+@startuml UC00_TongQuan
+!include _style.iuml
+title Sơ đồ use case tổng quan (mức phân hệ) – BlueMoon
+left to right direction
+actor "Ban quản trị (BQT)" as BQT
+actor "Kế toán" as KT
+actor "Cư dân" as CD
+actor "Cơ quan chức năng" as CQ
+actor "Bộ lập lịch" as TM <<system>>
+rectangle "Hệ thống quản lý chung cư BlueMoon" {
+  usecase "Tài khoản & phân quyền\n(UC01–UC05)" as P1
+  usecase "Quản lý cư trú\n(UC06–UC15)" as P2
+  usecase "Thu phí & công nợ\n(UC16–UC25)" as P3
+  usecase "Đóng góp, thu hộ & gửi xe\n(UC26–UC30, UC44–UC45)" as P4
+  usecase "Thông báo, góp ý & sửa chữa\n(UC31–UC37, UC42–UC43)" as P5
+  usecase "Thống kê & báo cáo\n(UC38–UC41)" as P6
+}
+BQT --> P1
+BQT --> P2
+BQT --> P3
+BQT --> P4
+BQT --> P5
+BQT --> P6
+KT --> P1
+KT --> P2
+KT --> P3
+KT --> P4
+KT --> P5
+KT --> P6
+CD --> P1
+CD --> P2
+CD --> P3
+CD --> P4
+CD --> P5
+CQ --> P1
+CQ --> P2
+CQ --> P6
+TM --> P3
+TM --> P5
+note right of P2
+  Kế toán: chỉ xem/tra cứu.
+  Cư dân: xem hộ mình, gửi đề nghị.
+  Cơ quan chức năng: tra cứu chỉ xem.
+end note
+@enduml

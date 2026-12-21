@@ -1,0 +1,22 @@
+# Use together with compose.yaml. The frontend keeps container port 80.
+services:
+  frontend:
+    build:
+      target: development
+    environment:
+      API_PROXY_TARGET: http://backend:8080
+      VITE_API_BASE_URL: /api/v1
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend2/src:/app/src
+      - ./frontend2/public:/app/public
+      - ./frontend2/index.html:/app/index.html:ro
+      - ./frontend2/vite.config.js:/app/vite.config.js:ro
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1/]
+  backend:
+    ports:
+      - "127.0.0.1:8080:8080"
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"

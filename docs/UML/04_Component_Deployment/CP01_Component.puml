@@ -1,0 +1,65 @@
+@startuml CP01_Component
+!include _style.iuml
+skinparam componentStyle uml2
+title Sơ đồ thành phần (Component Diagram) – BlueMoon (sprint_1 @b638120)
+package "Frontend – React 18 + Vite 6 (frontend2/)" {
+  component "UI Pages\n(41 trang nghiệp vụ: Hộ, Nhân khẩu, Kỳ thu, Thu tiền,\nCông nợ, Vận động, Thông báo, Góp ý, Sửa chữa,\nGửi xe, Báo cáo…)" as Pages
+  component "Role Dashboards\n(BQT, Kế toán, Cư dân, CQCN)" as Dash
+  component "Router & Access Guard\n(App.jsx, Protected, Layout, permissions.js)" as Router
+  component "AuthContext\n(sessionStorage JWT)" as AuthCtx
+  component "API Client\n(api/http.js, api/services.js)" as Api
+  Pages --> Api
+  Dash --> Api
+  Router --> AuthCtx
+  Router --> Pages
+  Router --> Dash
+  storage "sessionStorage\n(bluemoon_access_token)" as SS
+  AuthCtx --> SS : lưu / xóa token
+  Api --> SS : đọc token trực tiếp
+}
+node "nginx (container frontend)" as NginxN {
+  component "Reverse proxy\n/api/v1/, /api/ → backend:8080" as Nginx
+}
+package "Backend – Spring Boot 4.1 / Java 25 (backend/)" {
+  component "Security\n(SecurityConfig, JwtAuthenticationFilter,\nJwtService)" as Sec
+  portin "REST /…" as REST
+  package "REST Controllers (36)" {
+    component "Tài khoản & hệ thống\n(Auth, User, Role, Me, Health)" as C1
+    component "Cư trú\n(Apartment, Household, Resident,\nSearch, ResidentRequest, Authority)" as C2
+    component "Thu phí & công nợ\n(FeeCategory, FeeCalculation, BillingPeriod,\nBillingGeneration, Payment, DebtTracking,\nMePayment, PaymentConfig)" as C3
+    component "Đóng góp, thu hộ & gửi xe\n(DonationCampaign, DonationStatistics,\nDonationHandover, UtilityRate, UtilityCharge,\nVehicle, MeVehicle)" as C4
+    component "Thông báo, góp ý & sửa chữa\n(Notification, BillingNotification,\nMeNotification, Feedback, MeFeedback,\nRepairRequest, MeRepairRequest)" as C5
+    component "Báo cáo\n(Dashboard, FeeReport, AuthorityReport)" as C6
+  }
+  component "Domain Services (36)" as Svc
+  component "Export Engine\n(Apache POI XLSX/DOCX,\nOpenPDF + font DejaVu)" as Exp
+  component "Notification Channel\n(InAppNotificationChannel)" as Ch
+  component "Scheduler\n(MonthlyAutoBillingScheduler)" as Sch
+  component "Repositories\n(Spring Data JPA + JDBC Db)" as Repo
+  component "Schema Initializers\n(Apartment/Notification/Reporting)" as Init
+  component "GlobalExceptionHandler\n(ApiResponse / ApiErrorResponse)" as Err
+  REST --> Sec
+  Sec --> C1
+  Sec --> C2
+  Sec --> C3
+  Sec --> C4
+  Sec --> C5
+  Sec --> C6
+  C1 --> Svc
+  C2 --> Svc
+  C3 --> Svc
+  C4 --> Svc
+  C5 --> Svc
+  C6 --> Svc
+  Svc --> Repo
+  Svc --> Exp
+  Svc --> Ch
+  Sch --> Svc
+  Svc ..> Err : exception
+}
+database "PostgreSQL 17\n(29 bảng)" as DB
+Api --> Nginx : HTTP/JSON /api/v1/…\nAuthorization: Bearer JWT
+Nginx --> REST : HTTP :8080 (bỏ tiền tố /api/v1 hoặc /api)
+Repo --> DB : JDBC
+Init --> DB : DDL khi khởi động
+@enduml

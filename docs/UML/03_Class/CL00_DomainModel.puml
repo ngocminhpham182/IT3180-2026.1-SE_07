@@ -1,0 +1,332 @@
+@startuml CL00_DomainModel
+!include _style.iuml
+title Sơ đồ lớp mô hình miền (Domain Model) – BlueMoon, cập nhật theo mã nguồn sprint_1 @b638120
+left to right direction
+
+package "Tài khoản" {
+  class AppUser {
+    id: Long
+    username: String
+    passwordHash: String
+    fullName: String
+    email: String
+    phone: String
+    residentId: Long
+    active: boolean
+    mustChangePassword: boolean
+    lastLoginAt: Instant
+    passwordChangedAt: Instant
+  }
+  class AppRole {
+    id: Long
+    code: String (giá trị thuộc RoleCode)
+    name: String
+  }
+  enum RoleCode {
+    BQT
+    ACCOUNTANT
+    RESIDENT
+    AUTHORITY
+  }
+}
+
+package "Cư trú" {
+  class Apartment {
+    id: Long
+    apartmentNo: String
+    floor: Short
+    area: BigDecimal
+  }
+  class Household {
+    id: Long
+    householdCode: String
+    status: ACTIVE | INACTIVE
+    createdAt, updatedAt: Instant
+  }
+  class Resident {
+    id: Long
+    fullName: String
+    dateOfBirth: LocalDate
+    gender: Gender
+    identityNumber: String
+    phone: String
+    relationshipToHead: String
+    head: boolean
+    status: ResidencyStatus
+    statusUntil: LocalDate
+    moveInDate, moveOutDate: LocalDate
+    deletedAt: Instant
+  }
+  class ResidentMovement {
+    id: Long
+    movementType: MovementType
+    effectiveDate: LocalDate
+    startDate, endDate: LocalDate
+    note: String
+    isInitial: boolean
+    recordedAt: Instant
+  }
+  class ResidentRequest {
+    id: Long
+    type: ResidentRequestType
+    status: ResidentRequestStatus
+    proposed: JSON
+    beforeValues: JSON
+    note, decisionReason, decisionNote: String
+    submittedAt, decidedAt: Instant
+    resultResidentId, resultMovementId: Long
+  }
+}
+
+package "Thu phí" {
+  class FeeCategory {
+    id: Long
+    code, name: String
+    feeKind: MANDATORY | VOLUNTARY
+    calculationMethod: PER_AREA | FIXED | MANUAL
+    unitPrice: BigDecimal
+    billingCycle: MONTHLY | ONE_TIME
+    dueDay: Integer
+    description: String
+    active: boolean
+  }
+  class BillingPeriod {
+    id: Long
+    code, name: String
+    startDate, endDate: LocalDate
+    status: OPEN | CLOSED
+    generatedAt, closedAt: Instant
+  }
+  class Receivable {
+    id: Long
+    quantity: BigDecimal
+    unitPriceApplied: BigDecimal
+    amountDue: BigDecimal
+    paidAmount: BigDecimal
+    paymentStatus: UNPAID | PARTIALLY_PAID | PAID
+    dueDate: LocalDate
+    description: String
+    version: Long
+  }
+  class PaymentReceipt {
+    id: Long
+    receiptCode: String
+    totalAmount: BigDecimal
+    paymentMethod: CASH | TRANSFER
+    paymentDate: LocalDate
+    note: String
+  }
+  class PaymentReceiptDetail {
+    id: Long
+    amountPaid: BigDecimal
+  }
+  class BankPaymentConfig {
+    bankCode, bankName: String
+    accountNumber, accountHolder: String
+    qrImageUrl: String
+    syntaxTemplate: String
+    active: boolean
+  }
+}
+
+package "Thu hộ" {
+  class UtilityRate <<bảng utility_rate>> {
+    serviceType: UtilityServiceType
+    inputMode: FIXED_AMOUNT | METER_READING | QUANTITY
+    pricingModel: FLAT | TIERED
+    unitPrice, vatRate: BigDecimal
+    providerName, unitLabel: String
+    isActive: boolean
+  }
+  class UtilityRateTier <<bảng utility_rate_tier>> {
+    tierNo: int
+    fromUnit, toUnit, unitPrice: BigDecimal
+  }
+  class UtilityCharge <<bảng utility_charge>> {
+    serviceType: UtilityServiceType
+    inputMode: FIXED_AMOUNT | METER_READING | QUANTITY
+    providerReference: String
+    previousIndex, currentIndex, quantity: BigDecimal
+    subtotal, vatAmount, amount: BigDecimal
+    pricingSnapshot: JSON
+    note: String
+    version: Long
+  }
+}
+
+package "Đóng góp" {
+  class DonationCampaign {
+    id: Long
+    code, title, description: String
+    targetAmount: BigDecimal
+    startDate, endDate: LocalDate
+    status: OPEN | CLOSED
+  }
+  class DonationRecord {
+    id: Long
+    donorName: String
+    amount: BigDecimal
+    donationDate: LocalDate
+    note: String
+  }
+  class DonationHandover <<bảng donation_handover>> {
+    code: String
+    handoverDate: LocalDate
+    amount: BigDecimal
+    location, receiverOrganization: String
+    delivererRepresentative, delivererPosition: String
+    receiverRepresentative, receiverPosition: String
+    receiverPhone: String
+    witnesses, statsSnapshot: JSON
+    note: String
+    status: ACTIVE | CANCELLED
+    cancelReason: String
+    cancelledAt: Instant
+  }
+}
+
+package "Thông báo & góp ý" {
+  class NotificationBatch {
+    id: Long
+    type: NotificationType
+    priority: IMPORTANT | NORMAL
+    title, content: String
+    targetType: NotificationTargetType
+    status: COMPLETED | PARTIAL_FAILURE | FAILED
+    totalTargets, sentCount, failedCount, skippedCount: int
+  }
+  class HouseholdNotification {
+    id: Long
+    type: NotificationType
+    priority: IMPORTANT | NORMAL
+    title, content: String
+    amountDue: BigDecimal
+    dueDate: LocalDate
+    deliveryStatus: SENT | FAILED | SKIPPED
+    failureReason: String
+    read: boolean
+    sentAt, readAt: Instant
+  }
+  class Feedback <<bảng feedback>> {
+    code: String
+    senderRole: String
+    feedbackType: SUGGESTION | COMPLAINT | SERVICE_RATING
+    category: ServiceCategory
+    rating: 1..5
+    title, content: String
+    attachmentUrls: JSON
+    status: NEW | IN_PROGRESS | RESOLVED | REJECTED
+    resolvedAt, senderLastReadAt: Instant
+  }
+  class FeedbackResponse <<bảng feedback_response>> {
+    content: String
+    isInternal: boolean
+  }
+  class ReportAccessLog <<bảng report_access_log>> {
+    reportCode: String
+    action: VIEW | EXPORT
+    format: ExportFormat
+    detailLevel: ReportDetailLevel
+    params: JSON
+    rowCount: int
+    purpose, requestReference: String
+    accessedAt: Instant
+  }
+}
+
+package "Sửa chữa & gửi xe" {
+  class RepairRequest <<bảng repair_request>> {
+    code: String (SC-yyyyMM-xxxx)
+    category: RepairCategory
+    title, description, location: String
+    occurredAt: Instant
+    attachmentUrls: JSON
+    status: NEW | IN_PROGRESS | DONE | REJECTED
+    resolvedAt, createdAt, updatedAt: Instant
+  }
+  class RepairRequestHistory <<bảng repair_request_history>> {
+    fromStatus, toStatus: RepairStatus
+    note: String
+    changedAt: Instant
+  }
+  class RepairAttachment <<bảng repair_attachment>> {
+    fileName: String
+    contentType: image/jpeg | image/png | image/webp
+    sizeBytes: long
+    content: byte[]
+    createdAt: Instant
+  }
+  class Vehicle <<bảng vehicle>> {
+    vehicleType: MOTORBIKE | CAR | BICYCLE
+    licensePlate: String
+    brand, color, note: String
+    parkingSlot: String
+    status: PENDING | ACTIVE | REJECTED | CANCELLED
+    reviewNote: String
+    reviewedAt, createdAt, updatedAt: Instant
+  }
+}
+
+AppUser "0..*" -- "1..*" AppRole : user_role
+AppUser "0..1" ..> "0..1" Resident : residentId\n(liên kết tài khoản cư dân)
+Household "0..1" -- "1" Apartment : ở tại >
+Household "1" *-- "1..*" Resident : thành viên >
+Resident "1" *-- "0..*" ResidentMovement : lịch sử >
+ResidentMovement "0..*" --> "0..1" Household : hộ cũ (old_household_id)
+ResidentMovement "0..*" --> "0..1" Household : hộ mới (new_household_id)
+ResidentMovement "0..*" --> "1" AppUser : ghi bởi
+ResidentRequest "0..*" --> "1" Household
+ResidentRequest "0..*" --> "0..1" Resident
+ResidentRequest "0..*" --> "1" AppUser : gửi bởi (submitted_by)
+ResidentRequest "0..*" --> "0..1" AppUser : quyết định bởi (decided_by)
+Receivable "0..*" --> "1" Household : tính cho
+Receivable "0..*" --> "1" FeeCategory : theo khoản
+Receivable "0..*" --> "1" BillingPeriod : thuộc kỳ
+Receivable "0..*" --> "0..1" AppUser : created_by
+BillingPeriod "0..*" --> "0..1" AppUser : lập bởi (generated_by)
+BillingPeriod "0..*" --> "0..1" AppUser : đóng bởi (closed_by)
+PaymentReceipt "0..*" --> "1" Household
+PaymentReceipt "1" *-- "1..*" PaymentReceiptDetail
+PaymentReceiptDetail "0..*" --> "1" Receivable : gạch nợ
+PaymentReceipt "0..*" --> "1" AppUser : thu bởi (created_by)
+UtilityRate "0..*" --> "1" FeeCategory
+UtilityRate "1" *-- "0..*" UtilityRateTier
+UtilityCharge "0..*" --> "1" BillingPeriod
+UtilityCharge "0..*" --> "1" Household
+UtilityCharge "0..1" --> "0..1" Receivable : sinh công nợ
+UtilityCharge "0..*" --> "1" AppUser : created_by
+UtilityCharge "0..*" --> "0..1" AppUser : updated_by
+UtilityRate "0..*" --> "0..1" AppUser : updated_by
+DonationCampaign "1" *-- "0..*" DonationRecord
+DonationRecord "0..*" --> "0..1" Household
+DonationRecord "0..*" --> "0..1" Resident
+DonationCampaign "1" -- "0..*" DonationHandover
+DonationCampaign "0..*" --> "1" AppUser : created_by
+DonationRecord "0..*" --> "1" AppUser : recorded_by
+DonationHandover "0..*" --> "1" AppUser : created_by
+DonationHandover "0..*" --> "0..1" AppUser : cancelled_by
+NotificationBatch "1" *-- "1..*" HouseholdNotification
+NotificationBatch "0..*" --> "0..1" BillingPeriod
+NotificationBatch "0..*" --> "1" AppUser : created_by
+HouseholdNotification "0..*" --> "1" Household
+Feedback "1" *-- "0..*" FeedbackResponse
+Feedback "0..*" --> "1" AppUser : người gửi
+Feedback "0..*" --> "0..1" Household
+Feedback "0..*" --> "0..1" Resident : resident_id
+FeedbackResponse "0..*" --> "1" AppUser : responder_id
+ReportAccessLog "0..*" --> "1" AppUser : người truy cập
+BankPaymentConfig "0..*" --> "0..1" AppUser : cập nhật bởi (updated_by)
+RepairRequest "1" *-- "1..*" RepairRequestHistory : lịch sử trạng thái >
+RepairRequest "0..*" --> "1" Household : hộ của người gửi
+RepairRequest "0..*" --> "0..1" Resident : resident_id
+RepairRequest "0..*" --> "1" AppUser : người gửi (created_by)
+RepairRequestHistory "0..*" --> "1" AppUser : changed_by
+RepairRequest "0..1" o-- "0..5" RepairAttachment : ảnh đính kèm >
+RepairAttachment "0..*" --> "1" Household : hộ của người tải
+RepairAttachment "0..*" --> "1" AppUser : uploaded_by
+Vehicle "0..*" --> "1" Household : đăng ký cho hộ
+Vehicle "0..*" --> "1" AppUser : requested_by
+Vehicle "0..*" --> "0..1" AppUser : duyệt bởi (reviewed_by)
+Vehicle "0..*" ..> "0..1" UtilityRate : mức phí tháng\n(PARKING_MOTORBIKE / CAR / BICYCLE)
+Vehicle "0..*" ..> "0..*" UtilityCharge : xe ACTIVE của hộ\n→ khoản thu hộ gửi xe của kỳ
+@enduml

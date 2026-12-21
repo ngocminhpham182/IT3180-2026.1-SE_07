@@ -1,0 +1,89 @@
+@startuml CL09_ThuHo_GopY_BaoCao
+!include _style.iuml
+show methods
+title Lớp thiết kế – Thu hộ, góp ý, thống kê và báo cáo (US-29, 33, 34, 35, 37)
+package "Thu hộ (US-29)" {
+  class UtilityRateController <<@RestController /utility-rates>> {
+  + list()
+  + upsert(type, req)
+}
+  class UtilityChargeController <<@RestController /billing-periods/{id}/utility-charges>> {
+    + list(...) + save(req) + delete(chargeId) + importTemplate(type) + importFile(file) + summary()
+  }
+  class UtilityRateService
+  class UtilityChargeService {
+  + saveBatch(periodId, req, actor)  // PeriodClosed/NotOpen, UtilityRateNotConfigured, VersionConflict, UtilityChargeLocked
+  + delete(periodId, chargeId)  // PeriodClosed/NotOpen, UtilityChargeLocked
+}
+  class UtilityImportService {
+  + template
+  + importFile
+}
+}
+package "Góp ý (US-33)" {
+  class MeFeedbackController <<@RestController /me/feedbacks>> {
+  + create
+  + list
+  + get
+}
+  class FeedbackController <<@RestController /feedbacks>> {
+  + list
+  + statistics
+  + get
+  + respond
+  + updateStatus
+}
+  class FeedbackService {
+  + canTransition(from, to)  // NEW→IN_PROGRESS/RESOLVED/REJECTED; IN_PROGRESS→RESOLVED/REJECTED; RESOLVED/REJECTED→IN_PROGRESS
+}
+}
+package "Thống kê & báo cáo (US-34, 35, 37)" {
+  class DashboardController <<@RestController /dashboard>> {
+  + overview
+  + statistics
+  + topDebtors
+}
+  class FeeReportController <<@RestController /reports/fee-collection>> {
+  + generate
+  + export
+}
+  class AuthorityReportController <<@RestController /authority/reports>> {
+    + dashboard + residence + movements + fireSafety (+ export)
+  }
+  class FeeStatisticsService
+  class FeeReportService
+  class AuthorityReportService
+  class ResidencyDashboardService
+}
+class ExportService
+class ReportAccessLogService
+class NotificationService
+class Db <<@Component (NamedParameterJdbcTemplate)>>
+class CurrentHouseholdResolver <<@Component>>
+note bottom of Db
+  Truy vấn SQL qua Db (JDBC) gồm:
+  UtilityRateService, UtilityChargeService, UtilityImportService,
+  FeedbackService, FeeStatisticsService, FeeReportService,
+  AuthorityReportService, ResidencyDashboardService
+end note
+UtilityRateController --> UtilityRateService
+UtilityChargeController --> UtilityChargeService
+UtilityChargeController --> UtilityImportService
+UtilityImportService --> UtilityChargeService
+UtilityChargeService --> UtilityRateService
+UtilityChargeService --> Db
+MeFeedbackController --> FeedbackService
+FeedbackController --> FeedbackService
+FeedbackService --> NotificationService : báo người gửi
+FeedbackService --> Db
+FeedbackService --> CurrentHouseholdResolver : hộ của cư dân gửi
+DashboardController --> FeeStatisticsService
+FeeReportController --> FeeReportService
+AuthorityReportController --> AuthorityReportService
+AuthorityReportController --> ResidencyDashboardService
+FeeReportService --> FeeStatisticsService : dùng lại truy vấn tổng hợp
+FeeReportService --> ExportService
+FeeReportService --> ReportAccessLogService
+AuthorityReportService --> ExportService
+AuthorityReportService --> ReportAccessLogService
+@enduml
