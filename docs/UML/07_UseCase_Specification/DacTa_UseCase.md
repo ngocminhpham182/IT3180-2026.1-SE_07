@@ -800,9 +800,6 @@
 - 3a. Không còn nợ: báo đã thanh toán đủ.
 - 3b. Chưa cấu hình tài khoản: 404.
 
-**Quy tắc nghiệp vụ, ghi chú**
-
-- Xác nhận chuyển khoản (US-22) chưa làm; kế toán vẫn ghi nhận bằng phiếu thu.
 
 ## 4. Đóng góp và thu hộ
 
