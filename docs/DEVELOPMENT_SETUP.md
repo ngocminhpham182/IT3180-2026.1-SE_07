@@ -120,7 +120,7 @@ Bạn không cần chạy lệnh Flyway nào bằng tay.
 | Script | Nội dung |
 |---|---|
 | `beforeMigrate.sql` | Callback, chạy trước mỗi lần migrate: tạo extension `unaccent` và hàm `f_unaccent` nếu chưa có |
-| `V1__initial_database_setup.sql` | Tạo extension, 29 bảng, chỉ mục, ràng buộc và nạp dữ liệu mẫu (695 lệnh `INSERT`) |
+| `V1__initial_database_setup.sql` | Tạo extension, 29 bảng, chỉ mục, ràng buộc và nạp dữ liệu mẫu |
 
 ### Dữ liệu mẫu
 
@@ -223,20 +223,7 @@ cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Lần đầu Maven tải thư viện nên mất vài phút. Backend sẵn sàng khi log có dòng `Started BluemoonApplication`. Kiểm tra bằng cách đăng nhập thử:
-
-```powershell
-curl.exe -X POST http://localhost:8080/auth/login -H "Content-Type: application/json" -d '{\"username\":\"haian\",\"password\":\"<mật khẩu trong account.json>\"}'
-```
-
-Phản hồi có `"success":true` và một `accessToken` là backend đã chạy đúng. Endpoint `/health` chỉ có ở profile `docker`.
-
-Đóng gói thành tệp JAR:
-
-```powershell
-.\mvnw.cmd -DskipTests package
-java -jar target/bluemoon-0.0.1-SNAPSHOT.jar
-```
+Lần đầu Maven tải thư viện nên mất vài phút. Backend sẵn sàng khi log có dòng `Started BluemoonApplication`. 
 
 ## 7. Chạy frontend
 
@@ -267,7 +254,7 @@ Tài khoản mẫu do migration tạo:
 | Cơ quan chức năng | `vanthang` |
 | Cư dân | `vanan`, `tranbinh`, `qvinh`, `dungbui`, `vandung`, `phgia` |
 
-Mật khẩu của từng tài khoản nằm trong [database/account.json](database/account.json). Đây là tài khoản dùng cho phát triển; không dùng trên môi trường thật.
+Mật khẩu của từng tài khoản nằm trong [database/account.json](database/account.json). 
 
 ## 9. Chạy kiểm thử
 

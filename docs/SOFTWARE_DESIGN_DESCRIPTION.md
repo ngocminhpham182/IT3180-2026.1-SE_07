@@ -2,8 +2,6 @@
 
 ## **Dự án:** Hệ thống quản lý hộ gia đình, nhân khẩu và thu phí chung cư **BlueMoon**
 
-> Bản cập nhật ngày 22/12/2026, đối chiếu với mã nguồn nhánh `sprint_2` (sau Sprint 2). Tài liệu mô tả hệ thống ở trạng thái hiện tại, không còn giới hạn trong phạm vi Sprint 1. Khi tài liệu này khác với mã nguồn thì mã nguồn là căn cứ.
-
 ## MỤC LỤC
 
 1. [TỔNG QUAN](#1-tổng-quan)
@@ -88,7 +86,7 @@ Các nhóm chức năng hiện có trong mã nguồn:
 * **Thông báo và góp ý:** thông báo thu phí, nhắc nợ, thông báo chung, hộp thư của cư dân; góp ý và đánh giá dịch vụ; yêu cầu sửa chữa kèm ảnh.
 * **Báo cáo, thống kê:** tổng quan thu phí, báo cáo thu phí (xuất Excel / PDF), thống kê đợt vận động, báo cáo cư trú, biến động và phòng cháy chữa cháy cho cơ quan chức năng; tra cứu xác thực cư trú có ghi nhật ký truy cập.
 
-Những nội dung **nằm ngoài phạm vi** của phiên bản hiện tại (theo SRS mục 1.2 và đúng với mã nguồn): quản lý khoản chi và công khai thu chi quỹ; cổng thanh toán tự động, ví điện tử, hóa đơn điện tử; gửi thông báo qua SMS / email / Zalo; ứng dụng di động gốc; tích hợp thiết bị IoT. Mục 12.3 liệt kê thêm các hạn chế đã biết.
+Những nội dung **nằm ngoài phạm vi** của phiên bản hiện tại: quản lý khoản chi và công khai thu chi quỹ; cổng thanh toán tự động, ví điện tử, hóa đơn điện tử; gửi thông báo qua SMS / email / Zalo; ứng dụng di động gốc; tích hợp thiết bị IoT. Mục 12.3 liệt kê thêm các hạn chế đã biết.
 
 ### 1.2 Mục đích tài liệu
 
@@ -105,7 +103,7 @@ Tài liệu không lặp lại toàn bộ nội dung của các tài liệu khá
 | Yêu cầu, user story, tiêu chí chấp nhận, NFR | [SOFTWARE_REQUIREMENTS_SPEIFICATION.md](SOFTWARE_REQUIREMENTS_SPEIFICATION.md) |
 | Đặc tả từng endpoint, mã lỗi, DTO | [API_CONTRACT.md](API_CONTRACT.md) |
 | Đặc tả 45 use case | [UML/07_UseCase_Specification/DacTa_UseCase.md](UML/07_UseCase_Specification/DacTa_UseCase.md) |
-| Toàn bộ sơ đồ hoạt động và sơ đồ tuần tự | [UML/05_Activity/ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), [UML/06_Sequence/SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md) |
+| Toàn bộ Activity Diagram và Sequence Diagram | [UML/05_Activity/ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), [UML/06_Sequence/SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md) |
 | Lược đồ cơ sở dữ liệu | [database/Schema.sql](database/Schema.sql), [database/ERD.svg](database/ERD.svg) |
 | Hướng dẫn cài đặt, chạy | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md), [../DOCKER.md](../DOCKER.md) |
 
@@ -628,7 +626,7 @@ Mục này đặc tả 11 use case tiêu biểu, mỗi phân hệ ít nhất m�
 
 Hệ thống theo **kiến trúc 3 tầng**:
 
-* **Tầng trình diễn (Frontend):** ứng dụng một trang React 18 build bằng Vite 6. Ở bản Docker, tệp tĩnh được phục vụ bằng nginx; nginx đồng thời chuyển tiếp `/api/v1/` và `/api/` sang backend (bỏ tiền tố).
+* **Tầng trình diễn (Frontend):** ứng dụng một trang React 18 build bằng Vite 6. Ở bản Docker, tệp tĩnh được phục vụ bằng nginx.
 * **Tầng nghiệp vụ (Backend):** ứng dụng Spring Boot 4.1.2 trên Java 25, tổ chức theo lớp Controller – Service – Repository. Backend xác thực và phân quyền (Spring Security + JJWT), thực thi nghiệp vụ, xuất báo cáo và chạy tác vụ định kỳ.
 * **Tầng dữ liệu:** PostgreSQL 17 với 29 bảng; lược đồ do Flyway quản lý.
 
@@ -665,7 +663,7 @@ graph TB
 
 Các quyết định thiết kế chính:
 
-* **Không trạng thái:** backend không lưu phiên; mỗi request mang JWT và được kiểm tra lại với CSDL (tài khoản còn hoạt động, token cấp sau lần đổi mật khẩu gần nhất, vai trò lấy mới từ CSDL).
+* **Stateless:** backend không lưu phiên; mỗi request mang JWT và được kiểm tra lại với CSDL (tài khoản còn hoạt động, token cấp sau lần đổi mật khẩu gần nhất, vai trò lấy mới từ CSDL).
 * **Hai cách truy cập dữ liệu:** 17 entity nghiệp vụ dùng Spring Data JPA; 11 bảng của các chức năng thu hộ, góp ý, sửa chữa, gửi xe, biên bản giao nhận, nhật ký truy cập và các truy vấn thống kê dùng SQL trực tiếp qua lớp `Db` (xem mục 7.2).
 * **Xử lý lỗi tập trung:** `GlobalExceptionHandler` chuyển mọi ngoại lệ nghiệp vụ thành `ApiErrorResponse` có mã lỗi ổn định.
 * **Múi giờ nghiệp vụ:** `TimeConfig` cung cấp `Clock` theo `Asia/Ho_Chi_Minh` để xác định "hôm nay" khi xét quá hạn và khi chạy tác vụ đầu tháng.
@@ -1041,7 +1039,6 @@ Lược đồ được quản lý bằng Flyway (`spring-boot-starter-flyway`, `
 | --- | --- |
 | `V1__initial_database_setup.sql` | Tạo 3 extension; tạo 29 bảng kèm khóa chính, khóa ngoại, ràng buộc `UNIQUE` / `CHECK` và chỉ mục; chèn dữ liệu mẫu (695 lệnh `INSERT` cho 27 bảng); đồng bộ lại sequence của các cột `IDENTITY` bằng `setval` |
 
-Tệp [database/Schema.sql](database/Schema.sql) trùng với phần định nghĩa lược đồ (DDL) của migration V1.
 
 #### Cấu hình theo profile
 
@@ -1052,7 +1049,6 @@ Tệp [database/Schema.sql](database/Schema.sql) trùng với phần định ngh
 | Kết nối | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Như bên trái |
 | Khác | `bluemoon.auto-billing.enabled=true`, `bluemoon.auto-billing.cron=0 0 0 1 * *`; giới hạn tải tệp 5 MB / 6 MB | `bluemoon.demo.enabled`, `bluemoon.demo.password`; `server.shutdown=graceful` |
 
-`application.properties` không nằm trong kho mã (bị `.gitignore`); lập trình viên sao chép từ `application.example.properties`.
 
 #### Các lớp khởi tạo trong `config/`
 
@@ -4914,16 +4910,6 @@ Phía frontend, `App.jsx` bọc từng route bằng `Protected` với danh sách
 * **CORS:** `allowedOriginPatterns("*")`, cho phép credentials, công khai các header `Content-Disposition`, `X-Export-Id`, `X-Document-Status`. Khi chạy bằng Docker Compose, trình duyệt gọi API cùng origin qua Nginx nên không cần CORS.
 * **Triển khai:** container backend chạy bằng người dùng không phải root; cổng web chỉ gắn vào `127.0.0.1`; trong `compose.yaml` backend và PostgreSQL không mở cổng ra máy chủ; bí mật (`JWT_SECRET`, mật khẩu CSDL) truyền qua biến môi trường trong tệp `.env`.
 
-### 11.6 Hạn chế bảo mật đã biết
-
-1. Hệ thống không có chức năng khóa tạm hay giới hạn tần suất khi đăng nhập sai nhiều lần; yêu cầu NFR-07 đã loại khỏi phạm vi.
-2. Việc buộc đổi mật khẩu lần đầu chỉ được thực thi ở frontend.
-3. Không có refresh token và không thu hồi được từng token riêng lẻ; token chỉ mất hiệu lực khi hết hạn, khi đổi / đặt lại mật khẩu hoặc khi tài khoản bị khóa.
-4. Token lưu trong `sessionStorage`, nên có thể bị đọc nếu ứng dụng dính lỗi XSS.
-5. CORS đang cho phép mọi origin kèm credentials; cần thu hẹp khi triển khai thật.
-6. Chưa có bảng audit chung cho các thao tác thêm, sửa, xóa dữ liệu nghiệp vụ; mới có nhật ký cho tra cứu và báo cáo dân cư.
-7. HTTPS chưa được cấu hình trong kho mã; `nginx.conf` chỉ lắng nghe HTTP, việc kết thúc TLS thuộc về hạ tầng triển khai.
-
 ---
 
 ## 12. KẾT LUẬN
@@ -4978,5 +4964,3 @@ Mức đáp ứng yêu cầu phi chức năng xem bảng ở mục [3.4](#34-yê
 * Bảng audit chung cho thao tác nghiệp vụ; sao lưu và giám sát khi triển khai.
 
 ---
-
-**HẾT TÀI LIỆU**

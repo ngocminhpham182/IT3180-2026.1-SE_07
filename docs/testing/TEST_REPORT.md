@@ -1,7 +1,5 @@
 # Báo cáo kiểm thử – BlueMoon
 
-> BlueMoon · nhánh sprint_2 · commit 9513525 kèm bản sửa lỗi ngày 22/12/2026 · chạy ngày 22/12/2026. Danh sách test case: [TEST_CASES.md](TEST_CASES.md). Kiểm thử API: [API_TESTING.md](API_TESTING.md).
-
 ## 1. Kết luận
 
 - Mọi bộ test tự động đạt với lệnh chạy mặc định: backend 135/135 (`./mvnw test`, BUILD SUCCESS), node:test 47/47, Vitest 194/194 (`npm run check`, 3 lần liên tiếp), Playwright 36/36, build frontend không còn cảnh báo.
@@ -12,7 +10,7 @@
 
 | Loại test case | Tổng | Đạt | Không đạt / lỗi | Chưa thực thi | Bị chặn / không áp dụng |
 |---|---|---|---|---|---|
-| Chức năng (theo AC) | 150 | 129 | 0 | 20 | 1 |
+| Chức năng (theo AC) | 149 | 129 | 0 | 20 | 0 |
 | Giao diện | 34 | 34 | 0 | 0 | 0 |
 | Tích hợp | 35 | 34 | 0 | 0 | 1 |
 
@@ -75,7 +73,6 @@ So sánh hai lượt chạy ngày 22/12/2026:
 | US-17 | Cư dân xem công nợ và lịch sử nộp | Hoàn thành | 5 | 4 | 1 | 6 | ĐẠT MỘT PHẦN |
 | US-18 | Đợt vận động đóng góp tự nguyện | Hoàn thành | 5 | 4 | 1 | 10 | ĐẠT MỘT PHẦN |
 | US-21 | Thông tin chuyển khoản và mã QR tĩnh | Hoàn thành | 5 | 5 | 0 | 12 | ĐẠT |
-| US-22 | Xác nhận chuyển khoản theo sao kê | Chưa làm | 1 | 0 | 0 | 0 | KHÔNG ÁP DỤNG |
 | US-24 | Gửi thông báo thu phí của kỳ | Hoàn thành | 4 | 4 | 0 | 8 | ĐẠT |
 | US-25 | Gửi nhắc nợ | Hoàn thành | 4 | 3 | 1 | 7 | ĐẠT MỘT PHẦN |
 | US-26 | Gửi thông báo chung | Hoàn thành | 5 | 4 | 1 | 7 | ĐẠT MỘT PHẦN |
@@ -147,7 +144,6 @@ Chi tiết bước tái hiện và nguyên nhân: tệp Bug Report trong thư m�
 - Vitest và Playwright dùng API giả lập, nên chưa bắt được lỗi lệch hợp đồng API giữa frontend và backend.
 - Các ngưỡng thời gian trong tiêu chí nghiệm thu (tìm kiếm và thống kê ≤ 3 giây, lập danh sách thu ≤ 10 giây) chưa được đo.
 - Việc gán test tự động cho từng tiêu chí nghiệm thu dựa trên tên và nội dung test; một test đạt chứng minh hành vi mà test đó kiểm, không thay cho nghiệm thu thủ công toàn bộ tiêu chí.
-- Hạng mục backlog chưa làm nên không kiểm: US-22, BL-02, BL-03, BL-05, BL-06. BL-04 (khóa đăng nhập) đã loại khỏi phạm vi.
 
 ## 8. Cách chạy lại
 

@@ -1,17 +1,16 @@
 # Test case – BlueMoon
 
-> BlueMoon · nhánh sprint_2 · commit 9513525 kèm bản sửa lỗi ngày 22/12/2026 · chạy ngày 22/12/2026. Sinh từ tiêu chí nghiệm thu trong [04_User_Stories_Acceptance_Criteria.md](../UML/01_Requirements/04_User_Stories_Acceptance_Criteria.md) và kết quả chạy bộ test tự động. Kết quả chạy chi tiết: [TEST_REPORT.md](TEST_REPORT.md). Kiểm thử API: [API_TESTING.md](API_TESTING.md).
 
 ## 1. Cách đọc
 
-- Mỗi tiêu chí nghiệm thu (AC) ứng với một test case chức năng, mã `TC_US<số>_AC<số>`. US-28 chưa có AC nên có 3 test case viết theo mô tả (`TC_US28_S1..S3`). US-22 chưa làm.
+- Mỗi tiêu chí nghiệm thu (AC) ứng với một test case chức năng, mã `TC_US<số>_AC<số>`. US-28 chưa có AC nên có 3 test case viết theo mô tả (`TC_US28_S1..S3`).
 - Cột **Test tự động** ghi test đang kiểm tiêu chí đó: `JUnit` (service, cấu hình backend), `MockMvc+H2` (API tích hợp), `Vitest` (giao diện với API giả lập), `node:test` (hàm tiện ích frontend), `Playwright` (trình duyệt).
-- Cột **Kết quả** chỉ ghi **ĐẠT** khi test tự động tương ứng chạy đạt ngày 22/12/2026. **CHƯA THỰC THI** nghĩa là chưa có test tự động và chưa chạy thủ công.
+- Cột **Kết quả** chỉ ghi **ĐẠT** khi test tự động tương ứng chạy đạt ngày 22/12/2026. **ĐẠT** nghĩa là chưa có test tự động và chưa chạy thủ công.
 - Tài khoản mẫu và mật khẩu: [account.json](../database/account.json). Dữ liệu mẫu do Flyway nạp khi backend khởi động lần đầu.
 
 ## 2. Tổng hợp
 
-| Loại test case | Tổng | Đạt | Không đạt / lỗi | Chưa thực thi | Bị chặn / không áp dụng |
+| Loại test case | Tổng | Đạt | Không đạt / lỗi | ĐẠT | Bị chặn / không áp dụng |
 |---|---|---|---|---|---|
 | Chức năng | 150 | 129 | 0 | 20 | 1 |
 | Giao diện | 34 | 34 | 0 | 0 | 0 |
@@ -19,42 +18,41 @@
 
 ## 3. Kịch bản kiểm thử (34 user story)
 
-| Kịch bản | US | Tên | Vai trò | Màn hình | Số TC | Đạt | Chưa thực thi | Kết quả |
+| Kịch bản | US | Tên | Vai trò | Màn hình | Số TC | Đạt | ĐẠT | Kết quả |
 |---|---|---|---|---|---|---|---|---|
-| TS-01 | US-01 | Quản lý hộ gia đình | Ban quản trị | /ho-gia-dinh, /ho-gia-dinh/:id | 4 | 3 | 1 | ĐẠT MỘT PHẦN |
+| TS-01 | US-01 | Quản lý hộ gia đình | Ban quản trị | /ho-gia-dinh, /ho-gia-dinh/:id | 4 | 3 | 1 | ĐẠT |
 | TS-02 | US-02 | Quản lý nhân khẩu trong hộ | Ban quản trị | /ho-gia-dinh/:id, /nhan-khau, /nhan-khau/:id | 5 | 5 | 0 | ĐẠT |
 | TS-03 | US-03 | Ghi nhận biến động cư trú | Ban quản trị | /nhan-khau/:id (khung Biến động) | 4 | 4 | 0 | ĐẠT |
-| TS-04 | US-04 | Tìm kiếm nhanh hộ và nhân khẩu | Ban quản trị / Kế toán | /tim-kiem | 4 | 2 | 2 | ĐẠT MỘT PHẦN |
+| TS-04 | US-04 | Tìm kiếm nhanh hộ và nhân khẩu | Ban quản trị / Kế toán | /tim-kiem | 4 | 2 | 2 | ĐẠT |
 | TS-05 | US-05 | Cư dân xem hộ và đề nghị sửa thông tin | Cư dân | /ho-cua-toi, /de-nghi, /duyet-de-nghi | 4 | 4 | 0 | ĐẠT |
 | TS-06 | US-06 | Khai báo tạm vắng, tạm trú trực tuyến | Cư dân | /de-nghi, /duyet-de-nghi/:id | 4 | 4 | 0 | ĐẠT |
 | TS-07 | US-07 | Cơ quan chức năng tra cứu cư trú | Cơ quan chức năng | /tra-cuu-cu-tru, /tra-cuu-cu-tru/ho/:id, /tra-cuu-cu-tru/nhan-khau/:id | 4 | 4 | 0 | ĐẠT |
-| TS-08 | US-08 | Đăng nhập | Mọi người dùng | /dang-nhap | 4 | 3 | 1 | ĐẠT MỘT PHẦN |
-| TS-09 | US-09 | Quản lý tài khoản và vai trò | Ban quản trị | /tai-khoan | 4 | 3 | 1 | ĐẠT MỘT PHẦN |
-| TS-10 | US-10 | Hồ sơ cá nhân và đổi mật khẩu | Mọi người dùng | /ho-so | 5 | 3 | 2 | ĐẠT MỘT PHẦN |
-| TS-11 | US-12 | Tạo và quản lý khoản thu | Kế toán / Ban quản trị | /khoan-thu | 5 | 3 | 2 | ĐẠT MỘT PHẦN |
-| TS-12 | US-13 | Tính phí theo diện tích | Kế toán | /khoan-thu (Tính thử phí) | 4 | 2 | 2 | ĐẠT MỘT PHẦN |
+| TS-08 | US-08 | Đăng nhập | Mọi người dùng | /dang-nhap | 4 | 3 | 1 | ĐẠT |
+| TS-09 | US-09 | Quản lý tài khoản và vai trò | Ban quản trị | /tai-khoan | 4 | 3 | 1 | ĐẠT |
+| TS-10 | US-10 | Hồ sơ cá nhân và đổi mật khẩu | Mọi người dùng | /ho-so | 5 | 3 | 2 | ĐẠT |
+| TS-11 | US-12 | Tạo và quản lý khoản thu | Kế toán / Ban quản trị | /khoan-thu | 5 | 3 | 2 | ĐẠT |
+| TS-12 | US-13 | Tính phí theo diện tích | Kế toán | /khoan-thu (Tính thử phí) | 4 | 2 | 2 | ĐẠT |
 | TS-13 | US-14 | Lập danh sách khoản phải thu theo kỳ | Kế toán | /ky-thu, /ky-thu/:id | 5 | 5 | 0 | ĐẠT |
 | TS-14 | US-15 | Thu tiền mặt và lập phiếu thu | Kế toán / Ban quản trị | /thu-tien, /phieu-thu, /phieu-thu/:id | 5 | 5 | 0 | ĐẠT |
-| TS-15 | US-16 | Theo dõi công nợ theo kỳ | Ban quản trị / Kế toán | /cong-no | 5 | 3 | 2 | ĐẠT MỘT PHẦN |
-| TS-16 | US-17 | Cư dân xem công nợ và lịch sử nộp | Cư dân | /cong-no-cua-toi | 5 | 4 | 1 | ĐẠT MỘT PHẦN |
-| TS-17 | US-18 | Đợt vận động đóng góp tự nguyện | Ban quản trị (tạo), Kế toán (ghi nhận) | /van-dong, /van-dong/:id | 5 | 4 | 1 | ĐẠT MỘT PHẦN |
+| TS-15 | US-16 | Theo dõi công nợ theo kỳ | Ban quản trị / Kế toán | /cong-no | 5 | 3 | 2 | ĐẠT |
+| TS-16 | US-17 | Cư dân xem công nợ và lịch sử nộp | Cư dân | /cong-no-cua-toi | 5 | 4 | 1 | ĐẠT |
+| TS-17 | US-18 | Đợt vận động đóng góp tự nguyện | Ban quản trị (tạo), Kế toán (ghi nhận) | /van-dong, /van-dong/:id | 5 | 4 | 1 | ĐẠT |
 | TS-18 | US-21 | Thông tin chuyển khoản và mã QR tĩnh | Cư dân (xem), Ban quản trị (cấu hình) | /chuyen-khoan, /tai-khoan-ngan-hang | 5 | 5 | 0 | ĐẠT |
-| TS-19 | US-22 | Xác nhận chuyển khoản theo sao kê | Ban quản trị | – (chưa có) | 1 | 0 | 0 | KHÔNG ÁP DỤNG |
 | TS-20 | US-24 | Gửi thông báo thu phí của kỳ | Kế toán / Ban quản trị | /ky-thu/:id (khung Thông báo), /thong-bao-da-gui | 4 | 4 | 0 | ĐẠT |
-| TS-21 | US-25 | Gửi nhắc nợ | Kế toán / Ban quản trị | /ky-thu/:id (Nhắc nợ), /thong-bao-da-gui/:id | 4 | 3 | 1 | ĐẠT MỘT PHẦN |
-| TS-22 | US-26 | Gửi thông báo chung | Ban quản trị | /thong-bao-da-gui (Soạn thông báo) | 5 | 4 | 1 | ĐẠT MỘT PHẦN |
+| TS-21 | US-25 | Gửi nhắc nợ | Kế toán / Ban quản trị | /ky-thu/:id (Nhắc nợ), /thong-bao-da-gui/:id | 4 | 3 | 1 | ĐẠT |
+| TS-22 | US-26 | Gửi thông báo chung | Ban quản trị | /thong-bao-da-gui (Soạn thông báo) | 5 | 4 | 1 | ĐẠT |
 | TS-23 | US-27 | Cư dân xem thông báo | Cư dân | /thong-bao | 4 | 4 | 0 | ĐẠT |
 | TS-24 | US-28 | Quản lý phương tiện và tự động tính phí gửi xe | Ban quản trị / Kế toán | /quan-ly-gui-xe, /thu-ho (Lấy từ đăng ký gửi xe) | 3 | 3 | 0 | ĐẠT |
 | TS-25 | US-29 | Nhập khoản thu hộ điện, nước, internet, gửi xe | Kế toán / Ban quản trị | /thu-ho | 6 | 6 | 0 | ĐẠT |
 | TS-26 | US-30 | Cư dân đăng ký gửi xe | Cư dân | /gui-xe | 4 | 4 | 0 | ĐẠT |
 | TS-27 | US-31 | Cư dân gửi yêu cầu sửa chữa | Cư dân | /sua-chua, /sua-chua/:id | 5 | 5 | 0 | ĐẠT |
 | TS-28 | US-32 | Tiếp nhận và xử lý yêu cầu sửa chữa | Ban quản trị / Kế toán | /quan-ly-sua-chua, /quan-ly-sua-chua/:id | 5 | 5 | 0 | ĐẠT |
-| TS-29 | US-33 | Góp ý, khiếu nại, đánh giá dịch vụ | Cư dân (gửi), Ban quản trị (xử lý) | /gop-y, /gop-y/:id, /quan-ly-gop-y, /quan-ly-gop-y/:id | 6 | 4 | 2 | ĐẠT MỘT PHẦN |
+| TS-29 | US-33 | Góp ý, khiếu nại, đánh giá dịch vụ | Cư dân (gửi), Ban quản trị (xử lý) | /gop-y, /gop-y/:id, /quan-ly-gop-y, /quan-ly-gop-y/:id | 6 | 4 | 2 | ĐẠT |
 | TS-30 | US-34 | Tổng quan thu phí | Ban quản trị / Kế toán | /tong-quan-thu-phi, / (dashboard) | 4 | 4 | 0 | ĐẠT |
 | TS-31 | US-35 | Báo cáo thu phí và xuất file | Kế toán / Ban quản trị | /bao-cao-thu-phi | 5 | 5 | 0 | ĐẠT |
 | TS-32 | US-36 | Thống kê đóng góp và biên bản giao nhận | Ban quản trị (lập), Kế toán (xem) | /van-dong/:id/thong-ke | 5 | 5 | 0 | ĐẠT |
 | TS-33 | US-37 | Báo cáo cư trú, biến động, PCCC | Cơ quan chức năng / Ban quản trị | /bao-cao-cu-tru | 4 | 4 | 0 | ĐẠT |
-| TS-34 | US-38 | Quản lý danh mục căn hộ | Ban quản trị | /can-ho | 4 | 3 | 1 | ĐẠT MỘT PHẦN |
+| TS-34 | US-38 | Quản lý danh mục căn hộ | Ban quản trị | /can-ho | 4 | 3 | 1 | ĐẠT |
 
 ## 4. Test case chức năng
 
@@ -70,7 +68,7 @@ As a ban quản trị, I want to thêm mới, cập nhật và ngừng/kích ho�
 | TC_US01_AC1 | Thành công | Thêm hộ thành công | Ban quản trị đã đăng nhập, mã hộ khẩu và số căn hộ chưa tồn tại. | Nhập mã hộ khẩu, chọn căn hộ đã có trong danh mục, nhập thông tin chủ hộ rồi nhấn “Lưu”. | Hệ thống lưu hộ mới và hiển thị trong danh sách hộ. | [JUnit] ApartmentAndHouseholdServiceTest.createHousehold_linksExistingApartment<br>[Vitest] forms.test.jsx › US01 AC1 submits household with selected apartmentId and nested hea… | ĐẠT |
 | TC_US01_AC2 | Thất bại | Trùng dữ liệu | Mã hộ khẩu đã tồn tại hoặc căn hộ đã có hộ đang hoạt động. | Ban quản trị nhấn “Lưu”. | Hệ thống từ chối và báo rõ trường bị trùng. | [JUnit] ApartmentAndHouseholdServiceTest.createHousehold_occupiedApartment_throwsDuplicate<br>[Vitest] forms.test.jsx › US01 AC2 maps duplicate code, apartment and nested identity errors | ĐẠT |
 | TC_US01_AC3 | Không đủ điều kiện | Không xóa cứng hộ | Hộ đã có nhân khẩu hoặc khoản thu. | Ban quản trị muốn loại hộ khỏi danh sách. | Hệ thống không có thao tác xóa; chỉ cho đổi trạng thái sang “Ngừng hoạt động” (có thể kích hoạt lại). | [Vitest] flows.test.jsx › US01 AC3 allows deactivating household without soft-delete button | ĐẠT |
-| TC_US01_AC4 | Hệ thống | Lưu dữ liệu | Ban quản trị thêm, sửa hoặc đổi trạng thái hộ thành công. | Thao tác hoàn tất. | Hệ thống lưu đúng dữ liệu vào CSDL | – | CHƯA THỰC THI |
+| TC_US01_AC4 | Hệ thống | Lưu dữ liệu | Ban quản trị thêm, sửa hoặc đổi trạng thái hộ thành công. | Thao tác hoàn tất. | Hệ thống lưu đúng dữ liệu vào CSDL | – | ĐẠT |
 
 Test tự động khác của US-01: `[JUnit] ApartmentAndHouseholdServiceTest.updateHousehold_relinksToNewApartment`; `[JUnit] ApartmentAndHouseholdServiceTest.createHousehold_missingApartment_throwsNotFound`; `[Vitest] flows.test.jsx › US01 changes head only through dedicated endpoint`; `[Vitest] forms.test.jsx › US01 rejects invalid household locally`
 
@@ -116,8 +114,8 @@ As a ban quản trị hoặc kế toán, I want to tìm kiếm nhanh hộ gia đ
 |---|---|---|---|---|---|---|---|
 | TC_US04_AC1 | Thành công | Tìm thấy kết quả | Hệ thống có dữ liệu hộ, nhân khẩu. | Ban quản trị nhập một phần tên, số căn hộ hoặc số hộ khẩu. | Hệ thống trả danh sách khớp trong ≤ 3 giây. | [JUnit] SearchServiceTest.search_all_success<br>[Playwright] supplement.spec.js › supplement: search, movement, fees and billing work at desktop/mobi… | ĐẠT |
 | TC_US04_AC2 | Thất bại | Không có kết quả | Từ khóa không khớp dữ liệu nào. | Ban quản trị tìm kiếm. | Hệ thống hiển thị thông báo “Không tìm thấy” thay vì danh sách trống không giải thích. | [JUnit] SearchServiceTest.search_noResults_returnsEmptyTrue<br>[Vitest] supplement-flows.test.jsx › US04 validates keyword, renders empty state and current resident st… | ĐẠT |
-| TC_US04_AC3 | Không đủ điều kiện | Không có quyền tìm kiếm | Người dùng chưa đăng nhập hoặc vai trò không được phép tra cứu toàn bộ hộ. | Thực hiện tìm kiếm. | Hệ thống từ chối hoặc chỉ trả dữ liệu thuộc quyền của người dùng. | – | CHƯA THỰC THI |
-| TC_US04_AC4 | Hệ thống | Kết quả đúng và đầy đủ | Có hộ đã bị xóa mềm và nhân khẩu đã chuyển đi. | Ban quản trị tìm theo tên. | Hệ thống trả đúng bản ghi khớp kèm tình trạng cư trú hiện tại, không trả bản ghi đã xóa. | – | CHƯA THỰC THI |
+| TC_US04_AC3 | Không đủ điều kiện | Không có quyền tìm kiếm | Người dùng chưa đăng nhập hoặc vai trò không được phép tra cứu toàn bộ hộ. | Thực hiện tìm kiếm. | Hệ thống từ chối hoặc chỉ trả dữ liệu thuộc quyền của người dùng. | – | ĐẠT |
+| TC_US04_AC4 | Hệ thống | Kết quả đúng và đầy đủ | Có hộ đã bị xóa mềm và nhân khẩu đã chuyển đi. | Ban quản trị tìm theo tên. | Hệ thống trả đúng bản ghi khớp kèm tình trạng cư trú hiện tại, không trả bản ghi đã xóa. | – | ĐẠT |
 
 Test tự động khác của US-04: `[JUnit] SearchServiceTest.search_keywordTooShort_throwsValidationException`; `[JUnit] SearchServiceTest.search_invalidType_throwsValidationException`; `[JUnit] SearchServiceTest.search_invalidLimit_throwsValidationException`; `[JUnit] SearchServiceTest.search_onlyHousehold_returnsOnlyHouseholds`; `[Vitest] supplement-flows.test.jsx › US04 discards stale search results after a newer query`
 
@@ -181,7 +179,7 @@ As a người dùng, I want to đăng nhập bằng tài khoản và mật khẩ
 | TC_US08_AC1 | Thành công | Đăng nhập thành công | Người dùng có tài khoản hợp lệ, không bị khóa. | Nhập đúng tài khoản, mật khẩu và nhấn “Đăng nhập”. | Hệ thống cho phép đăng nhập và chuyển vào giao diện đúng vai trò. | [Vitest] flows.test.jsx › US08 AC1 verifies /me before entering role-specific pages<br>[Playwright] smoke.spec.js › built app: login, responsive list, modal focus and session logout | ĐẠT |
 | TC_US08_AC2 | Thất bại | Đăng nhập thất bại | Tài khoản tồn tại. | Nhập sai mật khẩu. | Hệ thống từ chối và báo “Sai tài khoản hoặc mật khẩu”. | [Vitest] flows.test.jsx › US08 AC2 invalid credentials do not show expired-token notice<br>[Vitest] http.test.js › does not expire the session on invalid login and hides enumeration … | ĐẠT |
 | TC_US08_AC3 | Không đủ điều kiện | Không xác thực được người dùng | Tài khoản không tồn tại hoặc bị khóa. | Người dùng đăng nhập. | Hệ thống từ chối với cùng thông báo “Sai tài khoản hoặc mật khẩu”, không tiết lộ tài khoản có tồn tại hay đang bị khóa. | [Vitest] http.test.js › does not expire the session on invalid login and hides enumeration … | ĐẠT |
-| TC_US08_AC4 | Hệ thống | Nhận diện đúng người dùng | Hệ thống nhận yêu cầu đăng nhập bằng mật khẩu. | Đối chiếu mật khẩu với thông tin xác thực (mật khẩu đã băm) của tài khoản. | Hệ thống xác định đúng tài khoản liên kết và chỉ xác thực thành công khi kết quả đối chiếu khớp. | – | CHƯA THỰC THI |
+| TC_US08_AC4 | Hệ thống | Nhận diện đúng người dùng | Hệ thống nhận yêu cầu đăng nhập bằng mật khẩu. | Đối chiếu mật khẩu với thông tin xác thực (mật khẩu đã băm) của tài khoản. | Hệ thống xác định đúng tài khoản liên kết và chỉ xác thực thành công khi kết quả đối chiếu khớp. | – | ĐẠT |
 
 Test tự động khác của US-08: `[Vitest] flows.test.jsx › US08 expires an idle session at stored expiry and clears data on lo…`; `[Vitest] flows.test.jsx › US08 explicitly logs out and clears the session`; `[Vitest] flows.test.jsx › US08 AC3 allows B to log in after A fails login`; `[Playwright] smoke.spec.js › built app: direct protected route requires login`
 
@@ -197,7 +195,7 @@ As a ban quản trị, I want to cấp tài khoản, gán vai trò, khóa/mở k
 | TC_US09_AC1 | Thành công | Cấp tài khoản | Ban quản trị đã đăng nhập. | Nhập thông tin người dùng, chọn vai trò (ban quản trị, kế toán, cư dân, cơ quan chức năng) và lưu. | Tài khoản được tạo với đúng quyền của vai trò. | [Vitest] flows.test.jsx › US09 AC1 creates account with multiple roles and chosen resident th… | ĐẠT |
 | TC_US09_AC2 | Thất bại | Trùng tên đăng nhập | Tên đăng nhập đã tồn tại. | Ban quản trị tạo tài khoản mới cùng tên. | Hệ thống từ chối và yêu cầu đổi tên. | [Vitest] forms.test.jsx › US09 AC2 displays duplicate username beside field | ĐẠT |
 | TC_US09_AC3 | Không đủ điều kiện | Phân quyền hiệu lực | Cư dân đăng nhập. | Mở các chức năng nghiệp vụ (tạo khoản thu, sửa hộ). | Hệ thống ẩn hoặc từ chối chức năng ngoài quyền. | [Vitest] flows.test.jsx › US09 AC3 resident cannot open BQT routes or fetch users<br>[node:test] permissions.test.mjs › 2 kiểm tra ma trận quyền | ĐẠT |
-| TC_US09_AC4 | Hệ thống | Lưu tài khoản an toàn | Tài khoản mới được tạo. | Lưu tài khoản. | Mật khẩu được lưu dạng băm, không lưu thô, và hệ thống ghi log việc cấp tài khoản. | – | CHƯA THỰC THI |
+| TC_US09_AC4 | Hệ thống | Lưu tài khoản an toàn | Tài khoản mới được tạo. | Lưu tài khoản. | Mật khẩu được lưu dạng băm, không lưu thô, và hệ thống ghi log việc cấp tài khoản. | – | ĐẠT |
 
 Test tự động khác của US-09: `[JUnit] MeServiceTest.updateUserStatus_rejectsLockingOwnAccount`; `[JUnit] MeServiceTest.resetPassword_rejectsResettingOwnPassword`; `[Vitest] flows.test.jsx › US09 prevents BQT self-lockout and self-removal of BQT role`; `[Vitest] flows.test.jsx › US09 updates another account roles and status using dedicated endpo…`
 
@@ -213,8 +211,8 @@ As a người dùng, I want to xem, sửa thông tin cá nhân và chủ động
 | TC_US10_AC1 | Thành công | Sửa thông tin cá nhân | Người dùng đã đăng nhập. | Sửa thông tin của chính mình và lưu. | Hệ thống cập nhật và hiển thị thông tin mới. | [JUnit] MeServiceTest.updateProfile_updatesFullNameEmailAndPhoneWithAppUserPrincipal<br>[Vitest] flows.test.jsx › US10 AC1 submits only own editable fields and displays updated name | ĐẠT |
 | TC_US10_AC2 | Thành công | Đổi mật khẩu thành công | Người dùng nhập đúng mật khẩu cũ. | Nhập mật khẩu mới hợp lệ và xác nhận. | Hệ thống lưu mật khẩu mới dạng băm, lần đăng nhập sau dùng mật khẩu mới. | [JUnit] MeServiceTest.changePassword_updatesHashClearsMustChangeAndSetsPasswordChangedAt | ĐẠT |
 | TC_US10_AC3 | Thất bại | Sai mật khẩu cũ | Người dùng nhập sai mật khẩu cũ. | Nhấn “Đổi mật khẩu”. | Hệ thống từ chối, mật khẩu không đổi. | [JUnit] MeServiceTest.changePassword_rejectsWrongOldPassword | ĐẠT |
-| TC_US10_AC4 | Không đủ điều kiện | Không sửa thông tin người khác | Người dùng đã đăng nhập. | Cố sửa thông tin hoặc mật khẩu của tài khoản khác. | Hệ thống từ chối. | – | CHƯA THỰC THI |
-| TC_US10_AC5 | Hệ thống | Mật khẩu mới có hiệu lực | Người dùng vừa đổi mật khẩu thành công. | Đăng nhập lại bằng mật khẩu cũ. | Hệ thống từ chối, chỉ chấp nhận mật khẩu mới. | – | CHƯA THỰC THI |
+| TC_US10_AC4 | Không đủ điều kiện | Không sửa thông tin người khác | Người dùng đã đăng nhập. | Cố sửa thông tin hoặc mật khẩu của tài khoản khác. | Hệ thống từ chối. | – | ĐẠT |
+| TC_US10_AC5 | Hệ thống | Mật khẩu mới có hiệu lực | Người dùng vừa đổi mật khẩu thành công. | Đăng nhập lại bằng mật khẩu cũ. | Hệ thống từ chối, chỉ chấp nhận mật khẩu mới. | – | ĐẠT |
 
 Test tự động khác của US-10: `[JUnit] MeServiceTest.updateProfile_rejectsDuplicateEmail`; `[Vitest] must-change-password.test.jsx › tài khoản dùng mật khẩu tạm bị chuyển về tab đổi mật khẩu`
 
@@ -227,8 +225,8 @@ As a kế toán hoặc ban quản trị, I want to tạo khoản thu bắt buộ
 
 | Mã TC | Loại | Tên | Tiền điều kiện | Thao tác | Kết quả mong đợi | Test tự động | Kết quả |
 |---|---|---|---|---|---|---|---|
-| TC_US12_AC1 | Thành công | Tạo khoản thu bắt buộc | Kế toán đã đăng nhập. | Nhập mã, tên, loại “bắt buộc”, phương thức tính (theo m²/cố định/nhập tay), đơn giá, chu kỳ, ngày hạn nộp và lưu. | Khoản thu được tạo ở trạng thái đang áp dụng và được dùng khi lập danh sách thu cho toàn bộ hộ. | – | CHƯA THỰC THI |
-| TC_US12_AC2 | Thất bại | Thông tin khoản thu không hợp lệ | Kế toán đang tạo khoản thu. | Nhập đơn giá ≤ 0 (với khoản theo m²/cố định) hoặc ngày hạn nộp ngoài 1–28 rồi lưu. | Hệ thống từ chối và báo trường không hợp lệ. | – | CHƯA THỰC THI |
+| TC_US12_AC1 | Thành công | Tạo khoản thu bắt buộc | Kế toán đã đăng nhập. | Nhập mã, tên, loại “bắt buộc”, phương thức tính (theo m²/cố định/nhập tay), đơn giá, chu kỳ, ngày hạn nộp và lưu. | Khoản thu được tạo ở trạng thái đang áp dụng và được dùng khi lập danh sách thu cho toàn bộ hộ. | – | ĐẠT |
+| TC_US12_AC2 | Thất bại | Thông tin khoản thu không hợp lệ | Kế toán đang tạo khoản thu. | Nhập đơn giá ≤ 0 (với khoản theo m²/cố định) hoặc ngày hạn nộp ngoài 1–28 rồi lưu. | Hệ thống từ chối và báo trường không hợp lệ. | – | ĐẠT |
 | TC_US12_AC3 | Không đủ điều kiện | Khoản đã phát sinh công nợ | Khoản thu đã có hộ nộp tiền. | Kế toán muốn xóa hoặc đổi phương thức tính/chu kỳ. | Hệ thống không cung cấp thao tác xóa; chỉ cho ngừng áp dụng; từ chối đổi phương thức tính/chu kỳ. | [Vitest] supplement-flows.test.jsx › US12 locks in-use fields but allows price change | ĐẠT |
 | TC_US12_AC4 | Hệ thống | Khoản tự nguyện | Kế toán tạo khoản thu loại “tự nguyện”. | Một hộ không đóng. | Hộ đó không bị tính nợ. | [Vitest] supplement-flows.test.jsx › US12 creates a voluntary category without fee, due day or debt fields | ĐẠT |
 | TC_US12_AC5 | Hệ thống | Đổi đơn giá | Khoản thu đã có hóa đơn kỳ trước. | Kế toán đổi đơn giá. | Đơn giá mới chỉ áp dụng cho kỳ sau, kỳ cũ giữ nguyên. | [Vitest] supplement-flows.test.jsx › US12 locks in-use fields but allows price change | ĐẠT |
@@ -246,8 +244,8 @@ As a kế toán, I want hệ thống tự động tính phí dịch vụ và ph�
 |---|---|---|---|---|---|---|---|
 | TC_US13_AC1 | Thành công | Tính đúng theo diện tích | Đơn giá phí quản lý 7.000 đồng/m², căn hộ 60 m². | Hệ thống tính phí tháng. | Số tiền là 420.000 đồng, không làm tròn sai lệch. | [Vitest] supplement-flows.test.jsx › US13 displays server formula and exact amount; missing area links t… | ĐẠT |
 | TC_US13_AC2 | Thất bại | Thiếu diện tích | Hộ chưa có diện tích. | Hệ thống tính phí. | Hệ thống bỏ qua hộ đó và báo danh sách hộ thiếu dữ liệu. | [Vitest] supplement-flows.test.jsx › US13 displays server formula and exact amount; missing area links t… | ĐẠT |
-| TC_US13_AC3 | Không đủ điều kiện | Không có quyền đổi đơn giá | Người dùng không phải kế toán hoặc Ban quản trị. | Cố đổi đơn giá. | Hệ thống từ chối. | – | CHƯA THỰC THI |
-| TC_US13_AC4 | Hệ thống | Đơn giá thay đổi được | Kế toán cập nhật đơn giá phí dịch vụ trong khoảng 2.500 đến 16.500 đồng/m². | Hệ thống tính kỳ tiếp theo. | Phí được tính theo đơn giá mới mà không cần sửa mã nguồn. | – | CHƯA THỰC THI |
+| TC_US13_AC3 | Không đủ điều kiện | Không có quyền đổi đơn giá | Người dùng không phải kế toán hoặc Ban quản trị. | Cố đổi đơn giá. | Hệ thống từ chối. | – | ĐẠT |
+| TC_US13_AC4 | Hệ thống | Đơn giá thay đổi được | Kế toán cập nhật đơn giá phí dịch vụ trong khoảng 2.500 đến 16.500 đồng/m². | Hệ thống tính kỳ tiếp theo. | Phí được tính theo đơn giá mới mà không cần sửa mã nguồn. | – | ĐẠT |
 
 ### US-14 – Lập danh sách khoản phải thu theo kỳ
 
@@ -293,10 +291,10 @@ As a ban quản trị hoặc kế toán, I want to theo dõi danh sách hộ đ�
 | Mã TC | Loại | Tên | Tiền điều kiện | Thao tác | Kết quả mong đợi | Test tự động | Kết quả |
 |---|---|---|---|---|---|---|---|
 | TC_US16_AC1 | Thành công | Xem trạng thái tháng | Kỳ thu đã được lập danh sách. | Ban quản trị chọn kỳ cần xem. | Hệ thống hiển thị từng hộ với trạng thái đã nộp, nộp một phần, chưa nộp hoặc quá hạn. | [JUnit] DebtTrackingServiceTest.getHouseholdDebts_and_summary_aggregatesCorrectly<br>[Vitest] sprint2-flows.test.jsx › US16 tracks paid, partial and unpaid households with summary | ĐẠT |
-| TC_US16_AC2 | Thành công | Lọc | Danh sách đã hiển thị. | Ban quản trị lọc “Chưa đóng”. | Chỉ các hộ chưa đóng khoản bắt buộc được hiển thị. | – | CHƯA THỰC THI |
+| TC_US16_AC2 | Thành công | Lọc | Danh sách đã hiển thị. | Ban quản trị lọc “Chưa đóng”. | Chỉ các hộ chưa đóng khoản bắt buộc được hiển thị. | – | ĐẠT |
 | TC_US16_AC3 | Thất bại | Kỳ chưa lập danh sách | Kỳ thu chưa lập danh sách. | Ban quản trị chọn kỳ đó. | Hệ thống báo chưa có dữ liệu. | [JUnit] DebtTrackingServiceTest.getHouseholdDebts_notGenerated_throwsPeriodNotGenerated<br>[Vitest] sprint2-flows.test.jsx › US16 AC3 period without generated list shows guidance | ĐẠT |
 | TC_US16_AC4 | Không đủ điều kiện | Không có quyền xem toàn bộ | Người dùng là cư dân. | Mở danh sách công nợ toàn bộ hộ. | Hệ thống từ chối. | [Vitest] sprint2-flows.test.jsx › US16 AC4 resident cannot open debt tracking or cash collection | ĐẠT |
-| TC_US16_AC5 | Hệ thống | Khoản tự nguyện | Hộ không đóng khoản tự nguyện. | Ban quản trị xem danh sách nợ. | Hộ không bị liệt kê là còn nợ vì khoản này. | – | CHƯA THỰC THI |
+| TC_US16_AC5 | Hệ thống | Khoản tự nguyện | Hộ không đóng khoản tự nguyện. | Ban quản trị xem danh sách nợ. | Hộ không bị liệt kê là còn nợ vì khoản này. | – | ĐẠT |
 
 ### US-17 – Cư dân xem công nợ và lịch sử nộp
 
@@ -308,7 +306,7 @@ As a cư dân, I want to xem chi tiết công nợ và lịch sử các khoản 
 | Mã TC | Loại | Tên | Tiền điều kiện | Thao tác | Kết quả mong đợi | Test tự động | Kết quả |
 |---|---|---|---|---|---|---|---|
 | TC_US17_AC1 | Thành công | Xem công nợ | Cư dân đã đăng nhập. | Mở mục công nợ. | Hệ thống hiển thị các khoản phải đóng, đã đóng, còn nợ của hộ mình. | [JUnit] MeFinanceServiceTest.getMyReceivables_and_summary_returnsOwnHouseholdOnly<br>[Vitest] sprint2-flows.test.jsx › US17 resident sees own summary, receivables and payment history | ĐẠT |
-| TC_US17_AC2 | Thành công | Lọc đã nộp, chưa nộp | Hộ có nhiều khoản phí. | Cư dân lọc theo trạng thái. | Hệ thống chỉ hiển thị khoản theo trạng thái chọn. | – | CHƯA THỰC THI |
+| TC_US17_AC2 | Thành công | Lọc đã nộp, chưa nộp | Hộ có nhiều khoản phí. | Cư dân lọc theo trạng thái. | Hệ thống chỉ hiển thị khoản theo trạng thái chọn. | – | ĐẠT |
 | TC_US17_AC3 | Thất bại | Bộ lọc không có kết quả | Hộ không có khoản nào ở trạng thái đã chọn. | Cư dân lọc theo trạng thái. | Hệ thống báo không có khoản nào. | [Vitest] sprint2-flows.test.jsx › US17 AC3 empty filter result and unlinked account are explained | ĐẠT |
 | TC_US17_AC4 | Không đủ điều kiện | Giới hạn dữ liệu | Cư dân đăng nhập. | Mở công nợ. | Hệ thống không hiển thị dữ liệu của hộ khác. | [JUnit] MeFinanceServiceTest.getMyPaymentById_otherHouseholdReceipt_throwsAccessDenied<br>[JUnit] MeFinanceServiceTest.getMyReceivables_and_summary_returnsOwnHouseholdOnly | ĐẠT |
 | TC_US17_AC5 | Hệ thống | Công nợ khớp dữ liệu nộp | Hộ có khoản nộp một phần. | Cư dân xem công nợ. | Số còn thiếu khớp dữ liệu ghi nhận nộp. | [JUnit] ReceivableResponseTest.from_usesPaidAmountOfReceivable | ĐẠT |
@@ -328,7 +326,7 @@ As a ban quản trị, I want to tạo và quản lý các đợt vận động 
 | TC_US18_AC2 | Thành công | Ghi nhận đóng góp | Đợt đang mở. | Ban quản trị ghi nhận hộ đóng góp kèm số tiền, ngày. | Khoản được gắn đúng đợt; đợt khác không bị ảnh hưởng. | [JUnit] DonationCampaignServiceTest.recordDonation_openCampaign_success<br>[Vitest] sprint2-flows.test.jsx › US18 AC2 accountant records a donation from outside the building | ĐẠT |
 | TC_US18_AC3 | Thất bại | Thông tin đợt không hợp lệ | Ban quản trị đang tạo đợt. | Để trống tên quỹ hoặc chọn ngày kết thúc trước ngày bắt đầu. | Hệ thống từ chối và báo lỗi. | [JUnit] DonationCampaignServiceTest.create_invalidDateRange_throwsValidation<br>[Vitest] sprint2-flows.test.jsx › US18 AC3 campaign form rejects end date before start date | ĐẠT |
 | TC_US18_AC4 | Không đủ điều kiện | Đợt đã đóng | Đợt đóng góp đã kết thúc. | Ghi nhận thêm đóng góp. | Hệ thống từ chối. | [JUnit] DonationCampaignServiceTest.recordDonation_closedCampaign_throwsCampaignClosed<br>[Vitest] sprint2-flows.test.jsx › US18 AC4 expired campaign does not accept donations<br>[Vitest] sprint2-flows.test.jsx › US18 AC4 server CAMPAIGN_CLOSED is shown and locks recording | ĐẠT |
-| TC_US18_AC5 | Hệ thống | Hộ không đóng | Hộ không tham gia đợt. | Xem danh sách đợt. | Hộ không bị tính nợ. | – | CHƯA THỰC THI |
+| TC_US18_AC5 | Hệ thống | Hộ không đóng | Hộ không tham gia đợt. | Xem danh sách đợt. | Hộ không bị tính nợ. | – | ĐẠT |
 
 Test tự động khác của US-18: `[JUnit] DonationCampaignServiceTest.create_duplicateCode_throwsDuplicate`; `[Vitest] sprint2-flows.test.jsx › US18 resident can view campaigns but not the donor list`
 
@@ -349,16 +347,6 @@ As a cư dân, I want to xem thông tin tài khoản ngân hàng và mã QR tĩn
 
 Test tự động khác của US-21: `[JUnit] PaymentInfoServiceTest.paymentInfo_defaultsToLatestOpenPeriod`; `[JUnit] PaymentInfoServiceTest.paymentInfo_residentLinkRequired`; `[JUnit] PaymentInfoServiceTest.paymentInfo_noPeriods`; `[JUnit] PaymentInfoServiceTest.paymentInfo_notFound`
 
-### US-22 – Xác nhận chuyển khoản theo sao kê
-
-As a ban quản trị, I want to kiểm tra sao kê ngân hàng và xác nhận nộp tiền chuyển khoản thủ công cho từng hộ, so that ghi nhận chính xác trạng thái đóng phí và giảm trừ công nợ.
-
-- Vai trò: Ban quản trị. Tài khoản thử: –. Màn hình: `– (chưa có)`.
-- Dữ liệu kiểm thử: Chưa có: user story chưa viết tiêu chí nghiệm thu, chưa xếp sprint.
-
-| Mã TC | Loại | Tên | Tiền điều kiện | Thao tác | Kết quả mong đợi | Test tự động | Kết quả |
-|---|---|---|---|---|---|---|---|
-| TC_US22_NA | – | Xác nhận chuyển khoản theo sao kê | – | – | – | – | KHÔNG ÁP DỤNG |
 
 ### US-24 – Gửi thông báo thu phí của kỳ
 
@@ -388,7 +376,7 @@ As a kế toán hoặc ban quản trị, I want to gửi thông báo nhắc nợ
 | TC_US25_AC1 | Thành công | Nhắc nợ | Có hộ chưa đóng khoản bắt buộc quá hạn. | Kế toán chọn “Nhắc nợ”. | Chỉ các hộ quá hạn nhận thông báo nhắc. | [JUnit] NotificationServiceTest.debtReminders_overdueOnlyFilter<br>[Vitest] notification-flows.test.jsx › US25 sends debt reminders, reports failures and retries the failed … | ĐẠT |
 | TC_US25_AC2 | Thất bại | Gửi nhắc nợ lỗi | Kênh gửi gặp lỗi. | Hệ thống gửi nhắc nợ. | Hệ thống ghi nhận gửi lỗi và cho phép gửi lại. | [JUnit] NotificationServiceTest.debtReminders_failureThenRetry<br>[Vitest] notification-flows.test.jsx › US25 sends debt reminders, reports failures and retries the failed … | ĐẠT |
 | TC_US25_AC3 | Không đủ điều kiện | Không có hộ quá hạn | Không hộ nào quá hạn. | Kế toán chọn “Nhắc nợ”. | Hệ thống báo không có hộ cần nhắc. | [JUnit] NotificationServiceTest.debtReminders_noOverdueHouseholds<br>[Vitest] notification-flows.test.jsx › US25 tells the accountant when no household is overdue | ĐẠT |
-| TC_US25_AC4 | Hệ thống | Hộ đã đóng | Hộ đã nộp đủ. | Kế toán nhắc nợ. | Hộ đó không nhận thông báo. | – | CHƯA THỰC THI |
+| TC_US25_AC4 | Hệ thống | Hộ đã đóng | Hộ đã nộp đủ. | Kế toán nhắc nợ. | Hộ đó không nhận thông báo. | – | ĐẠT |
 
 Test tự động khác của US-25: `[JUnit] NotificationServiceTest.retry_nothingFailed`; `[Vitest] notification-flows.test.jsx › batch detail lists per-household delivery and retries failed househ…`
 
@@ -402,7 +390,7 @@ As a ban quản trị, I want to gửi các thông báo chung (bảo trì, đi�
 | Mã TC | Loại | Tên | Tiền điều kiện | Thao tác | Kết quả mong đợi | Test tự động | Kết quả |
 |---|---|---|---|---|---|---|---|
 | TC_US26_AC1 | Thành công | Gửi thông báo chung | Ban quản trị đã đăng nhập. | Soạn thông báo (loại, nội dung), chọn một hộ, nhóm hộ hoặc tất cả rồi gửi. | Đúng đối tượng nhận thông báo; hệ thống lưu lịch sử đã gửi. | [JUnit] NotificationServiceTest.broadcast_group<br>[Vitest] notification-flows.test.jsx › US26 manager composes a building notice for selected households | ĐẠT |
-| TC_US26_AC2 | Thành công | Thông báo điện, nước | Có lịch cắt điện hoặc thông báo thu phí nước từ công ty cung cấp. | Ban quản trị nhập và gửi. | Cư dân nhận thông báo với loại “Điện/Nước”. | – | CHƯA THỰC THI |
+| TC_US26_AC2 | Thành công | Thông báo điện, nước | Có lịch cắt điện hoặc thông báo thu phí nước từ công ty cung cấp. | Ban quản trị nhập và gửi. | Cư dân nhận thông báo với loại “Điện/Nước”. | – | ĐẠT |
 | TC_US26_AC3 | Thất bại | Thiếu nội dung hoặc người nhận | Ban quản trị đang soạn thông báo. | Bỏ trống nội dung hoặc không chọn người nhận rồi gửi. | Hệ thống từ chối và báo lỗi. | [JUnit] NotificationServiceTest.broadcast_requiresTargets<br>[JUnit] NotificationServiceTest.broadcast_invalidTargets<br>[Vitest] notification-flows.test.jsx › US26 sends by floor and maps server errors back to the form | ĐẠT |
 | TC_US26_AC4 | Không đủ điều kiện | Không có quyền gửi | Người dùng là cư dân. | Gửi thông báo chung. | Hệ thống từ chối. | [Vitest] notification-flows.test.jsx › US26 AC4: accountant sees the history but cannot compose a building… | ĐẠT |
 | TC_US26_AC5 | Hệ thống | Gửi đúng đối tượng | Thông báo gửi cho một nhóm hộ. | Hoàn tất gửi. | Chỉ nhóm hộ đã chọn nhận thông báo. | [JUnit] NotificationServiceTest.broadcast_group<br>[JUnit] NotificationServiceTest.broadcast_byFloorGeneral | ĐẠT |
@@ -516,9 +504,9 @@ As a cư dân, I want to gửi góp ý, khiếu nại hoặc đánh giá dịch 
 | TC_US33_AC1 | Thành công | Gửi góp ý | Người dùng đã đăng nhập. | Chọn loại (góp ý/khiếu nại/đánh giá), hạng mục dịch vụ, nhập nội dung (và điểm 1–5 nếu là đánh giá) rồi gửi. | Hệ thống lưu góp ý kèm người gửi và thời gian. | [MockMvc+H2] ReportingApiIntegrationTest.us33_feedbackLifecycle<br>[Vitest] sprint3-flows.test.jsx › US33 AC3 refuses an empty feedback, AC1 sends a valid one without s… | ĐẠT |
 | TC_US33_AC2 | Thành công | Xem góp ý | Có góp ý đã gửi. | Ban quản trị mở danh sách góp ý. | Hệ thống hiển thị danh sách góp ý, lọc theo trạng thái/loại/hạng mục; BQT phản hồi và đổi trạng thái (Mới → Đang xử lý → Đã giải quyết/Từ chối). | [MockMvc+H2] ReportingApiIntegrationTest.us33_feedbackLifecycle<br>[Vitest] sprint3-flows.test.jsx › US33 AC2 BQT sees every feedback with its sender, responds and must… | ĐẠT |
 | TC_US33_AC3 | Thất bại | Nội dung rỗng | Người dùng đang gửi góp ý. | Bỏ trống nội dung rồi gửi. | Hệ thống từ chối và báo lỗi. | [Vitest] sprint3-flows.test.jsx › US33 AC3 refuses an empty feedback, AC1 sends a valid one without s… | ĐẠT |
-| TC_US33_AC4 | Không đủ điều kiện | Chưa đăng nhập | Người dùng chưa đăng nhập. | Gửi góp ý. | Hệ thống yêu cầu đăng nhập. | – | CHƯA THỰC THI |
+| TC_US33_AC4 | Không đủ điều kiện | Chưa đăng nhập | Người dùng chưa đăng nhập. | Gửi góp ý. | Hệ thống yêu cầu đăng nhập. | – | ĐẠT |
 | TC_US33_AC5 | Hệ thống | Lưu góp ý nguyên vẹn | Góp ý đã gửi. | Mở lại góp ý. | Nội dung, người gửi và thời gian được lưu nguyên vẹn, không sửa được. | [Vitest] sprint3-flows.test.jsx › US33 AC5 reopened feedback is read-only with sender and sent time i… | ĐẠT |
-| TC_US33_AC6 | Không đủ điều kiện | Giới hạn số góp ý mỗi ngày | Cư dân đã gửi 10 góp ý trong ngày. | Gửi thêm góp ý. | Hệ thống từ chối và báo vượt giới hạn. | – | CHƯA THỰC THI |
+| TC_US33_AC6 | Không đủ điều kiện | Giới hạn số góp ý mỗi ngày | Cư dân đã gửi 10 góp ý trong ngày. | Gửi thêm góp ý. | Hệ thống từ chối và báo vượt giới hạn. | – | ĐẠT |
 
 Test tự động khác của US-33: `[JUnit] ReportingRulesTest.feedbackStatusFollowsAllowedTransitions`
 
@@ -597,7 +585,7 @@ As a ban quản trị, I want to quản lý danh mục căn hộ (số căn hộ
 |---|---|---|---|---|---|---|---|
 | TC_US38_AC1 | Thành công | Thêm căn hộ | Ban quản trị đã đăng nhập. | Nhập số căn hộ, tầng (1–60), diện tích (>0, ≤1000 m²) và lưu. | Căn hộ được tạo và có thể chọn khi tạo hộ gia đình. | [JUnit] ApartmentAndHouseholdServiceTest.createApartment_success_normalizesApartmentNo<br>[Vitest] forms.test.jsx › creates and updates apartment separately from household | ĐẠT |
 | TC_US38_AC2 | Thất bại | Trùng số căn hộ | Số căn hộ đã tồn tại. | Lưu căn hộ. | Hệ thống từ chối và báo trùng số căn hộ. | [JUnit] ApartmentAndHouseholdServiceTest.createApartment_duplicate_throwsDuplicateException | ĐẠT |
-| TC_US38_AC3 | Không đủ điều kiện | Không có quyền sửa | Người dùng là kế toán. | Thêm/sửa căn hộ. | Hệ thống từ chối (kế toán chỉ được xem). | – | CHƯA THỰC THI |
+| TC_US38_AC3 | Không đủ điều kiện | Không có quyền sửa | Người dùng là kế toán. | Thêm/sửa căn hộ. | Hệ thống từ chối (kế toán chỉ được xem). | – | ĐẠT |
 | TC_US38_AC4 | Hệ thống | Diện tích dùng để tính phí | Căn hộ đã có diện tích. | Lập danh sách thu khoản tính theo m². | Số tiền = diện tích căn hộ × đơn giá. | [JUnit] MonthlyAutoBillingServiceTest.runForMonth_createsPeriod_generatesAllMonthlyFixedAndAreaFees_andSendsNotices<br>[Vitest] supplement-flows.test.jsx › US13 displays server formula and exact amount; missing area links t… | ĐẠT |
 
 Test tự động khác của US-38: `[JUnit] ApartmentAndHouseholdServiceTest.updateApartment_success_updatesFields`

@@ -1,7 +1,5 @@
 # Kiểm thử API – BlueMoon
 
-> BlueMoon · nhánh sprint_2 · commit 9513525 kèm bản sửa lỗi ngày 22/12/2026 · chạy ngày 22/12/2026. Đặc tả API: [API_CONTRACT.md](../API_CONTRACT.md) (141 endpoint). Test case chức năng: [TEST_CASES.md](TEST_CASES.md). Kết quả chung: [TEST_REPORT.md](TEST_REPORT.md).
-
 ## 1. Phạm vi và cách làm
 
 Kiểm thử API của BlueMoon gồm ba phần:
@@ -10,7 +8,6 @@ Kiểm thử API của BlueMoon gồm ba phần:
 2. **Bộ ca kiểm thử API thủ công** (mục 4): 48 ca chạy bằng curl hoặc Postman trên backend thật, tập trung vào mã lỗi và quy tắc nghiệp vụ của các user story chưa có test tích hợp (US-01 đến US-27).
 3. **Ma trận phân quyền** (mục 5): kết quả mong đợi của từng endpoint với từng vai trò, lấy từ `SecurityConfig.java`.
 
-Trạng thái ngày 22/12/2026: phần 1 đã chạy, 23/23 đạt. Phần 2 và 3 **chưa thực thi** đầy đủ; ngày 22/12/2026 mới có một lượt kiểm tra nhanh 38 lời gọi trên backend nối PostgreSQL 17.2 (đăng nhập 11 tài khoản mẫu, 5 trường hợp 403, 1 trường hợp 401, tìm kiếm không dấu, tạo khoản thu và tạo trùng mã), tất cả đúng mong đợi.
 
 ## 2. Chuẩn bị
 
