@@ -43,9 +43,9 @@
 | --- | --- | --- |
 | Backend chạy trực tiếp | `http://localhost:8080` | Không có context path. Endpoint viết như trong tài liệu, ví dụ `http://localhost:8080/households`. |
 | Qua frontend (Vite dev, port 5173) | `http://localhost:5173/api/v1` | `vite.config.js` bỏ tiền tố `/api/v1` (hoặc `/api`) rồi chuyển về backend 8080. |
-| Docker Compose (nginx) | `http://<host>/api/v1` | `frontend2/nginx.conf` bỏ tiền tố `/api/v1/` rồi chuyển về `backend:8080`. |
+| Docker Compose (nginx) | `http://<host>/api/v1` | `frontend/nginx.conf` bỏ tiền tố `/api/v1/` rồi chuyển về `backend:8080`. |
 
-Frontend dùng biến `VITE_API_BASE_URL`, mặc định `/api/v1` (`frontend2/src/api/http.js`). **Mọi đường dẫn trong tài liệu này là đường dẫn phía backend**, không kèm tiền tố proxy.
+Frontend dùng biến `VITE_API_BASE_URL`, mặc định `/api/v1` (`frontend/src/api/http.js`). **Mọi đường dẫn trong tài liệu này là đường dẫn phía backend**, không kèm tiền tố proxy.
 
 ### 1.2 Xác thực
 

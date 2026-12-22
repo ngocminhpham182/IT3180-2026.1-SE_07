@@ -112,7 +112,8 @@ function toRows(requests = [], feedbacks = []) {
     .slice(0, 6);
 }
 
-function RequestsPanel() {
+// refreshKey đổi khi người dùng bấm "Tải lại dashboard", để bảng này tải lại cùng các số liệu khác.
+function RequestsPanel({ refreshKey }) {
   const [tab, setTab] = useState("latest");
   const { data, loading, error, reload } = useResource(
     async (signal) => {
@@ -132,7 +133,7 @@ function RequestsPanel() {
         feedbacks.flatMap((f) => f.content || []),
       );
     },
-    [tab],
+    [tab, refreshKey],
   );
   return (
     <Section
@@ -217,7 +218,12 @@ export default function ManagerDashboard() {
   const { user } = useAuth();
   const now = vietnamNow();
   const { year, month } = now;
-  const { data, loading, reload } = useResource(
+  const [refreshKey, setRefreshKey] = useState(0);
+  const {
+    data,
+    loading,
+    reload: reloadData,
+  } = useResource(
     (signal) =>
       settle({
         apartments: apartmentApi.list({ page: 1, size: 1 }, { signal }),
@@ -250,6 +256,10 @@ export default function ManagerDashboard() {
       }),
     [user?.id, year, month],
   );
+  const reload = () => {
+    setRefreshKey((k) => k + 1);
+    reloadData();
+  };
   const kpi = data?.overview?.kpi;
   const residency = data?.residency;
   const pending = data?.pendingRequests?.totalElements;
@@ -347,7 +357,7 @@ export default function ManagerDashboard() {
       <StatTiles tiles={tiles} loading={loading} columns={6} />
 
       <div className="dash-grid">
-        <RequestsPanel />
+        <RequestsPanel refreshKey={refreshKey} />
 
         <Section
           title={`Thống kê thu phí theo tháng (${year})`}

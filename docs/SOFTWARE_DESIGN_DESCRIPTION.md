@@ -1,80 +1,151 @@
 # **TÀI LIỆU MÔ TẢ THIẾT KẾ PHẦN MỀM (SOFTWARE DESIGN DESCRIPTION - SDD)**
 
-## **Dự án:** Hệ thống quản lý hộ gia đình, nhân khẩu và thu phí chung cư **BlueMoon** (Sprint 1)
+## **Dự án:** Hệ thống quản lý hộ gia đình, nhân khẩu và thu phí chung cư **BlueMoon**
+
+> Bản cập nhật ngày 22/12/2026, đối chiếu với mã nguồn nhánh `sprint_2` (sau Sprint 2). Tài liệu mô tả hệ thống ở trạng thái hiện tại, không còn giới hạn trong phạm vi Sprint 1. Khi tài liệu này khác với mã nguồn thì mã nguồn là căn cứ.
 
 ## MỤC LỤC
 
-1. [Tổng quan](#1-tổng-quan)
-2. [Định nghĩa và thuật ngữ](#2-định-nghĩa-và-thuật-ngữ)
-3. [Phân tích yêu cầu](#3-phân-tích-yêu-cầu)
-4. [Use case](#4-use-case)
-5. [Thiết kế kiến trúc](#5-thiết-kế-kiến-trúc)
-6. [Thiết kế lớp](#6-thiết-kế-lớp)
-7. [Thiết kế cơ sở dữ liệu](#7-thiết-kế-cơ-sở-dữ-liệu)
-8. [Thiết kế giao diện](#8-thiết-kế-giao-diện)
-9. [Activity diagram](#9-activity-diagram)
-10. [Sequence diagram](#10-sequence-diagram)
-11. [Thiết kế bảo mật](#11-thiết-kế-bảo-mật)
-12. [Kết luận](#12-kết-luận)
-
+1. [TỔNG QUAN](#1-tổng-quan)
+    * [1.1 Phạm vi hệ thống](#11-phạm-vi-hệ-thống)
+    * [1.2 Mục đích tài liệu](#12-mục-đích-tài-liệu)
+    * [1.3 Đối tượng sử dụng tài liệu](#13-đối-tượng-sử-dụng-tài-liệu)
+    * [1.4 Các bên liên quan (Stakeholders)](#14-các-bên-liên-quan-stakeholders)
+    * [1.5 Công nghệ sử dụng](#15-công-nghệ-sử-dụng)
+2. [ĐỊNH NGHĨA VÀ THUẬT NGỮ](#2-định-nghĩa-và-thuật-ngữ)
+    * [2.1 Thuật ngữ nghiệp vụ](#21-thuật-ngữ-nghiệp-vụ)
+    * [2.2 Thuật ngữ kỹ thuật](#22-thuật-ngữ-kỹ-thuật)
+    * [2.3 Thuật ngữ bảo mật](#23-thuật-ngữ-bảo-mật)
+3. [PHÂN TÍCH YÊU CẦU](#3-phân-tích-yêu-cầu)
+    * [3.1 Actor của hệ thống](#31-actor-của-hệ-thống)
+    * [3.2 Danh sách module chức năng](#32-danh-sách-module-chức-năng)
+    * [3.3 Yêu cầu chức năng (Functional Requirements)](#33-yêu-cầu-chức-năng-functional-requirements)
+    * [3.4 Yêu cầu phi chức năng (Non-Functional Requirements)](#34-yêu-cầu-phi-chức-năng-non-functional-requirements)
+    * [3.5 Bảng phân quyền hệ thống (RBAC Matrix)](#35-bảng-phân-quyền-hệ-thống-rbac-matrix)
+4. [USE CASE DIAGRAM](#4-use-case-diagram)
+    * [4.1 Use Case diagram tổng quan](#41-use-case-diagram-tổng-quan)
+    * [4.2 Use Case diagram theo phân hệ](#42-use-case-diagram-theo-phân-hệ)
+    * [4.3 Danh mục use case](#43-danh-mục-use-case)
+    * [4.4 Đặc tả chi tiết các use case trọng điểm](#44-đặc-tả-chi-tiết-các-use-case-trọng-điểm)
+5. [THIẾT KẾ KIẾN TRÚC](#5-thiết-kế-kiến-trúc)
+    * [5.1 Kiến trúc tổng quan](#51-kiến-trúc-tổng-quan)
+    * [5.2 Sơ đồ thành phần (Component Diagram)](#52-sơ-đồ-thành-phần-component-diagram)
+    * [5.3 Sơ đồ triển khai (Deployment Diagram)](#53-sơ-đồ-triển-khai-deployment-diagram)
+    * [5.4 Cấu trúc Backend (Spring Boot)](#54-cấu-trúc-backend-spring-boot)
+    * [5.5 Cấu trúc Frontend (React)](#55-cấu-trúc-frontend-react)
+    * [5.6 Quy ước REST API & danh mục endpoint](#56-quy-ước-rest-api--danh-mục-endpoint)
+6. [THIẾT KẾ LỚP](#6-thiết-kế-lớp)
+    * [6.1 Tổng quan các lớp chính](#61-tổng-quan-các-lớp-chính)
+    * [6.2 Sơ đồ lớp mô hình miền (Domain Model)](#62-sơ-đồ-lớp-mô-hình-miền-domain-model)
+    * [6.3 Sơ đồ lớp Xác thực & Phân quyền](#63-sơ-đồ-lớp-xác-thực--phân-quyền)
+    * [6.4 Sơ đồ lớp Quản lý Tài khoản & Hồ sơ cá nhân](#64-sơ-đồ-lớp-quản-lý-tài-khoản--hồ-sơ-cá-nhân)
+    * [6.5 Sơ đồ lớp Cư trú](#65-sơ-đồ-lớp-cư-trú)
+    * [6.6 Sơ đồ lớp Đề nghị của cư dân và tra cứu của cơ quan chức năng](#66-sơ-đồ-lớp-đề-nghị-của-cư-dân-và-tra-cứu-của-cơ-quan-chức-năng)
+    * [6.7 Sơ đồ lớp Khoản thu & Kỳ thu](#67-sơ-đồ-lớp-khoản-thu--kỳ-thu)
+    * [6.8 Sơ đồ lớp Thu tiền, Công nợ, Chuyển khoản QR](#68-sơ-đồ-lớp-thu-tiền-công-nợ-chuyển-khoản-qr)
+    * [6.9 Sơ đồ lớp Đợt vận động và biên bản giao nhận](#69-sơ-đồ-lớp-đợt-vận-động-và-biên-bản-giao-nhận)
+    * [6.10 Sơ đồ lớp Thông báo](#610-sơ-đồ-lớp-thông-báo)
+    * [6.11 Sơ đồ lớp Thu hộ, Góp ý, Thống kê và Báo cáo](#611-sơ-đồ-lớp-thu-hộ-góp-ý-thống-kê-và-báo-cáo)
+    * [6.12 Sơ đồ lớp Yêu cầu sửa chữa và Đăng ký gửi xe](#612-sơ-đồ-lớp-yêu-cầu-sửa-chữa-và-đăng-ký-gửi-xe)
+7. [THIẾT KẾ CƠ SỞ DỮ LIỆU](#7-thiết-kế-cơ-sở-dữ-liệu)
+    * [7.1 Sơ đồ thực thể quan hệ (ERD)](#71-sơ-đồ-thực-thể-quan-hệ-erd)
+    * [7.2 Hệ quản trị cơ sở dữ liệu và cách khởi tạo lược đồ](#72-hệ-quản-trị-cơ-sở-dữ-liệu-và-cách-khởi-tạo-lược-đồ)
+    * [7.3 Cấu trúc chi tiết 29 bảng dữ liệu](#73-cấu-trúc-chi-tiết-29-bảng-dữ-liệu)
+    * [7.4 Ràng buộc toàn vẹn & quy tắc dữ liệu quan trọng](#74-ràng-buộc-toàn-vẹn--quy-tắc-dữ-liệu-quan-trọng)
+8. [THIẾT KẾ GIAO DIỆN](#8-thiết-kế-giao-diện)
+    * [8.1 Danh sách màn hình](#81-danh-sách-màn-hình)
+    * [8.2 Quy ước giao diện chung](#82-quy-ước-giao-diện-chung)
+    * [8.3 Đặc tả các màn hình chức năng chính](#83-đặc-tả-các-màn-hình-chức-năng-chính)
+9. [ACTIVITY DIAGRAM](#9-activity-diagram)
+    * [Danh mục sơ đồ hoạt động](#danh-mục-sơ-đồ-hoạt-động)
+10. [SEQUENCE DIAGRAM](#10-sequence-diagram)
+    * [Danh mục sơ đồ tuần tự](#danh-mục-sơ-đồ-tuần-tự)
+11. [THIẾT KẾ BẢO MẬT](#11-thiết-kế-bảo-mật)
+    * [11.1 Tổng quan kiến trúc bảo mật](#111-tổng-quan-kiến-trúc-bảo-mật)
+    * [11.2 Sơ đồ luồng xác thực và phân quyền JWT](#112-sơ-đồ-luồng-xác-thực-và-phân-quyền-jwt)
+    * [11.3 Chính sách mật khẩu](#113-chính-sách-mật-khẩu)
+    * [11.4 Ma trận bảo vệ endpoint](#114-ma-trận-bảo-vệ-endpoint)
+    * [11.5 Các cơ chế bảo vệ khác](#115-các-cơ-chế-bảo-vệ-khác)
+    * [11.6 Hạn chế bảo mật đã biết](#116-hạn-chế-bảo-mật-đã-biết)
+12. [KẾT LUẬN](#12-kết-luận)
+    * [12.1 Tóm tắt thiết kế hệ thống](#121-tóm-tắt-thiết-kế-hệ-thống)
+    * [12.2 Mức độ đáp ứng yêu cầu](#122-mức-độ-đáp-ứng-yêu-cầu)
+    * [12.3 Hạn chế đã biết và hướng phát triển](#123-hạn-chế-đã-biết-và-hướng-phát-triển)
 
 ## 1. TỔNG QUAN
 
-### 1.1 Phạm vi hệ thống sprint 1
+### 1.1 Phạm vi hệ thống
 
-Hệ thống **Quản lý hộ gia đình, nhân khẩu và thu phí chung cư BlueMoon (Sprint 1)** là ứng dụng web quản lý nội bộ phục vụ công tác điều hành, quản trị dân cư và tính toán thu phí của Ban quản trị tòa nhà chung cư BlueMoon. Hệ thống số hóa toàn diện quy trình quản trị, thay thế hoàn toàn phương thức lưu trữ thủ công bằng giấy tờ, sổ sách hoặc các tệp tin Excel rời rạc.
+**BlueMoon** là ứng dụng web giúp Ban quản trị và kế toán chung cư BlueMoon thay sổ giấy và các tệp Excel rời rạc trong việc quản lý cư trú, thu phí và tương tác với cư dân. Hệ thống gồm một ứng dụng một trang (SPA) viết bằng React, một máy chủ REST API viết bằng Spring Boot và cơ sở dữ liệu PostgreSQL.
 
-Phạm vi chức năng trọng tâm trong **Sprint 1**:
+Các nhóm chức năng hiện có trong mã nguồn:
 
-* **Quản lý tài khoản, xác thực và hồ sơ cá nhân:** Đăng nhập JWT bảo mật cao, đổi mật khẩu, phân quyền quản trị theo vai trò (BQT, Kế toán, Cư dân, Cơ quan chức năng), khóa/mở khóa tài khoản, cấp lại mật khẩu tạm thời.
-* **Quản lý hộ gia đình và căn hộ:** Quản lý thông tin căn hộ (số phòng, tầng, diện tích), quản lý hộ gia đình (mã hộ, chủ hộ, trạng thái hoạt động), thay đổi chủ hộ, cập nhật trạng thái hộ.
-* **Quản lý nhân khẩu và biến động cư trú:** Quản lý hồ sơ nhân khẩu theo hộ và toàn chung cư; ghi nhận tiếp nhận nhân khẩu mới theo các diện (chuyển đến, sinh con, tạm trú, đã ở từ trước); quản lý trạng thái cư trú (thường trú, tạm vắng, tạm trú, chuyển đi, qua đời); ghi nhận nhật ký biến động cư trú (append-only) chống sửa/xóa; xóa mềm nhân khẩu có ràng buộc toàn vẹn.
-* **Cổng cư dân và quản lý đề nghị cư trú:** Cổng thông tin cho cư dân tra cứu thông tin hộ gia đình của mình; gửi trực tuyến các đề nghị cư trú (cập nhật thông tin nhân khẩu, khai báo tạm vắng, khai báo tạm trú); theo dõi trạng thái đề nghị; cho phép Ban quản trị kiểm tra hàng đợi đề nghị, xem diff dữ liệu trước/sau để phê duyệt (tự động cập nhật hồ sơ/biến động) hoặc từ chối (bắt buộc nhập lý do).
-* **Quản lý danh mục khoản thu:** Thiết lập các danh mục khoản thu bắt buộc hoặc đóng góp tự nguyện; định cấu hình phương thức tính tiền (theo diện tích căn hộ, cố định theo hộ, hoặc thu theo nhu cầu/thủ công), chu kỳ thu (hàng tháng hoặc một lần), đơn giá áp dụng và ngày đến hạn.
-* **Quản lý kỳ thu phí và lập danh sách khoản phải thu:** Tạo kỳ thu phí theo tháng/năm, tính thử phí (fee calculation preview/dry-run) để kiểm tra công thức tính tiền trước khi chốt, tự động sinh danh sách khoản phải thu (receivables) cho toàn bộ hộ gia đình đang hoạt động theo các khoản thu bắt buộc còn hiệu lực.
-* **Tra cứu và tìm kiếm nhanh:** Công cụ tìm kiếm nhanh toàn hệ thống theo từ khóa đa năng, hỗ trợ tìm kiếm tiếng Việt có dấu và không dấu (nhờ PostgreSQL unaccent và trigram index) cho hộ gia đình và nhân khẩu.
+* **Tài khoản và phân quyền:** đăng nhập bằng JWT, đăng xuất, xem và sửa hồ sơ cá nhân, đổi mật khẩu; Ban quản trị tạo tài khoản, gán vai trò, khóa / mở khóa, đặt lại mật khẩu.
+* **Quản lý cư trú:** danh mục căn hộ; hộ gia đình gắn với căn hộ; nhân khẩu; đổi chủ hộ; ghi nhận biến động cư trú (chuyển đến, chuyển đi, chuyển hộ, sinh, mất, tạm vắng, tạm trú, trở về); xóa mềm nhân khẩu; tìm kiếm nhanh có hỗ trợ gõ không dấu.
+* **Cổng cư dân:** cư dân xem hộ của mình, gửi đề nghị cập nhật hồ sơ, khai báo tạm vắng, tạm trú; Ban quản trị duyệt hoặc từ chối.
+* **Thu phí và công nợ:** danh mục khoản thu, tính thử phí, kỳ thu, lập danh sách khoản phải thu (thủ công và tự động đầu tháng), thu tiền mặt và lập phiếu thu, theo dõi công nợ theo kỳ, cư dân xem công nợ và lịch sử nộp, cấu hình tài khoản ngân hàng và mã QR tĩnh.
+* **Đóng góp tự nguyện và thu hộ:** đợt vận động, ghi nhận đóng góp, thống kê và biên bản giao nhận; cấu hình đơn giá và nhập khoản thu hộ điện, nước, internet (nhập tay hoặc tệp Excel); đăng ký gửi xe và lập phí gửi xe.
+* **Thông báo và góp ý:** thông báo thu phí, nhắc nợ, thông báo chung, hộp thư của cư dân; góp ý và đánh giá dịch vụ; yêu cầu sửa chữa kèm ảnh.
+* **Báo cáo, thống kê:** tổng quan thu phí, báo cáo thu phí (xuất Excel / PDF), thống kê đợt vận động, báo cáo cư trú, biến động và phòng cháy chữa cháy cho cơ quan chức năng; tra cứu xác thực cư trú có ghi nhật ký truy cập.
+
+Những nội dung **nằm ngoài phạm vi** của phiên bản hiện tại (theo SRS mục 1.2 và đúng với mã nguồn): quản lý khoản chi và công khai thu chi quỹ; cổng thanh toán tự động, ví điện tử, hóa đơn điện tử; gửi thông báo qua SMS / email / Zalo; ứng dụng di động gốc; tích hợp thiết bị IoT. Mục 12.3 liệt kê thêm các hạn chế đã biết.
 
 ### 1.2 Mục đích tài liệu
 
-Tài liệu Mô tả Thiết kế Phần mềm (SDD) này đặc tả chi tiết kiến trúc và các yêu cầu kỹ thuật của hệ thống, đóng vai trò:
+Tài liệu Mô tả Thiết kế Phần mềm (SDD) này đặc tả kiến trúc và thiết kế chi tiết của hệ thống, đóng vai trò:
 
-* Là tài liệu cầu nối và chuẩn hóa kỹ thuật giữa tài liệu Yêu cầu phần mềm (SRS) và mã nguồn thực tế của dự án.
-* Làm kim chỉ nam cho các lập trình viên Backend, Frontend và Database phát triển, đồng bộ hóa các API contract và lược đồ cơ sở dữ liệu.
-* Làm căn cứ cho đội ngũ kiểm thử (QA/QC) xây dựng kịch bản kiểm thử (test cases) theo đúng luồng dữ liệu và nghiệp vụ thực tế.
-* Thiết lập nền tảng kỹ thuật và kiến trúc dữ liệu chuẩn mực để sẵn sàng mở rộng cho Sprint 2 (thu tiền mặt tại quầy, quản lý nợ đọng, đợt vận động đóng góp tự nguyện, xác thực cư trú theo thẩm quyền).
+* Là cầu nối giữa tài liệu Yêu cầu phần mềm ([SRS](SOFTWARE_REQUIREMENTS_SPEIFICATION.md)) và mã nguồn thực tế của dự án.
+* Là tài liệu tham chiếu cho lập trình viên Backend, Frontend và người quản trị cơ sở dữ liệu khi bảo trì, mở rộng hệ thống.
+* Là căn cứ cho người kiểm thử xây dựng kịch bản kiểm thử theo đúng luồng dữ liệu và nghiệp vụ.
+
+Tài liệu không lặp lại toàn bộ nội dung của các tài liệu khác mà tóm tắt và dẫn liên kết:
+
+| Nội dung | Tài liệu gốc |
+| --- | --- |
+| Yêu cầu, user story, tiêu chí chấp nhận, NFR | [SOFTWARE_REQUIREMENTS_SPEIFICATION.md](SOFTWARE_REQUIREMENTS_SPEIFICATION.md) |
+| Đặc tả từng endpoint, mã lỗi, DTO | [API_CONTRACT.md](API_CONTRACT.md) |
+| Đặc tả 45 use case | [UML/07_UseCase_Specification/DacTa_UseCase.md](UML/07_UseCase_Specification/DacTa_UseCase.md) |
+| Toàn bộ sơ đồ hoạt động và sơ đồ tuần tự | [UML/05_Activity/ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), [UML/06_Sequence/SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md) |
+| Lược đồ cơ sở dữ liệu | [database/Schema.sql](database/Schema.sql), [database/ERD.svg](database/ERD.svg) |
+| Hướng dẫn cài đặt, chạy | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md), [../DOCKER.md](../DOCKER.md) |
 
 ### 1.3 Đối tượng sử dụng tài liệu
 
 | Đối tượng | Cách thức sử dụng tài liệu |
 | --- | --- |
-| **Quản lý dự án / Product Owner** | Giám sát tiến độ, nghiệm thu tính năng và đối chiếu phạm vi thực thi Sprint 1 |
-| **Lập trình viên Backend** | Triển khai kiến trúc Controller - Service - Repository, xử lý logic nghiệp vụ, bảo mật Spring Security và RESTful APIs |
-| **Lập trình viên Frontend** | Triển khai giao diện React, quản lý trạng thái, routing và tích hợp API thông qua tầng HTTP client |
-| **Người thiết kế & quản trị CSDL** | Xây dựng và tối ưu lược đồ PostgreSQL, các chỉ mục (indexes), hàm bất biến (`f_unaccent`) và triggers toàn vẹn dữ liệu |
-| **Kiểm thử viên (QA/QC)** | Xây dựng và thực thi các bộ kiểm thử đơn vị (Unit Test), kiểm thử tích hợp (Integration Test) và kiểm thử đầu cuối (E2E) |
+| **Quản lý dự án / Product Owner** | Theo dõi phạm vi đã thực hiện, đối chiếu thiết kế với yêu cầu |
+| **Lập trình viên Backend** | Tra cứu cấu trúc Controller - Service - Repository, quy tắc nghiệp vụ, cấu hình bảo mật và danh mục REST API |
+| **Lập trình viên Frontend** | Tra cứu cấu trúc trang, định tuyến, phân quyền phía giao diện và cách gọi API |
+| **Người thiết kế & quản trị CSDL** | Tra cứu cấu trúc 29 bảng, ràng buộc, chỉ mục và cách lược đồ được khởi tạo |
+| **Kiểm thử viên (QA/QC)** | Xây dựng ca kiểm thử theo sơ đồ hoạt động, sơ đồ tuần tự và ma trận phân quyền |
 
 ### 1.4 Các bên liên quan (Stakeholders)
 
-* **Ban quản trị tòa nhà (BQT):** Chủ quản vận hành, quản lý dữ liệu cư dân, xét duyệt đề nghị cư trú và điều hành chung cư.
-* **Bộ phận Kế toán (ACCOUNTANT):** Quản lý tài chính, thiết lập danh mục khoản thu, tạo kỳ thu phí và sinh công nợ phải thu.
-* **Cư dân tòa nhà (RESIDENT):** Người sinh sống tại chung cư, trực tiếp tra cứu hộ gia đình và nộp các đề nghị cư trú trực tuyến.
-* **Cơ quan chức năng (AUTHORITY):** Công an khu vực, chính quyền địa phương có thẩm quyền tra cứu, xác minh thông tin cư trú.
-* **Đội ngũ phát triển phần mềm:** Nhóm kỹ sư phân tích, thiết kế, lập trình và vận hành hệ thống.
+* **Ban quản trị tòa nhà (BQT):** vận hành hệ thống, quản lý dữ liệu cư trú, tài khoản, đóng sổ kỳ thu, gửi thông báo chung, xử lý góp ý.
+* **Bộ phận Kế toán (ACCOUNTANT):** quản lý khoản thu, kỳ thu, thu tiền, công nợ, thu hộ, báo cáo thu phí.
+* **Cư dân tòa nhà (RESIDENT):** xem thông tin hộ, công nợ, thông báo; gửi đề nghị, góp ý, yêu cầu sửa chữa, đăng ký gửi xe.
+* **Cơ quan chức năng (AUTHORITY):** cán bộ được BQT cấp tài khoản để tra cứu xác thực cư trú và xem báo cáo dân cư ở chế độ chỉ đọc.
+* **Đội ngũ phát triển phần mềm:** nhóm phân tích, thiết kế, lập trình, kiểm thử.
 
 ### 1.5 Công nghệ sử dụng
 
-Hệ thống được xây dựng theo mô hình kiến trúc **Web Client - Server (SPA kết hợp RESTful API)**:
+Hệ thống theo mô hình **Web Client - Server (SPA kết hợp RESTful API)**. Phiên bản dưới đây lấy từ `backend/pom.xml`, `frontend/package.json`, `compose.yaml` và hai `Dockerfile`:
 
-| Tầng / Thành phần | Công nghệ thực tế | Ghi chú & Thông số kỹ thuật |
+| Tầng / Thành phần | Công nghệ | Ghi chú |
 | --- | --- | --- |
-| **Frontend** | **React 18.3.1 + Vite 6.0.5** | Ứng dụng Single Page Application (SPA), React Router DOM 7.18.5 |
-| **Giao diện & Icon** | **Custom CSS (`styles.css`) + Lucide React** | Hệ thống style chuẩn hóa hiện đại, bộ icon trực quan của `lucide-react` |
-| **Tầng gọi API FE** | **Fetch API Native wrapper (`http.js`)** | Tự động gắn Bearer Token, chuẩn hóa phản hồi và bọc lỗi `ApiError` |
-| **Backend** | **Java 21 / 25 + Spring Boot 4.x** | Spring Web MVC, Spring Data JPA, Spring Security, Spring Validation, Lombok |
-| **Xác thực & Bảo mật** | **JWT (jjwt 0.12.6) + BCrypt** | Phân quyền vai trò RBAC, token thời hạn 8 giờ (28.800s), kiểm tra trạng thái tài khoản và thời điểm đổi mật khẩu |
-| **Cơ sở dữ liệu** | **PostgreSQL 14+** | Port mặc định `5432`, sử dụng tiện ích mở rộng `pg_trgm` và `unaccent` hỗ trợ tìm kiếm tiếng Việt không dấu |
-| **Giao thức kết nối** | **RESTful API (JSON over HTTP)** | Chuẩn hóa toàn bộ phản hồi qua Envelope: `ApiResponse<T>`, `PageResponse<T>`, `ApiErrorResponse` |
-| **Quản lý mã nguồn & Build** | **Git, Maven Wrapper (`mvnw`), npm** | Backend port mặc định **8080**; Frontend Vite dev server port **5173** (proxy `/api` về port 8080) |
+| **Frontend** | **React ^18.3.1, React Router DOM ^7.18.5, Vite ^6.0.5** | Ứng dụng một trang; yêu cầu Node.js ≥ 22.12 (`engines`); plugin `@vitejs/plugin-react` ^4.3.4 |
+| **Giao diện & biểu tượng** | **CSS thuần (`styles.css`, `theme.css`, `Workspace.css`…) + `lucide-react` ^0.468.0** | Không dùng thư viện UI; có giao diện sáng / tối (`ThemeToggle`, `public/theme-init.js`) |
+| **Tầng gọi API phía FE** | **Fetch API bọc trong `src/api/http.js`, hàm gọi theo nghiệp vụ trong `src/api/services.js`** | Tự gắn Bearer token, chuẩn hóa lỗi, phát sự kiện khi phiên hết hạn; tiền tố mặc định `/api/v1` (`VITE_API_BASE_URL`) |
+| **Backend** | **Java 25, Spring Boot 4.1.2** | `spring-boot-starter-webmvc`, `-data-jpa`, `-security`, `-validation`, `-flyway`; Lombok; DevTools |
+| **Xác thực & bảo mật** | **JJWT 0.12.6 + BCrypt** | JWT ký HMAC, hạn mặc định 28.800 giây (8 giờ, `jwt.expiration-seconds`); phân quyền theo vai trò trong `SecurityConfig` |
+| **Cơ sở dữ liệu** | **PostgreSQL 17** (image `postgres:17-alpine`) | Extension `pg_trgm`, `unaccent`, `pgcrypto`; driver `org.postgresql:postgresql` |
+| **Quản lý lược đồ** | **Flyway** (`flyway-core`, `flyway-database-postgresql`, phiên bản do Spring Boot quản lý) | Migration `db/migration/V1__initial_database_setup.sql`; xem mục 7.2 |
+| **Xuất báo cáo** | **Apache POI `poi-ooxml` 5.5.1, OpenPDF 3.0.7, `jasperreports-fonts` 7.1.1** | Xuất XLSX / DOCX bằng POI, PDF bằng OpenPDF với phông DejaVu (có dấu tiếng Việt) |
+| **Giao thức** | **REST, JSON qua HTTP** | Khuôn phản hồi `ApiResponse<T>`, `PageResponse<T>`, `ApiErrorResponse` |
+| **Kiểm thử Backend** | **Các starter `*-test` của Spring Boot (JUnit, Mockito, MockMvc), H2** | Kiểm thử tích hợp chạy trên H2 chế độ PostgreSQL |
+| **Kiểm thử Frontend** | **Vitest ^4.1.12, Testing Library (`@testing-library/react` ^16.3.0), jsdom ^26.1.0, Playwright ^1.64.1, `node --test`** | `npm run check` chạy kiểm thử đơn vị; `npm run test:browser` chạy Playwright |
+| **Đóng gói & triển khai** | **Docker Compose** (`compose.yaml`, `compose.dev.yaml`) | Backend build bằng `maven:3.10.2-eclipse-temurin-25-noble`, chạy trên `eclipse-temurin:25-jre-jammy`; frontend build bằng `node:22-alpine`, phục vụ bằng `nginx:stable-alpine` |
+| **Mã nguồn & build** | **Git, Maven Wrapper (`mvnw`), npm** | Backend cổng **8080**; Vite dev server cổng **5173** (proxy `/api/v1` và `/api` về 8080); bản Docker mở web ở `127.0.0.1:3000` |
 
 ---
 
@@ -84,337 +155,470 @@ Hệ thống được xây dựng theo mô hình kiến trúc **Web Client - Ser
 
 | Thuật ngữ | Định nghĩa nghiệp vụ |
 | --- | --- |
-| **Ban quản trị (BQT)** | Cơ quan đại diện cho cư dân, có toàn quyền quản trị hệ thống, quản lý tài khoản, hộ gia đình, nhân khẩu, duyệt biến động và duyệt đề nghị cư trú. |
-| **Kế toán (ACCOUNTANT)** | Bộ phận phụ trách tài chính - thu phí: quản lý danh mục khoản thu, tạo kỳ thu phí, tính thử phí và sinh danh sách khoản phải thu. |
-| **Cư dân (RESIDENT)** | Người dùng đang sinh sống tại chung cư, có tài khoản được cấp liên kết 1-1 với hồ sơ nhân khẩu, có quyền tra cứu hộ gia đình của mình và gửi đề nghị cư trú. |
-| **Cơ quan chức năng (AUTHORITY)** | Đơn vị quản lý nhà nước (Công an khu vực, chính quyền) có thẩm quyền tra cứu, thẩm định và xác minh thông tin cư trú của cư dân. |
-| **Căn hộ (Apartment)** | Không gian nhà ở cố định trong chung cư, đặc trưng bởi số căn hộ (`apartmentNo`), tầng (`floor`) và diện tích (`area` tính theo m²). |
-| **Hộ gia đình / Hộ khẩu (Household)** | Đơn vị cư trú gồm một nhóm nhân khẩu cùng chung sống tại một căn hộ, có mã hộ (`householdCode`) duy nhất và trạng thái (`ACTIVE`/`INACTIVE`). Tại một thời điểm, mỗi căn hộ chỉ có duy nhất một hộ gia đình hoạt động. |
-| **Chủ hộ (Household Head)** | Nhân khẩu đại diện pháp lý cho hộ gia đình; mỗi hộ gia đình hoạt động bắt buộc có đúng 1 chủ hộ đang thường trú trong hộ. |
-| **Nhân khẩu (Resident)** | Cá nhân cư trú trong hộ gia đình, có các thông tin nhân thân (họ tên, ngày sinh, giới tính, CCCD/CMND, SĐT, quan hệ với chủ hộ). |
-| **Tình trạng cư trú (ResidencyStatus)** | Trạng thái hiện tại của nhân khẩu: Thường trú (`RESIDING`), Tạm vắng (`TEMPORARILY_ABSENT`), Tạm trú (`TEMPORARY_RESIDENCE`), Đã chuyển đi (`MOVED_OUT`), Đã qua đời (`DECEASED`). |
-| **Biến động cư trú (Resident Movement)** | Sự kiện ghi nhận thay đổi nhân khẩu hoặc cư trú: Tiếp nhận đến (`MOVE_IN`), Chuyển đi (`MOVE_OUT`), Chuyển hộ nội bộ (`TRANSFER`), Khai sinh (`BIRTH`), Khai tử (`DEATH`), Tạm vắng (`TEMPORARY_ABSENCE`), Tạm trú (`TEMPORARY_RESIDENCE`), Trở về (`RETURN`). Bảng dữ liệu được thiết kế chỉ ghi thêm (`append-only`), chống sửa/xóa bằng database trigger. |
-| **Đề nghị cư trú (Resident Request)** | Yêu cầu trực tuyến do cư dân gửi lên Ban quản trị qua Cổng cư dân: Cập nhật thông tin nhân khẩu (`PROFILE_UPDATE`), Khai báo tạm vắng (`TEMPORARY_ABSENCE`), Khai báo tạm trú cho khách (`TEMPORARY_RESIDENCE`). Trạng thái xử lý: Chờ duyệt (`PENDING`), Đã duyệt (`APPROVED`), Từ chối (`REJECTED`), Đã hủy (`CANCELLED`). |
-| **Danh mục khoản thu (Fee Category)** | Khoản phí được cấu hình trên hệ thống: Khoản thu bắt buộc (`MANDATORY`) hoặc Đóng góp tự nguyện (`VOLUNTARY`). Phương thức tính: Theo diện tích (`PER_AREA`), Cố định theo hộ (`FIXED`), hoặc Nhập thủ công/tùy ý (`MANUAL`). Chu kỳ thu: Hàng tháng (`MONTHLY`) hoặc Một lần (`ONE_TIME`). |
-| **Kỳ thu phí (Billing Period)** | Đợt phát động thu phí trong một khoảng thời gian nhất định (thường theo tháng/năm), có mã kỳ, tên kỳ, ngày bắt đầu, ngày kết thúc và trạng thái Mở (`OPEN`) hoặc Đóng (`CLOSED`). |
-| **Khoản phải thu / Công nợ (Receivable)** | Bản ghi công nợ sinh ra cho một hộ gia đình trong một kỳ thu phí đối với một khoản thu bắt buộc; gồm số lượng/diện tích tính phí, đơn giá áp dụng, thành tiền (`amount_due`) và ngày đến hạn (`due_date`). |
-| **Tính thử phí (Fee Calculation Preview)** | Chức năng tính toán trước và mô phỏng công thức số tiền phải nộp cho từng hộ theo từng khoản thu bắt buộc (chế độ Dry-run) nhằm đối soát trước khi chốt sinh công nợ chính thức. |
+| **Ban quản trị (BQT)** | Đại diện cư dân quản lý chung cư; trong hệ thống có toàn quyền về cư trú, tài khoản, đóng sổ kỳ thu, thông báo chung, góp ý, đợt vận động. |
+| **Kế toán (ACCOUNTANT)** | Bộ phận phụ trách thu phí: khoản thu, kỳ thu, thu tiền, công nợ, thu hộ, báo cáo; được xem dữ liệu cư trú. |
+| **Cư dân (RESIDENT)** | Người sống tại chung cư, có tài khoản gắn 1–1 với một hồ sơ nhân khẩu; chỉ thao tác trên dữ liệu của hộ mình. |
+| **Cơ quan chức năng (AUTHORITY)** | Cán bộ công an, chính quyền được cấp tài khoản để tra cứu và xem báo cáo cư trú ở chế độ chỉ đọc. |
+| **Căn hộ (Apartment)** | Đơn vị nhà ở, có số căn hộ, tầng và diện tích (m²). Là danh mục độc lập; diện tích là căn cứ tính phí theo m². |
+| **Hộ gia đình (Household)** | Nhóm nhân khẩu ở một căn hộ, có mã hộ và trạng thái `ACTIVE` / `INACTIVE`. Mỗi căn hộ gắn tối đa một hộ. |
+| **Chủ hộ (Household Head)** | Nhân khẩu đại diện cho hộ; mỗi hộ có tối đa một chủ hộ (ràng buộc chỉ mục duy nhất `uq_resident_household_head`). |
+| **Nhân khẩu (Resident)** | Cá nhân thuộc một hộ, có họ tên, ngày sinh, giới tính, CCCD/CMND, số điện thoại, quan hệ với chủ hộ. |
+| **Tình trạng cư trú (ResidencyStatus)** | `RESIDING` (thường trú), `TEMPORARILY_ABSENT` (tạm vắng), `TEMPORARY_RESIDENCE` (tạm trú), `MOVED_OUT` (đã chuyển đi), `DECEASED` (đã mất). |
+| **Biến động cư trú (Resident Movement)** | Sự kiện thay đổi cư trú: `MOVE_IN`, `MOVE_OUT`, `TRANSFER`, `BIRTH`, `DEATH`, `TEMPORARY_ABSENCE`, `TEMPORARY_RESIDENCE`, `RETURN`. Ứng dụng chỉ thêm, không cung cấp chức năng sửa / xóa. |
+| **Đề nghị của cư dân (Resident Request)** | Yêu cầu cư dân gửi BQT: `PROFILE_UPDATE`, `TEMPORARY_ABSENCE`, `TEMPORARY_RESIDENCE`; trạng thái `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`. |
+| **Khoản thu (Fee Category)** | Loại phí: bắt buộc (`MANDATORY`) hoặc tự nguyện (`VOLUNTARY`); cách tính `PER_AREA`, `FIXED`, `MANUAL`; chu kỳ `MONTHLY`, `ONE_TIME`. |
+| **Kỳ thu (Billing Period)** | Đợt thu theo khoảng ngày, trạng thái `OPEN` / `CLOSED`. Kỳ tự động có mã `PERIOD-yyyyMM`. |
+| **Khoản phải thu (Receivable)** | Số tiền một hộ phải nộp cho một khoản thu trong một kỳ; có số đã nộp và trạng thái `UNPAID`, `PARTIALLY_PAID`, `PAID`. |
+| **Phiếu thu (Payment Receipt)** | Chứng từ ghi nhận một lần nộp tiền của hộ cho một hoặc nhiều khoản phải thu; mã dạng `PT-yyyyMM-NNNN`. |
+| **Tính thử phí (Fee Calculation Preview)** | Tính trước số tiền của một hộ theo các khoản thu, không ghi dữ liệu. |
+| **Đợt vận động (Donation Campaign)** | Đợt quyên góp tự nguyện, có mục tiêu, thời gian, trạng thái `OPEN` / `CLOSED`; kèm các khoản đóng góp và biên bản giao nhận. |
+| **Khoản thu hộ (Utility Charge)** | Tiền điện, nước, internet, gửi xe mà BQT thu hộ nhà cung cấp theo kỳ; mỗi khoản thu hộ sinh một khoản phải thu tương ứng. |
+| **Đợt gửi thông báo (Notification Batch)** | Một lần gửi thông báo tới nhiều hộ; loại `FEE_NOTICE`, `DEBT_REMINDER`, `MAINTENANCE`, `UTILITY`, `SECURITY`, `GENERAL`. |
+| **Góp ý (Feedback)** | Góp ý, khiếu nại hoặc đánh giá dịch vụ của cư dân; trạng thái `NEW`, `IN_PROGRESS`, `RESOLVED`, `REJECTED`. |
+| **Yêu cầu sửa chữa (Repair Request)** | Phản ánh sự cố kỹ thuật kèm ảnh; trạng thái `NEW`, `IN_PROGRESS`, `DONE`, `REJECTED`. |
+| **Nhật ký truy cập (Report Access Log)** | Bản ghi ai đã tra cứu, xem hay xuất dữ liệu cư trú, lúc nào, với tham số gì. |
 
 ### 2.2 Thuật ngữ kỹ thuật
 
 | Thuật ngữ | Định nghĩa kỹ thuật |
 | --- | --- |
-| **SPA** | Single Page Application – Ứng dụng web một trang xây dựng bằng React, chuyển trang mượt mà không tải lại toàn bộ trang web. |
-| **RESTful API** | Giao diện lập trình ứng dụng tuân thủ chuẩn REST, sử dụng các phương thức chuẩn HTTP (GET, POST, PUT, PATCH, DELETE) và định dạng trao đổi dữ liệu JSON. |
-| **API Envelope** | Cấu trúc đóng gói phản hồi chuẩn của API: luôn chứa `success`, `message`, `data` (hoặc `errors`/`details` khi thất bại) giúp Frontend xử lý đồng nhất. |
-| **DTO** | Data Transfer Object – Các đối tượng truyền nhận dữ liệu giữa tầng Controller và Service, cũng như giữa Client và Server. |
-| **ORM / Spring Data JPA** | Tầng trừu tượng hóa ánh xạ các thực thể Java (Entity) xuống các bảng quan hệ trong cơ sở dữ liệu PostgreSQL. |
-| **Trigger Database** | Đoạn mã PL/pgSQL tự động thực thi trong PostgreSQL nhằm ép buộc toàn vẹn dữ liệu (vd: cấm sửa/xóa bảng append-only, tự động cập nhật `updated_at`). |
-| **Trigram & Unaccent Index** | Các chỉ mục GIN kết hợp hàm `f_unaccent` trong PostgreSQL giúp tăng tốc độ tìm kiếm văn bản tiếng Việt gần đúng và không phân biệt dấu. |
+| **SPA** | Single Page Application – ứng dụng web một trang viết bằng React, chuyển trang không tải lại toàn bộ. |
+| **RESTful API** | Giao diện lập trình dùng các phương thức HTTP (GET, POST, PUT, PATCH, DELETE) và dữ liệu JSON. |
+| **API Envelope** | Khuôn phản hồi chung: `success`, `message`, `data`; khi lỗi có `code`, `message`, `errors`, `details`. |
+| **DTO** | Data Transfer Object – đối tượng truyền dữ liệu giữa client, Controller và Service (gói `dto/`). |
+| **ORM / Spring Data JPA** | Tầng ánh xạ entity Java xuống bảng PostgreSQL; dùng cho 17 entity nghiệp vụ. |
+| **`Db` (JDBC mỏng)** | Lớp `support/Db.java` bọc `NamedParameterJdbcTemplate`, dùng cho các bảng không có entity và các truy vấn báo cáo. |
+| **Flyway** | Công cụ quản lý phiên bản lược đồ CSDL; chạy các tệp `V<n>__*.sql` khi ứng dụng khởi động. |
+| **Trigram & Unaccent** | Extension `pg_trgm`, `unaccent` và chỉ mục GIN phục vụ tìm kiếm tiếng Việt gần đúng, không phân biệt dấu. |
+| **Khóa bi quan / lạc quan** | `SELECT … FOR UPDATE` (`@Lock(PESSIMISTIC_WRITE)`) và cột `version` (`@Version`) để tránh xung đột khi nhiều người cùng thao tác. |
 
 ### 2.3 Thuật ngữ bảo mật
 
 | Thuật ngữ | Định nghĩa bảo mật |
 | --- | --- |
-| **JWT** | JSON Web Token – Chuỗi mã hóa stateless chứa thông tin định danh và vai trò của người dùng, được gửi kèm trong header `Authorization: Bearer <token>`. |
-| **BCrypt** | Thuật toán băm mật khẩu một chiều có salt ngẫu nhiên, bảo vệ tuyệt đối mật khẩu người dùng trong CSDL. |
-| **RBAC** | Role-Based Access Control – Cơ chế kiểm soát truy cập dựa trên vai trò người dùng (`BQT`, `ACCOUNTANT`, `RESIDENT`, `AUTHORITY`). |
-| **Stateless Session** | Mô hình xác thực không lưu trữ trạng thái phiên trên bộ nhớ máy chủ (SessionCreationPolicy.STATELESS), tối ưu hóa khả năng mở rộng. |
-| **Soft Delete** | Xóa mềm – Đánh dấu dữ liệu đã bị xóa (bằng cờ hoặc cột thời gian `deleted_at`) thay vì xóa vật lý khỏi CSDL nhằm bảo toàn toàn vẹn tham chiếu. |
+| **JWT** | JSON Web Token – chuỗi ký số chứa tên đăng nhập, `userId`, danh sách vai trò; gửi trong header `Authorization: Bearer <token>`. |
+| **BCrypt** | Thuật toán băm mật khẩu một chiều có salt ngẫu nhiên. |
+| **RBAC** | Role-Based Access Control – kiểm soát truy cập theo vai trò `BQT`, `ACCOUNTANT`, `RESIDENT`, `AUTHORITY`. |
+| **Stateless Session** | Máy chủ không lưu phiên (`SessionCreationPolicy.STATELESS`); mỗi request tự mang token. |
+| **Soft Delete** | Xóa mềm – đánh dấu `deleted_at` thay vì xóa vật lý; áp dụng cho nhân khẩu. |
 
 ---
 
 ## 3. PHÂN TÍCH YÊU CẦU
 
+Chương này tóm tắt yêu cầu ở mức đủ để đọc phần thiết kế. Nội dung đầy đủ (user story, tiêu chí chấp nhận, NFR) nằm trong [SRS](SOFTWARE_REQUIREMENTS_SPEIFICATION.md).
+
 ### 3.1 Actor của hệ thống
 
-Hệ thống có đúng **4 Actor (vai trò)** tham gia vận hành:
+Hệ thống có **4 vai trò người dùng** và **1 tác nhân thời gian**:
 
-| Actor | Tên vai trò | Mã Role (`RoleCode`) | Mô tả & Thẩm quyền chính |
-| --- | --- | --- | --- |
-| **Ban quản trị** | Ban quản trị tòa nhà | `BQT` | **Toàn quyền quản trị:** Quản lý tài khoản người dùng, phân quyền các vai trò; quản lý hộ gia đình, căn hộ; quản lý nhân khẩu, duyệt biến động cư trú; tiếp nhận, thẩm định và phê duyệt/từ chối các đề nghị cư trú trực tuyến từ Cư dân; đóng/mở kỳ thu phí; tra cứu và tìm kiếm nhanh toàn hệ thống. |
-| **Kế toán** | Bộ phận Tài chính - Kế toán | `ACCOUNTANT` | **Quản lý thu phí & công nợ:** Quản lý danh mục khoản thu (tạo, cập nhật, kích hoạt/ngừng); quản lý các kỳ thu phí (tạo kỳ, sửa/xóa kỳ khi chưa sinh công nợ); tính thử phí (preview); tự động sinh danh sách khoản phải thu (generate receivables) cho các hộ gia đình; tra cứu dữ liệu hộ và nhân khẩu phục vụ nghiệp vụ. |
-| **Cư dân** | Cư dân tòa nhà | `RESIDENT` | **Cổng dịch vụ cư dân:** Tài khoản được BQT khởi tạo và liên kết trực tiếp với 1 nhân khẩu trong hộ. Cư dân có quyền xem thông tin căn hộ và danh sách thành viên trong hộ gia đình của mình (`/me/household`); gửi các đề nghị cư trú trực tuyến (cập nhật thông tin, khai báo tạm vắng, khai báo tạm trú); theo dõi trạng thái đề nghị và hủy đề nghị khi còn ở trạng thái `PENDING`; quản lý hồ sơ cá nhân và đổi mật khẩu. |
-| **Cơ quan chức năng** | Công an / Chính quyền | `AUTHORITY` | **Tra cứu theo thẩm quyền:** Tra cứu, thẩm định và xác minh thông tin cư trú, hộ gia đình, nhân khẩu và lịch sử biến động dân cư phục vụ công tác quản lý an ninh trật tự địa bàn theo đúng quy định pháp luật. |
+| Actor | Mã Role (`RoleCode`) | Mô tả & thẩm quyền chính |
+| --- | --- | --- |
+| **Ban quản trị** | `BQT` | Quản lý tài khoản và vai trò; căn hộ, hộ gia đình, nhân khẩu, biến động; duyệt đề nghị của cư dân; khoản thu, kỳ thu, đóng / mở lại kỳ; thu tiền, công nợ, thu hộ, cấu hình đơn giá thu hộ và tài khoản ngân hàng; đợt vận động và biên bản giao nhận; mọi loại thông báo; xử lý góp ý, yêu cầu sửa chữa, đăng ký gửi xe; tổng quan, báo cáo thu phí và báo cáo dân cư. |
+| **Kế toán** | `ACCOUNTANT` | Khoản thu, kỳ thu (không được đóng / mở lại kỳ), lập danh sách phải thu, thu tiền, công nợ, nhập khoản thu hộ, ghi nhận đóng góp, thông báo thu phí và nhắc nợ, tổng quan và báo cáo thu phí; xử lý yêu cầu sửa chữa, duyệt đăng ký gửi xe; chỉ xem dữ liệu căn hộ, hộ, nhân khẩu. |
+| **Cư dân** | `RESIDENT` | Xem hộ của mình, công nợ, lịch sử nộp, thông tin chuyển khoản / QR, thông báo, đợt vận động và đóng góp của hộ; gửi đề nghị cư trú, góp ý, yêu cầu sửa chữa; đăng ký gửi xe. |
+| **Cơ quan chức năng** | `AUTHORITY` | Tra cứu xác thực cư trú, xem hồ sơ hộ / nhân khẩu ở chế độ chỉ đọc; xem và xuất báo cáo cư trú, biến động, PCCC. Mọi lượt tra cứu đều được ghi nhật ký. |
+| **Bộ lập lịch** | — | `MonthlyAutoBillingScheduler` chạy lúc 00:00 ngày 1 hằng tháng (giờ Việt Nam): tạo kỳ thu, lập khoản phải thu, lập phí gửi xe và gửi thông báo thu phí. |
 
-*Lưu ý về phạm vi truy cập công khai:* Hệ thống là phần mềm nội bộ quản trị chung cư, điểm truy cập công khai duy nhất không cần xác thực là API đăng nhập (`POST /auth/login`). Toàn bộ tài khoản người dùng đều do Ban quản trị (`BQT`) tạo lập và quản lý. Hệ thống không mở đăng ký tài khoản tự do công khai để đảm bảo tính xác thực và an toàn tuyệt đối cho dữ liệu cư dân tòa nhà.
+Một tài khoản có thể mang nhiều vai trò (bảng `user_role`); menu phía frontend gộp các nhóm chức năng của từng vai trò (`components/navigation.js`).
+
+*Về truy cập công khai:* hệ thống không có chức năng tự đăng ký; mọi tài khoản do BQT tạo. Các endpoint không cần đăng nhập chỉ gồm `POST /auth/login`, `GET /health` (chỉ tồn tại ở profile `docker`) và các request `OPTIONS`.
 
 ### 3.2 Danh sách module chức năng
 
-Toàn bộ hệ thống trong Sprint 1 được phân rã thành **5 module chức năng nghiệp vụ cốt lõi**:
+Hệ thống được chia thành **6 phân hệ nghiệp vụ** và **1 nhóm tác vụ tự động**, trùng với cách chia của SRS (mục 3.1 – 3.7):
 
 ```
-F. Hệ thống quản lý chung cư và cư dân BlueMoon (Sprint 1)
+BlueMoon
 │
-├── M1. Quản lý tài khoản, xác thực và hồ sơ cá nhân
-│   ├── F1.1 Đăng nhập hệ thống (JWT, kiểm tra trạng thái hoạt động và hiệu lực mật khẩu)
-│   ├── F1.2 Đăng xuất hệ thống (vô hiệu hóa phiên đăng nhập phía client)
-│   ├── F1.3 BQT tạo tài khoản người dùng nội bộ và tài khoản cư dân
-│   ├── F1.4 BQT xem danh sách tài khoản (lọc theo từ khóa, vai trò, trạng thái kích hoạt)
-│   ├── F1.5 BQT xem chi tiết thông tin tài khoản
-│   ├── F1.6 BQT phân quyền / cập nhật vai trò tài khoản
-│   ├── F1.7 BQT khóa / mở khóa tài khoản người dùng (chặn tự khóa chính mình)
-│   ├── F1.8 BQT đặt lại mật khẩu tạm thời cho tài khoản
-│   ├── F1.9 Xem danh sách các vai trò hệ thống
-│   ├── F1.10 Xem thông tin hồ sơ cá nhân
-│   ├── F1.11 Cập nhật thông tin hồ sơ cá nhân
-│   └── F1.12 Đổi mật khẩu cá nhân
+├── M1. Tài khoản và phân quyền                       (US-08, US-09, US-10)
+│   ├── Đăng nhập, đăng xuất
+│   ├── Hồ sơ cá nhân, đổi mật khẩu
+│   └── Quản lý tài khoản: tạo, gán vai trò, khóa / mở khóa, đặt lại mật khẩu
 │
-├── M2. Quản lý hộ gia đình, nhân khẩu và biến động cư trú
-│   ├── F2.1 Thêm mới hộ gia đình (thiết lập mã hộ, số căn hộ, tầng, diện tích và chủ hộ ban đầu)
-│   ├── F2.2 Xem danh sách hộ gia đình (phân trang, tìm kiếm mã hộ, số căn hộ, lọc trạng thái)
-│   ├── F2.3 Xem chi tiết hộ gia đình (thông tin căn hộ, chủ hộ và danh sách nhân khẩu hiện tại)
-│   ├── F2.4 Chỉnh sửa thông tin hộ gia đình / căn hộ
-│   ├── F2.5 Thay đổi chủ hộ gia đình
-│   ├── F2.6 Cập nhật trạng thái hộ gia đình (ACTIVE / INACTIVE)
-│   ├── F2.7 Thêm nhân khẩu vào hộ gia đình
-│   ├── F2.8 Xem danh sách nhân khẩu theo từng hộ gia đình
-│   ├── F2.9 Xem danh sách toàn bộ nhân khẩu trong chung cư
-│   ├── F2.10 Xem chi tiết thông tin nhân khẩu
-│   ├── F2.11 Chỉnh sửa thông tin nhân khẩu
-│   ├── F2.12 Xóa mềm nhân khẩu
-│   ├── F2.13 Ghi nhận biến động nhân khẩu (chuyển đi, chuyển hộ nội bộ, qua đời, tạm vắng, tạm trú, quay về)
-│   ├── F2.14 Tra cứu lịch sử các lần biến động cư trú của nhân khẩu
-│   ├── F2.15 Tra cứu thông tin hộ gia đình theo mã hộ, số căn hộ
-│   └── F2.16 Tra cứu thông tin nhân khẩu theo họ tên
+├── M2. Quản lý cư trú                                 (US-38, US-01 … US-07)
+│   ├── Danh mục căn hộ
+│   ├── Hộ gia đình: tạo kèm chủ hộ, sửa, đổi chủ hộ, ngừng / kích hoạt lại
+│   ├── Nhân khẩu: thêm, sửa, xóa mềm
+│   ├── Biến động cư trú và lịch sử biến động
+│   ├── Tìm kiếm nhanh hộ, nhân khẩu
+│   ├── Cổng cư dân: xem hộ của tôi, gửi / theo dõi / hủy đề nghị
+│   ├── Duyệt, từ chối đề nghị
+│   └── Tra cứu xác thực cư trú cho cơ quan chức năng (có nhật ký truy cập)
 │
-├── M3. Cổng cư dân và quản lý đề nghị cư trú
-│   ├── F3.1 Cư dân xem thông tin hộ gia đình và danh sách thành viên trong hộ
-│   ├── F3.2 Cư dân gửi đề nghị chỉnh sửa thông tin nhân khẩu
-│   ├── F3.3 Cư dân gửi đề nghị khai báo tạm vắng, tạm trú
-│   ├── F3.4 Cư dân theo dõi danh sách các đề nghị đã gửi
-│   ├── F3.5 Cư dân xem chi tiết đề nghị (dữ liệu trước/sau thay đổi, kết quả và lý do từ chối)
-│   ├── F3.6 Cư dân hủy đề nghị đang ở trạng thái PENDING
-│   ├── F3.7 BQT xem danh sách hàng đợi các đề nghị từ cư dân
-│   ├── F3.8 BQT xem chi tiết đề nghị và đối chiếu dữ liệu thay đổi
-│   ├── F3.9 BQT phê duyệt đề nghị
-│   └── F3.10 BQT từ chối đề nghị (bắt buộc nhập lý do)
+├── M3. Thu phí và công nợ                             (US-12 … US-17, US-21)
+│   ├── Danh mục khoản thu, tính thử phí
+│   ├── Kỳ thu: tạo, sửa, xóa, đóng / mở lại
+│   ├── Lập danh sách khoản phải thu (có chạy thử)
+│   ├── Thu tiền mặt, phiếu thu
+│   ├── Theo dõi công nợ theo kỳ, chi tiết công nợ của hộ
+│   ├── Cư dân xem công nợ, lịch sử nộp
+│   └── Tài khoản ngân hàng, mã QR tĩnh, cú pháp chuyển khoản
 │
-├── M4. Quản lý khoản thu và lập danh sách khoản phải thu
-│   ├── F4.1 Tạo mới danh mục khoản thu
-│   ├── F4.2 Xem danh sách danh mục khoản thu
-│   ├── F4.3 Xem thông tin chi tiết danh mục khoản thu
-│   ├── F4.4 Chỉnh sửa danh mục khoản thu
-│   ├── F4.5 Cập nhật trạng thái hoạt động / ngừng sử dụng danh mục khoản thu
-│   ├── F4.6 Tạo mới kỳ thu phí
-│   ├── F4.7 Xem danh sách các kỳ thu phí
-│   ├── F4.8 Xem chi tiết kỳ thu phí
-│   ├── F4.9 Chỉnh sửa thông tin kỳ thu phí
-│   ├── F4.10 Xóa kỳ thu phí
-│   ├── F4.11 Đóng / mở lại kỳ thu phí
-│   ├── F4.12 Tính thử phí và xem trước công thức tính tiền cho từng hộ gia đình
-│   ├── F4.13 Lập danh sách khoản phải thu tự động cho các hộ gia đình
+├── M4. Đóng góp tự nguyện và thu hộ                   (US-18, US-28, US-29, US-30)
+│   ├── Đợt vận động, ghi nhận đóng góp, đóng góp của hộ
+│   ├── Cấu hình đơn giá thu hộ (phẳng / bậc thang, VAT)
+│   ├── Nhập khoản thu hộ điện, nước, internet: nhập tay, tệp Excel
+│   └── Đăng ký gửi xe, duyệt, xếp chỗ; lập phí gửi xe từ xe đang gửi
 │
-└── M5. Chức năng tra cứu dùng chung
-    └── F5.1 Tìm kiếm nhanh toàn hệ thống theo từ khóa (hỗ trợ tìm tiếng Việt không dấu)
+├── M5. Thông báo và góp ý                             (US-24 … US-27, US-31, US-32, US-33)
+│   ├── Thông báo thu phí, nhắc nợ, thông báo chung; theo dõi đợt gửi, gửi lại
+│   ├── Hộp thư thông báo của cư dân
+│   ├── Góp ý, khiếu nại, đánh giá dịch vụ và phản hồi
+│   └── Yêu cầu sửa chữa kèm ảnh, cập nhật tiến độ
+│
+├── M6. Báo cáo, thống kê                              (US-34 … US-37)
+│   ├── Trang chủ (dashboard) theo vai trò
+│   ├── Tổng quan thu phí, thống kê theo tháng / năm, hộ nợ nhiều nhất
+│   ├── Báo cáo thu phí, xuất XLSX / PDF
+│   ├── Thống kê đợt vận động, biên bản giao nhận (PDF / DOCX)
+│   └── Báo cáo cư trú, biến động, PCCC (XLSX / PDF)
+│
+└── M7. Tác vụ tự động
+    └── Lập kỳ thu, khoản phải thu, phí gửi xe và thông báo thu phí đầu tháng
 ```
 
 ### 3.3 Yêu cầu chức năng (Functional Requirements)
 
-Bảng đặc tả các yêu cầu chức năng tương ứng đầy đủ với 7 module của dự án:
+Yêu cầu chức năng được quản lý theo user story (US) trong SRS. Bảng dưới đây ánh xạ từng US sang thành phần thiết kế chính; tiêu chí chấp nhận xem SRS mục 3, đặc tả API xem [API_CONTRACT.md](API_CONTRACT.md).
 
-| Mã yêu cầu | Mô tả chi tiết yêu cầu chức năng | Module tương ứng | Vai trò áp dụng |
-| --- | --- | --- | --- |
-| **FR-01** | Hệ thống cho phép người dùng đăng nhập bằng tên đăng nhập và mật khẩu, kiểm tra trạng thái hoạt động của tài khoản và trả về JWT Bearer Token | M1 | Tất cả |
-| **FR-02** | Hệ thống cho phép người dùng đăng xuất, xóa phiên xác thực phía client | M1 | Tất cả |
-| **FR-03** | Ban quản trị có thể tạo tài khoản người dùng mới (nội bộ hoặc liên kết với nhân khẩu cư dân) và quản lý danh sách tài khoản (lọc, phân trang, xem chi tiết) | M1 | BQT |
-| **FR-04** | Ban quản trị có thể phân quyền/gán vai trò (`BQT`, `ACCOUNTANT`, `RESIDENT`, `AUTHORITY`) cho tài khoản; kiểm tra tính hợp lệ khi gán vai trò `RESIDENT` phải có `residentId` | M1 | BQT |
-| **FR-05** | Ban quản trị có thể khóa / mở khóa tài khoản người dùng; chặn tuyệt đối không cho quản trị viên tự khóa chính mình | M1 | BQT |
-| **FR-06** | Ban quản trị có thể đặt lại mật khẩu tạm thời cho tài khoản (tự sinh mật khẩu ngẫu nhiên hoặc chỉ định, kích hoạt cờ `mustChangePassword = true`) | M1 | BQT |
-| **FR-07** | Người dùng có thể xem và cập nhật thông tin hồ sơ cá nhân của mình (họ tên, email, số điện thoại) | M1 | Tất cả |
-| **FR-08** | Người dùng có thể đổi mật khẩu cá nhân (xác thực mật khẩu hiện tại, mật khẩu mới không trùng mật khẩu cũ và không trùng tên đăng nhập) | M1 | Tất cả |
-| **FR-09** | Ban quản trị có thể tạo mới hộ gia đình gắn với căn hộ (mã hộ duy nhất, số căn hộ duy nhất, tầng, diện tích) và chỉ định chủ hộ ban đầu | M2 | BQT |
-| **FR-10** | Ban quản trị và Kế toán có thể xem danh sách hộ gia đình có phân trang, lọc theo trạng thái (`ACTIVE`, `INACTIVE`) và tìm kiếm theo mã hộ, số căn hộ | M2 | BQT, ACCOUNTANT |
-| **FR-11** | Ban quản trị và Kế toán có thể xem thông tin chi tiết của hộ gia đình (thông tin căn hộ, chủ hộ, danh sách toàn bộ nhân khẩu và số nhân khẩu hiện diện) | M2 | BQT, ACCOUNTANT |
-| **FR-12** | Ban quản trị có thể chỉnh sửa thông tin hộ gia đình và thông tin căn hộ (mã hộ, số phòng, tầng, diện tích) | M2 | BQT |
-| **FR-13** | Ban quản trị có thể thay đổi chủ hộ gia đình bằng cách chọn nhân khẩu hợp lệ đang thường trú (`RESIDING`) trong hộ | M2 | BQT |
-| **FR-14** | Ban quản trị có thể cập nhật trạng thái hoạt động của hộ gia đình (`ACTIVE` / `INACTIVE`) | M2 | BQT |
-| **FR-15** | Ban quản trị có thể tiếp nhận và thêm nhân khẩu mới vào hộ theo các diện: chuyển đến (`MOVE_IN`), sinh con (`BIRTH`), tạm trú (`TEMPORARY_RESIDENCE`), đã ở từ trước (`EXISTING`) | M3 | BQT |
-| **FR-16** | Ban quản trị và Kế toán có thể xem danh sách nhân khẩu theo từng hộ hoặc toàn bộ nhân khẩu trong chung cư, lọc theo tình trạng cư trú và danh sách sắp quá hạn | M3 | BQT, ACCOUNTANT |
-| **FR-17** | Ban quản trị có thể xem chi tiết hồ sơ nhân khẩu và chỉnh sửa thông tin (họ tên, ngày sinh, giới tính, số CCCD, SĐT, quan hệ với chủ hộ) | M3 | BQT |
-| **FR-18** | Ban quản trị có thể xóa mềm nhân khẩu; chỉ cho phép khi nhân khẩu chưa có tài khoản người dùng, chưa phát sinh biến động cư trú và không phải là chủ hộ | M3 | BQT |
-| **FR-19** | Ban quản trị có thể ghi nhận biến động nhân khẩu (chuyển đi, chuyển hộ nội bộ, qua đời, tạm vắng, tạm trú, trở về) lưu vào nhật ký append-only | M3 | BQT |
-| **FR-20** | Ban quản trị và Kế toán có thể tra cứu toàn bộ lịch sử biến động cư trú của từng nhân khẩu | M3 | BQT, ACCOUNTANT |
-| **FR-21** | Cư dân có thể xem thông tin chi tiết căn hộ và danh sách các nhân khẩu trong hộ gia đình của chính mình thông qua Cổng cư dân (`/me/household`) | M4 | RESIDENT |
-| **FR-22** | Cư dân có thể gửi đề nghị cập nhật thông tin nhân khẩu trong hộ (đối chiếu thay đổi dữ liệu) | M4 | RESIDENT |
-| **FR-23** | Cư dân có thể gửi đề nghị khai báo tạm vắng cho thành viên trong hộ gia đình của mình (kèm khoảng thời gian từ ngày - đến ngày) | M4 | RESIDENT |
-| **FR-24** | Cư dân có thể gửi đề nghị khai báo tạm trú cho khách hoặc nhân khẩu mới lưu trú tại căn hộ của mình | M4 | RESIDENT |
-| **FR-25** | Cư dân có thể theo dõi danh sách, xem chi tiết tình trạng đề nghị của mình và hủy đề nghị khi còn ở trạng thái chờ duyệt (`PENDING`) | M4 | RESIDENT |
-| **FR-26** | Ban quản trị có thể xem danh sách hàng đợi các đề nghị từ cư dân, lọc theo trạng thái (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`), căn hộ và loại đề nghị | M4 | BQT |
-| **FR-27** | Ban quản trị có thể xem chi tiết đề nghị cư dân và đối chiếu trực quan dữ liệu trước/sau thay đổi (JSON diff) | M4 | BQT |
-| **FR-28** | Ban quản trị có thể phê duyệt đề nghị cư dân (`APPROVED`); hệ thống tự động cập nhật thông tin nhân khẩu hoặc tự sinh bản ghi biến động cư trú tương ứng | M4 | BQT |
-| **FR-29** | Ban quản trị có thể từ chối đề nghị cư dân (`REJECTED`); bắt buộc phải nhập lý do từ chối để phản hồi lại cho cư dân | M4 | BQT |
-| **FR-30** | Kế toán và BQT có thể tạo mới danh mục khoản thu với các thuộc tính: mã, tên, loại phí (`MANDATORY`/`VOLUNTARY`), phương thức tính (`PER_AREA`/`FIXED`/`MANUAL`), chu kỳ (`MONTHLY`/`ONE_TIME`), đơn giá và ngày đến hạn | M5 | ACCOUNTANT, BQT |
-| **FR-31** | Kế toán và BQT có thể xem danh sách danh mục khoản thu (lọc theo loại phí, trạng thái) và xem chi tiết cấu hình khoản thu | M5 | ACCOUNTANT, BQT |
-| **FR-32** | Kế toán và BQT có thể chỉnh sửa cấu hình danh mục khoản thu; hệ thống khóa sửa các trường cốt lõi nếu khoản thu đã phát sinh công nợ | M5 | ACCOUNTANT, BQT |
-| **FR-33** | Kế toán và BQT có thể cập nhật trạng thái kích hoạt/ngừng sử dụng danh mục khoản thu | M5 | ACCOUNTANT, BQT |
-| **FR-34** | Kế toán và BQT có thể tạo mới, chỉnh sửa hoặc xóa kỳ thu phí; việc sửa và xóa chỉ được phép khi kỳ thu chưa lập danh sách khoản phải thu | M6 | ACCOUNTANT, BQT |
-| **FR-35** | Kế toán và BQT có thể xem danh sách các kỳ thu phí và xem chi tiết kỳ thu kèm các thông số tổng hợp (số hộ, số khoản thu, tổng tiền dự kiến) | M6 | ACCOUNTANT, BQT |
-| **FR-36** | Ban quản trị có thể đóng kỳ thu phí (`CLOSED`) hoặc mở lại kỳ thu phí (`OPEN`) | M6 | BQT |
-| **FR-37** | Kế toán và BQT có thể chạy tính thử phí (Preview) để xem trước công thức tính và bảng số liệu tiền phí của từng hộ gia đình theo từng khoản thu | M6 | ACCOUNTANT, BQT |
-| **FR-38** | Kế toán và BQT có thể lập danh sách khoản phải thu tự động (Generate Receivables) cho toàn bộ hộ gia đình đang hoạt động theo các khoản thu bắt buộc còn hiệu lực | M6 | ACCOUNTANT, BQT |
-| **FR-39** | Kế toán và BQT có thể xem danh sách chi tiết các khoản phải thu (Receivables) đã được sinh ra trong kỳ thu phí | M6 | ACCOUNTANT, BQT |
-| **FR-40** | Người dùng có thể tìm kiếm nhanh toàn hệ thống theo từ khóa đa năng, hỗ trợ tìm kiếm tiếng Việt không phân biệt dấu | M7 | BQT, ACCOUNTANT |
-| **FR-41** | Hệ thống cung cấp chức năng tra cứu nhanh thông tin hộ gia đình theo mã hộ hoặc số căn hộ | M7 | BQT, ACCOUNTANT |
-| **FR-42** | Hệ thống cung cấp chức năng tra cứu nhanh thông tin nhân khẩu theo họ tên | M7 | BQT, ACCOUNTANT |
+| US | Yêu cầu (tóm tắt) | Module | Vai trò | Thành phần backend chính |
+| --- | --- | :---: | --- | --- |
+| **US-08** | Đăng nhập bằng tài khoản được cấp, nhận JWT; đăng xuất | M1 | Tất cả | `AuthController`, `AuthService`, `JwtService` |
+| **US-09** | Tạo tài khoản, gán vai trò, khóa / mở khóa, đặt lại mật khẩu | M1 | BQT | `UserController`, `RoleController`, `UserService` |
+| **US-10** | Xem, sửa hồ sơ cá nhân; đổi mật khẩu | M1 | Tất cả | `MeController`, `MeService` |
+| **US-38** | Quản lý danh mục căn hộ (số căn hộ, tầng, diện tích) | M2 | BQT (ghi), Kế toán (xem) | `ApartmentController`, `ApartmentService` |
+| **US-01** | Thêm, sửa, ngừng / kích hoạt lại hộ gia đình | M2 | BQT (ghi), Kế toán (xem) | `HouseholdController`, `HouseholdService` |
+| **US-02** | Quản lý nhân khẩu trong hộ, xóa mềm, đổi chủ hộ | M2 | BQT (ghi), Kế toán (xem) | `ResidentController`, `ResidentService`, `HouseholdService.changeHouseholdHead` |
+| **US-03** | Ghi nhận biến động cư trú và lưu lịch sử | M2 | BQT (ghi), Kế toán (xem) | `ResidentService.recordMovement` |
+| **US-04** | Tìm kiếm nhanh hộ, nhân khẩu (gõ không dấu) | M2 | BQT, Kế toán | `SearchController`, `SearchService` |
+| **US-05** | Cư dân xem hộ, gửi đề nghị cập nhật hồ sơ | M2 | Cư dân; BQT duyệt | `MeController`, `ResidentRequestController`, `ResidentRequestService` |
+| **US-06** | Cư dân khai báo tạm vắng, tạm trú | M2 | Cư dân; BQT duyệt | `ResidentRequestService` |
+| **US-07** | Tra cứu xác thực cư trú, chỉ xem | M2 | Cơ quan chức năng | `AuthorityController`, `AuthorityService`, `ReportAccessLogService` |
+| **US-12** | Tạo, sửa, bật / tắt khoản thu | M3 | BQT, Kế toán | `FeeCategoryController`, `FeeCategoryService` |
+| **US-13** | Tính phí theo diện tích / cố định, tính thử cho một hộ | M3 | BQT, Kế toán | `FeeCalculationController`, `FeeCalculationService` |
+| **US-14** | Quản lý kỳ thu, lập danh sách khoản phải thu, đóng / mở lại kỳ | M3 | BQT, Kế toán (đóng / mở: chỉ BQT) | `BillingPeriodController`, `BillingGenerationController`, `BillingPeriodService`, `BillingGenerationService`, `MonthlyAutoBillingService` |
+| **US-15** | Thu tiền mặt, lập phiếu thu, cập nhật công nợ | M3 | BQT, Kế toán | `PaymentController`, `PaymentService` |
+| **US-16** | Theo dõi hộ đã nộp, nộp một phần, chưa nộp, quá hạn | M3 | BQT, Kế toán | `DebtTrackingController`, `DebtTrackingService` |
+| **US-17** | Cư dân xem công nợ và lịch sử nộp | M3 | Cư dân | `MeController`, `MeFinanceService` |
+| **US-21** | Tài khoản ngân hàng, QR tĩnh, cú pháp chuyển khoản | M3 | BQT (sửa), Kế toán (xem), Cư dân (xem) | `PaymentConfigController`, `MePaymentController`, `PaymentInfoService` |
+| **US-18** | Đợt vận động và ghi nhận đóng góp | M4 | BQT (quản lý), Kế toán (ghi nhận), Cư dân (xem) | `DonationCampaignController`, `DonationCampaignService` |
+| **US-29** | Cấu hình đơn giá, nhập khoản thu hộ theo kỳ (tay / Excel) | M4 | BQT, Kế toán (đơn giá: chỉ BQT sửa) | `UtilityRateController`, `UtilityChargeController`, `UtilityRateService`, `UtilityChargeService`, `UtilityImportService` |
+| **US-28** | Quản lý phương tiện, lập phí gửi xe theo kỳ | M4 | BQT, Kế toán | `VehicleController`, `VehicleService`, `ParkingBillingService` |
+| **US-30** | Cư dân đăng ký gửi xe, xem phương tiện của hộ | M4 | Cư dân | `MeVehicleController`, `VehicleService` |
+| **US-24** | Gửi thông báo thu phí của kỳ | M5 | BQT, Kế toán | `BillingNotificationController`, `NotificationService` |
+| **US-25** | Nhắc nợ; gửi lại phần lỗi | M5 | BQT, Kế toán | `BillingNotificationController`, `NotificationController`, `NotificationService` |
+| **US-26** | Thông báo chung tới một hộ, nhóm hộ, theo tầng, toàn bộ | M5 | BQT | `NotificationController`, `NotificationService` |
+| **US-27** | Cư dân xem, lọc, đánh dấu đã đọc thông báo | M5 | Cư dân | `MeNotificationController`, `ResidentNotificationService` |
+| **US-31** | Cư dân gửi yêu cầu sửa chữa kèm ảnh, theo dõi | M5 | Cư dân | `MeRepairRequestController`, `RepairRequestService` |
+| **US-32** | Tiếp nhận, cập nhật tiến độ sửa chữa | M5 | BQT, Kế toán | `RepairRequestController`, `RepairRequestService` |
+| **US-33** | Góp ý, khiếu nại, đánh giá dịch vụ; phản hồi, đổi trạng thái | M5 | Cư dân gửi; BQT xử lý | `MeFeedbackController`, `FeedbackController`, `FeedbackService` |
+| **US-34** | Tổng quan thu phí, thống kê, hộ nợ nhiều | M6 | BQT, Kế toán | `DashboardController`, `FeeStatisticsService` |
+| **US-35** | Báo cáo thu phí, xuất Excel / PDF | M6 | BQT, Kế toán | `FeeReportController`, `FeeReportService`, `ExportService` |
+| **US-36** | Thống kê đợt vận động, biên bản giao nhận | M6 | BQT (lập / hủy), Kế toán (xem, xuất) | `DonationStatisticsController`, `DonationHandoverController`, `DonationHandoverService` |
+| **US-37** | Báo cáo cư trú, biến động, PCCC | M6 | Cơ quan chức năng, BQT | `AuthorityReportController`, `AuthorityReportService`, `ResidencyDashboardService` |
 
 ### 3.4 Yêu cầu phi chức năng (Non-Functional Requirements)
 
-| Mã yêu cầu | Tiêu chuẩn chất lượng / Ràng buộc phi chức năng |
-| --- | --- |
-| **NFR-01** | **Giao diện & Ngôn ngữ:** Giao diện người dùng sử dụng hoàn toàn bằng tiếng Việt chuẩn, hỗ trợ bảng mã font Unicode UTF-8 toàn diện, bố cục responsive tương thích tối ưu trên các độ phân giải màn hình desktop và laptop làm việc tiêu chuẩn. |
-| **NFR-02** | **Hiệu năng & Thời gian phản hồi:** Thời gian phản hồi trung bình của các API nghiệp vụ CRUD và tra cứu dưới 1.5 giây trong điều kiện mạng nội bộ tiêu chuẩn. |
-| **NFR-03** | **Bảo mật mật khẩu:** Toàn bộ mật khẩu người dùng phải được băm một chiều an toàn bằng thuật toán **BCrypt** có salt ngẫu nhiên; tuyệt đối không lưu trữ hoặc trả về mật khẩu dạng plain text ở bất kỳ tầng nào. |
-| **NFR-04** | **Bảo mật phiên làm việc (JWT):** Token JWT có thời hạn hiệu lực tối đa 8 giờ (`28800` giây). Trên mỗi request, tầng filter (`JwtAuthenticationFilter`) kiểm tra trạng thái hoạt động thực tế của tài khoản (`user.isActive`) và thời điểm đổi mật khẩu gần nhất (`passwordChangedAt`) để ngay lập tức vô hiệu hóa token cũ nếu có thay đổi. |
-| **NFR-05** | **Toàn vẹn dữ liệu lịch sử:** Bảng ghi nhận biến động nhân khẩu (`resident_movement`) được thiết kế theo cơ chế ghi thêm (`append-only`). Hệ thống sử dụng PostgreSQL trigger (`forbid_modify`) chặn mọi thao tác `UPDATE` hoặc `DELETE` trên bảng này để bảo toàn lịch sử cư trú. |
-| **NFR-06** | **Chính xác trong tính toán tài chính:** Toàn bộ dữ liệu tiền tệ và diện tích căn hộ được mô hình hóa bằng kiểu `BigDecimal` ở Backend và kiểu `NUMERIC(12,2)` / `NUMERIC(14,2)` trong PostgreSQL. Quy tắc làm tròn số tiền thành tiền áp dụng nguyên tắc `HALF_UP` về số nguyên VND, triệt tiêu hoàn toàn sai số làm tròn số thực dấu phẩy động. |
-| **NFR-07** | **Chuẩn hóa khuôn dạng dữ liệu (API Envelope):** Tất cả các endpoint API trả về dữ liệu chuẩn hóa đồng nhất: Response thành công theo cấu trúc `ApiResponse<T>`, Response phân trang chuẩn theo `PageResponse<T>`, và Response lỗi đồng bộ theo `ApiErrorResponse` xử lý bởi `GlobalExceptionHandler`. |
-| **NFR-08** | **Tối ưu hóa tìm kiếm tiếng Việt:** Cơ sở dữ liệu PostgreSQL kích hoạt các extension `pg_trgm` và `unaccent`, cài đặt hàm bất biến `f_unaccent` và tạo chỉ mục GIN trên các trường `household_code`, `apartment_no`, và `full_name` để hỗ trợ tra cứu tiếng Việt tức thì không phụ thuộc dấu. |
-| **NFR-09** | **Khả năng tương thích trình duyệt:** Ứng dụng Frontend hỗ trợ tối ưu trên các trình duyệt web hiện đại phổ biến (Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari). |
-| **NFR-10** | **Sao lưu và phục hồi dữ liệu:** Cơ sở dữ liệu PostgreSQL cho phép thiết lập sao lưu định kỳ tự động (dump/restore) đảm bảo an toàn dữ liệu dân cư và công nợ khi xảy ra sự cố phần cứng. |
+SRS mục 5 định nghĩa 27 yêu cầu phi chức năng (NFR-01 … NFR-27). Bảng dưới đây gom theo nhóm và nêu cơ chế thiết kế tương ứng; cột trạng thái ghi theo những gì kiểm chứng được trong mã nguồn.
+
+| Nhóm | NFR trong SRS | Cơ chế thiết kế | Trạng thái |
+| --- | --- | --- | --- |
+| **Hiệu năng** | NFR-01, 02, 03, 04 | Mọi danh sách đều phân trang (`PageResponse`, mặc định 20, tối đa 100 dòng ở lớp `Db`); chỉ mục trên các cột lọc; lập khoản phải thu bằng một câu `INSERT … SELECT` hàng loạt. | Có trong thiết kế; **chưa có số đo hiệu năng** trong kho mã |
+| **Bảo mật mật khẩu** | NFR-05 | `BCryptPasswordEncoder` (độ mạnh mặc định); API không trả `password_hash`. | Đáp ứng |
+| **Xác thực, phân quyền** | NFR-06 | JWT không trạng thái; quy tắc theo URL và phương thức trong `SecurityConfig`; service của cư dân luôn lấy hộ từ tài khoản đăng nhập (`CurrentHouseholdResolver`). | Đáp ứng |
+| **Chống dò mật khẩu** | NFR-07 | Hệ thống không có chức năng khóa tạm khi đăng nhập sai nhiều lần; yêu cầu này đã loại khỏi phạm vi (22/12/2026). | **Không áp dụng** |
+| **Truy vết** | NFR-08, 09 | `report_access_log` ghi lượt tra cứu của cơ quan chức năng, lượt xem báo cáo mức cá nhân và mọi lượt xuất báo cáo dân cư; các bảng nghiệp vụ lưu người tạo và thời điểm. Chưa có bảng audit chung cho thao tác thêm / sửa / xóa. | Đáp ứng một phần |
+| **Quyền riêng tư** | NFR-10, 11 | Báo cáo dân cư mặc định ở mức tổng hợp (`SUMMARY`); mức cá nhân (`PERSONAL`) phải nêu mục đích và số văn bản yêu cầu. | Đáp ứng một phần |
+| **Toàn vẹn dữ liệu** | NFR-12, 13, 15 | Đề nghị của cư dân chỉ có hiệu lực sau khi BQT duyệt; khoản thu đã phát sinh giao dịch bị khóa sửa các trường cốt lõi (`HAS_TRANSACTIONS`); kỳ đã đóng không ghi thêm (`PERIOD_CLOSED`); báo cáo truy vấn trực tiếp dữ liệu giao dịch. | Đáp ứng |
+| **Độ chính xác tiền tệ** | NFR-14, 25 | `BigDecimal` ở backend, `NUMERIC(12,2)` / `NUMERIC(14,2)` ở CSDL; làm tròn `HALF_UP` về đồng; cú pháp chuyển khoản mặc định `{APARTMENT_NO} {PERIOD_CODE}`. | Đáp ứng |
+| **Cấu hình** | NFR-16 | Đơn giá nằm trong `fee_category`, `utility_rate`, `utility_rate_tier`; không ghi cứng trong mã. | Đáp ứng |
+| **Lưu trữ, độ tin cậy** | NFR-17, 18, 19 | Không xóa cứng dữ liệu nghiệp vụ; volume Docker `postgres_data`; container `restart: unless-stopped` và có health check. Chưa có kịch bản sao lưu định kỳ. | Đáp ứng một phần |
+| **Ràng buộc công nghệ** | NFR-20, 27 | Java 25 + Spring Boot 4.1, React 18 + Vite 6, PostgreSQL 17, Docker Compose; backend chia lớp Controller – Service – Repository, frontend chia `pages` / `components` / `api`. | Đáp ứng |
+| **Đồng thời** | NFR-21 | Khóa bi quan trên kỳ thu, khoản phải thu, nhân khẩu, đề nghị, đợt thông báo; khóa lạc quan bằng cột `version` trên `receivable`, `utility_charge`. | Đáp ứng |
+| **Khả năng sử dụng, tương thích** | NFR-22, 23, 24, 26 | Giao diện tiếng Việt, có chế độ tối; dữ liệu UTF-8; xuất XLSX, PDF, DOCX; thông báo phân mức `IMPORTANT` / `NORMAL`. | Đáp ứng |
 
 ### 3.5 Bảng phân quyền hệ thống (RBAC Matrix)
 
-Dưới đây là ma trận phân quyền chi tiết cho 4 vai trò của hệ thống trong Sprint 1, phản ánh chính xác cấu hình an ninh tại `SecurityConfig.java` và module phân quyền Frontend `permissions.js`:
+Ma trận dưới đây phản ánh cấu hình trong `backend/.../security/SecurityConfig.java` và các điều kiện vai trò của route trong `frontend/src/App.jsx`, `frontend/src/auth/permissions.js`. Backend không dùng `@PreAuthorize`; toàn bộ quy tắc phân quyền theo vai trò nằm trong `SecurityConfig`. Ký hiệu: ✔ được phép, ✖ không được phép, "Xem" là chỉ đọc.
 
-| Module | Nhóm chức năng nghiệp vụ | BQT | Kế toán (ACCOUNTANT) | Cư dân (RESIDENT) | CQCN (AUTHORITY) |
+| Module | Nhóm chức năng | BQT | Kế toán | Cư dân | CQCN |
 | --- | --- | :---: | :---: | :---: | :---: |
-| **M1** | Đăng nhập hệ thống (`POST /auth/login`) | ✔ | ✔ | ✔ | ✔ |
-| | Đổi mật khẩu cá nhân & Xem/Sửa hồ sơ (`/me`) | ✔ | ✔ | ✔ | ✔ |
-| | Quản lý người dùng (Xem danh sách, Tạo mới, Khóa/Mở khóa, Reset mật khẩu) | ✔ | ✖ | ✖ | ✖ |
-| | Phân quyền vai trò người dùng (`/users/{id}/roles`) | ✔ | ✖ | ✖ | ✖ |
-| | Xem danh sách các vai trò hệ thống (`/roles`) | ✔ | ✖ | ✖ | ✖ |
-| **M2** | Xem danh sách & Chi tiết hộ gia đình, căn hộ | ✔ | ✔ | ✖ | Tra cứu |
-| | Thêm mới, Chỉnh sửa thông tin hộ gia đình & căn hộ | ✔ | ✖ | ✖ | ✖ |
-| | Thay đổi chủ hộ gia đình | ✔ | ✖ | ✖ | ✖ |
-| | Cập nhật trạng thái hộ gia đình (`ACTIVE`/`INACTIVE`) | ✔ | ✖ | ✖ | ✖ |
-| **M3** | Xem danh sách & Chi tiết hồ sơ nhân khẩu | ✔ | ✔ | ✖ | Tra cứu |
-| | Tiếp nhận và thêm nhân khẩu vào hộ gia đình | ✔ | ✖ | ✖ | ✖ |
-| | Chỉnh sửa thông tin nhân khẩu | ✔ | ✖ | ✖ | ✖ |
-| | Xóa mềm nhân khẩu | ✔ | ✖ | ✖ | ✖ |
-| | Ghi nhận biến động cư trú nhân khẩu | ✔ | ✖ | ✖ | ✖ |
-| | Tra cứu lịch sử biến động cư trú | ✔ | ✔ | ✖ | Tra cứu |
-| **M4** | Cổng cư dân: Xem thông tin hộ gia đình của mình (`GET /me/household`) | ✖ | ✖ | ✔ (Hộ mình) | ✖ |
-| | Cư dân gửi đề nghị cư trú (Cập nhật nhân khẩu, Tạm vắng, Tạm trú) | ✖ | ✖ | ✔ | ✖ |
-| | Cư dân theo dõi danh sách, chi tiết và hủy đề nghị `PENDING` | ✖ | ✖ | ✔ | ✖ |
-| | BQT quản lý hàng đợi đề nghị (Xem danh sách, Xem diff JSON chi tiết) | ✔ | ✖ | ✖ | ✖ |
-| | BQT phê duyệt đề nghị cư dân (`APPROVED`) | ✔ | ✖ | ✖ | ✖ |
-| | BQT từ chối đề nghị cư dân kèm lý do (`REJECTED`) | ✔ | ✖ | ✖ | ✖ |
-| **M5** | Xem danh sách & Chi tiết danh mục khoản thu | ✔ | ✔ | ✖ | ✖ |
-| | Tạo mới, Cập nhật danh mục khoản thu | ✔ | ✔ | ✖ | ✖ |
-| | Cập nhật trạng thái sử dụng khoản thu (`active`/`inactive`) | ✔ | ✔ | ✖ | ✖ |
-| **M6** | Xem danh sách & Chi tiết kỳ thu phí | ✔ | ✔ | ✖ | ✖ |
-| | Tạo mới, Chỉnh sửa, Xóa kỳ thu phí (khi chưa sinh công nợ) | ✔ | ✔ | ✖ | ✖ |
-| | Tính thử phí (Preview / Dry-run calculation) | ✔ | ✔ | ✖ | ✖ |
-| | Lập danh sách khoản phải thu tự động (Generate Receivables) | ✔ | ✔ | ✖ | ✖ |
-| | Xem danh sách công nợ phải thu trong kỳ | ✔ | ✔ | ✖ | ✖ |
-| | Đóng / Mở lại kỳ thu phí (`PATCH /billing-periods/{id}/status`) | ✔ | ✖ | ✖ | ✖ |
-| **M7** | Tìm kiếm nhanh toàn hệ thống theo từ khóa (hỗ trợ không dấu) | ✔ | ✔ | ✖ | Tra cứu |
-| | Tra cứu nhanh hộ gia đình theo mã hộ, số phòng | ✔ | ✔ | ✖ | Tra cứu |
-| | Tra cứu nhanh nhân khẩu theo họ tên | ✔ | ✔ | ✖ | Tra cứu |
+| **M1** | Đăng nhập, đăng xuất, hồ sơ cá nhân, đổi mật khẩu (`/auth/**`, `/me`, `/me/password`) | ✔ | ✔ | ✔ | ✔ |
+| | Quản lý tài khoản, vai trò (`/users/**`, `/roles`) | ✔ | ✖ | ✖ | ✖ |
+| **M2** | Căn hộ (`/apartments`) | ✔ | Xem | ✖ | ✖ |
+| | Hộ gia đình, nhân khẩu, lịch sử biến động (`/households/**`, `/residents/**`) | ✔ | Xem | ✖ | ✖ |
+| | Ghi nhận biến động, đổi chủ hộ, đổi trạng thái hộ, xóa mềm nhân khẩu | ✔ | ✖ | ✖ | ✖ |
+| | Tìm kiếm nhanh (`/search`) | ✔ | ✔ | ✖ | ✖ |
+| | Xem hộ của tôi, gửi / hủy đề nghị (`/me/household`, `/me/resident-requests/**`) | ✖ | ✖ | ✔ | ✖ |
+| | Duyệt, từ chối đề nghị (`/resident-requests/**`) | ✔ | ✖ | ✖ | ✖ |
+| | Tra cứu xác thực cư trú (`/authority/residence/verify`, `/authority/households/{id}`, `/authority/residents/{id}`) | ✖ | ✖ | ✖ | ✔ |
+| **M3** | Khoản thu, tính thử phí (`/fee-categories/**`, `/fee-calculation/preview`) | ✔ | ✔ | ✖ | ✖ |
+| | Kỳ thu: tạo, sửa, xóa, xem, lập danh sách phải thu (`/billing-periods/**`) | ✔ | ✔ | ✖ | ✖ |
+| | Đóng / mở lại kỳ thu (`PATCH /billing-periods/{id}/status`) | ✔ | ✖ | ✖ | ✖ |
+| | Thu tiền mặt, phiếu thu (`/payments/**`) | ✔ | ✔ | ✖ | ✖ |
+| | Theo dõi công nợ (`…/household-debts`, `…/debt-summary`, `/households/{id}/debt-details`) | ✔ | ✔ | ✖ | ✖ |
+| | Công nợ, lịch sử nộp, thông tin chuyển khoản của hộ mình (`/me/receivables/**`, `/me/payments/**`, `/me/payment-info`) | ✖ | ✖ | ✔ | ✖ |
+| | Tài khoản ngân hàng nhận tiền (`/payment-settings/bank-transfer`) | ✔ | Xem | ✖ | ✖ |
+| **M4** | Đợt vận động: tạo, sửa, đóng / mở (`/donation-campaigns`) | ✔ | ✖ | ✖ | ✖ |
+| | Xem danh sách, chi tiết đợt vận động | ✔ | ✔ | ✔ | ✖ |
+| | Ghi nhận, xem danh sách đóng góp (`/donation-campaigns/{id}/donations`) | ✔ | ✔ | ✖ | ✖ |
+| | Đóng góp của hộ mình (`/me/donations`) | ✖ | ✖ | ✔ | ✖ |
+| | Đơn giá thu hộ (`/utility-rates`) | ✔ | Xem | ✖ | ✖ |
+| | Khoản thu hộ theo kỳ, nhập Excel, lập phí gửi xe (`/billing-periods/{id}/utility-charges/**`) | ✔ | ✔ | ✖ | ✖ |
+| | Duyệt, quản lý đăng ký gửi xe (`/vehicles/**`) | ✔ | ✔ | ✖ | ✖ |
+| | Đăng ký gửi xe, xem xe của hộ (`/me/vehicles/**`) | ✖ | ✖ | ✔ | ✖ |
+| **M5** | Thông báo thu phí, nhắc nợ; lịch sử đợt gửi, gửi lại | ✔ | ✔ | ✖ | ✖ |
+| | Thông báo chung (`POST /notifications/broadcast`) | ✔ | ✖ | ✖ | ✖ |
+| | Hộp thư thông báo (`/me/notifications/**`) | ✖ | ✖ | ✔ | ✖ |
+| | Gửi, theo dõi góp ý (`/me/feedbacks/**`) | ✖ | ✖ | ✔ | ✖ |
+| | Xử lý góp ý (`/feedbacks/**`) | ✔ | ✖ | ✖ | ✖ |
+| | Gửi, theo dõi yêu cầu sửa chữa (`/me/repair-requests/**`) | ✖ | ✖ | ✔ | ✖ |
+| | Xử lý yêu cầu sửa chữa (`/repair-requests/**`) | ✔ | ✔ | ✖ | ✖ |
+| **M6** | Tổng quan và báo cáo thu phí (`/dashboard/**`, `/reports/**`) | ✔ | ✔ | ✖ | ✖ |
+| | Thống kê đợt vận động, xem / xuất biên bản giao nhận | ✔ | ✔ | ✖ | ✖ |
+| | Lập, hủy biên bản giao nhận; xuất bản nháp biên bản | ✔ | ✖ | ✖ | ✖ |
+| | Báo cáo cư trú, biến động, PCCC (`/authority/reports/**`) | ✔ | ✖ | ✖ | ✔ |
+
+Ma trận chi tiết theo từng mẫu URL nằm ở mục 11.4.
 
 ---
-
-
-
-
 
 ## 4. USE CASE DIAGRAM
 
 ### 4.1 Use Case diagram tổng quan
 
-Hệ thống quản lý chung cư BlueMoon (Sprint 1) được thiết kế xoay quanh **4 tác nhân (Actors)** chính: **Ban quản trị (BQT)**, **Kế toán (ACCOUNTANT)**, **Cư dân (RESIDENT)** và **Cơ quan chức năng (AUTHORITY)**. 
+Hệ thống có 45 use case (UC01 – UC45) của 4 tác nhân người dùng **Ban quản trị**, **Kế toán**, **Cư dân**, **Cơ quan chức năng** và tác nhân thời gian **Bộ lập lịch**. Mã nguồn PlantUML và ảnh của các sơ đồ nằm trong thư mục [`UML/02_UseCase/`](UML/02_UseCase/).
 
-** [`docs/UML/UseCaseDiagram.asta`](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/UseCaseDiagram.asta)
+![Use case tổng quan](UML/02_UseCase/UC00_TongQuan.png)
 
+*Hình 4.1 – Use case tổng quan ([UC00_TongQuan.puml](UML/02_UseCase/UC00_TongQuan.puml))*
 
-### 4.2 Đặc tả chi tiết các use case trọng điểm
+### 4.2 Use Case diagram theo phân hệ
 
-#### UC-01: Đăng nhập hệ thống
+| Sơ đồ | Phân hệ | Use case |
+| --- | --- | --- |
+| [UC01_TaiKhoan](UML/02_UseCase/UC01_TaiKhoan.png) | M1. Tài khoản và phân quyền | UC01 – UC05 |
+| [UC02_CuTru](UML/02_UseCase/UC02_CuTru.png) | M2. Quản lý cư trú | UC06 – UC15 |
+| [UC03_ThuPhi](UML/02_UseCase/UC03_ThuPhi.png) | M3. Thu phí và công nợ | UC16 – UC25 |
+| [UC04_DongGop_ThuHo](UML/02_UseCase/UC04_DongGop_ThuHo.png) | M4. Đóng góp tự nguyện và thu hộ | UC26 – UC30, UC44, UC45 |
+| [UC05_ThongBao_GopY](UML/02_UseCase/UC05_ThongBao_GopY.png) | M5. Thông báo và góp ý | UC31 – UC37, UC42, UC43 |
+| [UC06_BaoCao](UML/02_UseCase/UC06_BaoCao.png) | M6. Báo cáo, thống kê | UC38 – UC41 |
+
+![Use case tài khoản](UML/02_UseCase/UC01_TaiKhoan.png)
+
+*Hình 4.2 – Tài khoản và phân quyền*
+
+![Use case cư trú](UML/02_UseCase/UC02_CuTru.png)
+
+*Hình 4.3 – Quản lý cư trú*
+
+![Use case thu phí](UML/02_UseCase/UC03_ThuPhi.png)
+
+*Hình 4.4 – Thu phí và công nợ*
+
+![Use case đóng góp, thu hộ](UML/02_UseCase/UC04_DongGop_ThuHo.png)
+
+*Hình 4.5 – Đóng góp tự nguyện và thu hộ*
+
+![Use case thông báo, góp ý](UML/02_UseCase/UC05_ThongBao_GopY.png)
+
+*Hình 4.6 – Thông báo và góp ý*
+
+![Use case báo cáo](UML/02_UseCase/UC06_BaoCao.png)
+
+*Hình 4.7 – Báo cáo, thống kê*
+
+### 4.3 Danh mục use case
+
+Đặc tả đầy đủ của từng use case (tiền điều kiện, luồng chính, luồng ngoại lệ, quy tắc nghiệp vụ) nằm trong [DacTa_UseCase.md](UML/07_UseCase_Specification/DacTa_UseCase.md). Cột AD / SD dẫn tới sơ đồ hoạt động (chương 9) và sơ đồ tuần tự (chương 10) tương ứng.
+
+| Mã | Use case | Tác nhân chính | US | AD | SD |
+| --- | --- | --- | --- | --- | --- |
+| UC01 | Đăng nhập | Mọi vai trò | US-08 | 9.1, 9.2 | 10.1, 10.2 |
+| UC02 | Đăng xuất | Mọi vai trò | US-08 | — | — |
+| UC03 | Xem, sửa hồ sơ cá nhân | Mọi vai trò | US-10 | — | — |
+| UC04 | Đổi mật khẩu | Mọi vai trò | US-10 | 9.5 | 10.5 |
+| UC05 | Quản lý tài khoản người dùng | BQT | US-09 | 9.3, 9.4 | 10.3, 10.4 |
+| UC06 | Quản lý danh mục căn hộ | BQT | US-38 | 9.20 | 10.20 |
+| UC07 | Quản lý hộ gia đình | BQT | US-01 | 9.6 | 10.6 |
+| UC08 | Đổi chủ hộ | BQT | US-02 | 9.7 | 10.7 |
+| UC09 | Quản lý nhân khẩu | BQT | US-02 | 9.8, 9.9 | 10.8, 10.9 |
+| UC10 | Ghi nhận biến động nhân khẩu | BQT | US-03 | 9.10a, 9.10b | 10.10 |
+| UC11 | Tra cứu hộ gia đình, nhân khẩu | BQT, Kế toán | US-04 | 9.11 | 10.11 |
+| UC12 | Xem hộ của tôi | Cư dân | US-05 | 9.12 | 10.12 |
+| UC13 | Gửi, theo dõi, hủy đề nghị | Cư dân | US-05, US-06 | 9.12, 9.14 | 10.12, 10.14 |
+| UC14 | Duyệt, từ chối đề nghị | BQT | US-05, US-06 | 9.13, 9.14 | 10.13, 10.14 |
+| UC15 | Tra cứu xác thực cư trú | Cơ quan chức năng | US-07 | 9.35 | 10.35 |
+| UC16 | Quản lý khoản thu | Kế toán, BQT | US-12 | 9.15 | 10.15 |
+| UC17 | Tính thử phí cho một hộ | Kế toán, BQT | US-13 | 9.16 | 10.16 |
+| UC18 | Quản lý kỳ thu | Kế toán, BQT | US-14 | 9.17, 9.19 | 10.17, 10.19 |
+| UC19 | Lập danh sách khoản phải thu | Kế toán, BQT, Bộ lập lịch | US-14 | 9.18, 9.37 | 10.18, 10.37 |
+| UC20 | Thu tiền mặt | Kế toán, BQT | US-15 | 9.21 | 10.21 |
+| UC21 | Xem phiếu thu | Kế toán, BQT | US-15 | 9.21 | 10.21 |
+| UC22 | Theo dõi công nợ | Kế toán, BQT | US-16 | 9.22 | 10.22 |
+| UC23 | Xem công nợ của hộ | Cư dân | US-17 | 9.23 | 10.23 |
+| UC24 | Cấu hình tài khoản nhận tiền | BQT | US-21 | 9.24 | 10.24 |
+| UC25 | Xem thông tin chuyển khoản, QR | Cư dân | US-21 | 9.24 | 10.24 |
+| UC26 | Quản lý đợt vận động | BQT | US-18 | 9.25 | 10.25 |
+| UC27 | Ghi nhận đóng góp | Kế toán, BQT | US-18 | 9.25 | 10.25 |
+| UC28 | Xem đóng góp của hộ | Cư dân | US-18 | 9.25 | 10.25 |
+| UC29 | Cấu hình đơn giá thu hộ | BQT | US-29 | 9.27 | 10.27 |
+| UC30 | Nhập khoản thu hộ | Kế toán, BQT | US-29 | 9.27 | 10.27 |
+| UC31 | Gửi thông báo thu phí | Kế toán, BQT, Bộ lập lịch | US-24 | 9.28 | 10.28 |
+| UC32 | Nhắc nợ | Kế toán, BQT | US-25 | 9.29 | 10.29 |
+| UC33 | Gửi thông báo chung | BQT | US-26 | 9.30 | 10.30 |
+| UC34 | Theo dõi đợt gửi, gửi lại | Kế toán, BQT | US-24, 25, 26 | 9.29 | 10.29 |
+| UC35 | Xem thông báo | Cư dân | US-27 | 9.31 | 10.31 |
+| UC36 | Gửi, theo dõi góp ý | Cư dân | US-33 | 9.32 | 10.32 |
+| UC37 | Xử lý góp ý | BQT | US-33 | 9.33 | 10.33 |
+| UC38 | Xem tổng quan thu phí | BQT, Kế toán | US-34 | 9.34 | 10.38 |
+| UC39 | Lập, xuất báo cáo thu phí | Kế toán, BQT | US-35 | 9.34 | 10.34 |
+| UC40 | Thống kê đóng góp, biên bản giao nhận | BQT | US-36 | 9.26 | 10.26 |
+| UC41 | Báo cáo cư trú, biến động, PCCC | Cơ quan chức năng, BQT | US-37 | 9.36 | 10.36 |
+| UC42 | Gửi, theo dõi yêu cầu sửa chữa | Cư dân | US-31 | 9.38 | 10.39 |
+| UC43 | Xử lý yêu cầu sửa chữa | BQT, Kế toán | US-32 | 9.38 | 10.39 |
+| UC44 | Đăng ký gửi xe, xem phương tiện của hộ | Cư dân | US-30 | 9.39 | 10.40 |
+| UC45 | Duyệt, quản lý đăng ký gửi xe | BQT, Kế toán | US-28, US-30 | 9.39 | 10.40 |
+
+### 4.4 Đặc tả chi tiết các use case trọng điểm
+
+Mục này đặc tả 11 use case tiêu biểu, mỗi phân hệ ít nhất một use case. Các use case còn lại xem [DacTa_UseCase.md](UML/07_UseCase_Specification/DacTa_UseCase.md).
+
+#### UC01: Đăng nhập hệ thống
 
 | Mục | Nội dung |
 | --- | --- |
 | **Tên use case** | Đăng nhập hệ thống và khởi tạo phiên làm việc |
 | **Actor** | Tất cả người dùng (BQT, Kế toán, Cư dân, CQCN) |
-| **Mục đích** | Xác thực danh tính người dùng qua username/password và cấp token JWT |
-| **Tiền điều kiện** | Người dùng đã được cấp tài khoản và tài khoản đang ở trạng thái kích hoạt (`active = true`) |
-| **Hậu điều kiện** | Người dùng nhận được Bearer Token JWT (hiệu lực 8 giờ), lưu vào `sessionStorage` và chuyển hướng đến trang chủ theo vai trò |
-| **Luồng chính** | 1. Người dùng nhập `username` và `password` trên trang Đăng nhập.<br/>2. Frontend kiểm tra dữ liệu đầu vào và gửi `POST /auth/login`.<br/>3. Backend tìm kiếm tài khoản theo `username` (không phân biệt hoa thường).<br/>4. Backend xác thực trạng thái tài khoản (`is_active == true`) và đối chiếu mật khẩu qua `BCryptPasswordEncoder.matches()`.<br/>5. Backend cập nhật `lastLoginAt` và sinh JWT Token chứa thông tin định danh và vai trò (`RoleCode`).<br/>6. Backend trả về `LoginResponse` (kèm token và thời hạn).<br/>7. Frontend lưu token vào `sessionStorage`, gọi `GET /me` để nạp hồ sơ đầy đủ, sau đó chuyển hướng đến trang tương ứng với vai trò. |
-| **Ngoại lệ** | - Thiếu thông tin hoặc sai định dạng: Trả về `400 VALIDATION_ERROR`.<br/>- Không tìm thấy username, tài khoản bị khóa, hoặc sai mật khẩu: Đều trả về chung một mã lỗi `401 INVALID_CREDENTIALS` để bảo mật thông tin tài khoản. |
+| **Mục đích** | Xác thực người dùng bằng tên đăng nhập / mật khẩu và cấp JWT |
+| **Tiền điều kiện** | Người dùng đã được BQT cấp tài khoản và tài khoản đang hoạt động (`is_active = true`) |
+| **Hậu điều kiện** | Người dùng nhận JWT (mặc định hiệu lực 8 giờ), frontend lưu vào `sessionStorage` và mở trang chủ theo vai trò |
+| **Luồng chính** | 1. Người dùng nhập `username`, `password` trên trang `/dang-nhap`.<br/>2. Frontend kiểm tra dữ liệu và gọi `POST /auth/login`.<br/>3. Backend tìm tài khoản theo `username` (không phân biệt hoa thường).<br/>4. Backend kiểm tra tài khoản đang hoạt động và so khớp mật khẩu bằng `PasswordEncoder.matches()`.<br/>5. Backend cập nhật `lastLoginAt`, sinh JWT chứa `sub` (username), `userId`, `roles`.<br/>6. Backend trả `LoginResponse` (`accessToken`, `tokenType = Bearer`, thời hạn, thông tin người dùng kèm `mustChangePassword`).<br/>7. Frontend lưu token, gọi `GET /me` lấy hồ sơ đầy đủ rồi chuyển tới `/` (trang chủ hiển thị dashboard theo vai trò); tài khoản không có vai trò hợp lệ được chuyển tới `/ho-so`.<br/>8. Nếu `mustChangePassword = true`, mọi route đều bị chuyển hướng về `/ho-so` cho tới khi đổi mật khẩu. |
+| **Ngoại lệ** | - Thiếu dữ liệu hoặc sai định dạng: `400 VALIDATION_ERROR`.<br/>- Không có tài khoản, tài khoản bị khóa hoặc sai mật khẩu: cùng trả `401 INVALID_CREDENTIALS` để không lộ thông tin tài khoản. |
 
-#### UC-02: Ban quản trị tạo tài khoản người dùng
+#### UC05: Ban quản trị tạo tài khoản người dùng
 
 | Mục | Nội dung |
 | --- | --- |
-| **Tên use case** | Tạo tài khoản người dùng nội bộ hoặc tài khoản cư dân |
+| **Tên use case** | Tạo tài khoản nội bộ hoặc tài khoản cư dân |
 | **Actor** | Ban quản trị (BQT) |
-| **Mục đích** | Cấp tài khoản đăng nhập cho nhân sự tòa nhà hoặc cho cư dân liên kết với hồ sơ nhân khẩu |
-| **Tiền điều kiện** | BQT đã đăng nhập hệ thống và có vai trò `BQT` |
-| **Hậu điều kiện** | Tài khoản mới được lưu vào bảng `app_user` với trạng thái `active = true`, `mustChangePassword = true` và các vai trò tương ứng |
-| **Luồng chính** | 1. BQT mở form Tạo tài khoản, nhập username, họ tên, email, số điện thoại, mật khẩu ban đầu và chọn danh sách vai trò.<br/>2. Nếu chọn vai trò `RESIDENT`, BQT tra cứu và chọn đúng `residentId` của nhân khẩu đang cư trú.<br/>3. BQT bấm "Lưu", Frontend gọi `POST /users`.<br/>4. Backend kiểm tra tính duy nhất của `username`, `email` và `residentId`.<br/>5. Backend băm mật khẩu bằng BCrypt, gán cờ `mustChangePassword = true`, lưu vào CSDL và trả về `UserResponse`.<br/>6. Frontend hiển thị thông báo thành công và tải lại danh sách tài khoản. |
-| **Ngoại lệ** | - Trùng `username` hoặc `email`: Trả về `409 DUPLICATE`.<br/>- Vai trò `RESIDENT` mà không truyền `residentId`: Trả về `422 RESIDENT_LINK_REQUIRED`.<br/>- Nhân khẩu đã có tài khoản hoặc không ở trạng thái `RESIDING`: Trả về lỗi `400/409`. |
+| **Mục đích** | Cấp tài khoản cho nhân sự, cơ quan chức năng hoặc cư dân (gắn với hồ sơ nhân khẩu) |
+| **Tiền điều kiện** | Người thao tác đã đăng nhập với vai trò `BQT` |
+| **Hậu điều kiện** | Tài khoản mới được lưu vào `app_user` với `is_active = true`, `must_change_password = true` và các vai trò đã chọn |
+| **Luồng chính** | 1. BQT mở trang `/tai-khoan`, mở form tạo tài khoản, nhập username, họ tên, email, số điện thoại, mật khẩu ban đầu và chọn vai trò.<br/>2. Nếu chọn vai trò `RESIDENT`, BQT chọn nhân khẩu (`residentId`) để gắn tài khoản.<br/>3. Frontend gọi `POST /users`.<br/>4. Backend kiểm tra trùng `username`, `email`, `residentId`.<br/>5. Backend băm mật khẩu bằng BCrypt, đặt `mustChangePassword = true`, lưu và trả `UserResponse`.<br/>6. Frontend báo thành công và tải lại danh sách. |
+| **Ngoại lệ** | - Trùng `username`, `email` hoặc nhân khẩu đã có tài khoản: `409 DUPLICATE`.<br/>- Vai trò `RESIDENT` nhưng thiếu `residentId`: `422 RESIDENT_LINK_REQUIRED`.<br/>- Dữ liệu không hợp lệ (mật khẩu dưới 6 ký tự, vai trò không tồn tại…): `400 VALIDATION_ERROR`. |
 
-#### UC-03: Tạo hộ gia đình kèm chủ hộ
+#### UC07: Tạo hộ gia đình kèm chủ hộ
 
 | Mục | Nội dung |
 | --- | --- |
-| **Tên use case** | Tạo mới hộ gia đình và chỉ định chủ hộ ban đầu |
+| **Tên use case** | Tạo hộ gia đình gắn với căn hộ và khai báo chủ hộ |
 | **Actor** | Ban quản trị (BQT) |
-| **Mục đích** | Thiết lập thông tin căn hộ, mã hộ gia đình và hồ sơ nhân khẩu chủ hộ ban đầu |
-| **Tiền điều kiện** | BQT đã đăng nhập hệ thống |
-| **Hậu điều kiện** | Bản ghi `household`, `resident` (chủ hộ) và bản ghi biến động ban đầu `resident_movement` (loại `MOVE_IN`, `isInitial = true`) được tạo đồng thời trong một giao dịch |
-| **Luồng chính** | 1. BQT nhập thông tin hộ: mã hộ, số căn hộ, tầng, diện tích.<br/>2. BQT nhập thông tin chủ hộ: họ tên, ngày sinh, giới tính, CCCD/CMND, số điện thoại.<br/>3. BQT bấm "Lưu", Frontend gọi `POST /households`.<br/>4. Backend chuẩn hóa dữ liệu (trim, uppercase), kiểm tra trùng lặp mã hộ, số căn hộ và CCCD chủ hộ.<br/>5. Trong cùng một giao dịch transactional: Backend lưu `household` (`status = ACTIVE`), lưu `resident` (`is_head = true`, `status = RESIDING`), và lưu `resident_movement` (`MOVE_IN`, `is_initial = true`).<br/>6. Backend trả về `HouseholdResponse` (`residentCount = 1`, `presentCount = 1`).<br/>7. Frontend chuyển hướng đến trang chi tiết hộ gia đình vừa tạo. |
-| **Ngoại lệ** | - Trùng mã hộ hoặc số căn hộ: Trả về `409 DUPLICATE`.<br/>- Dữ liệu không hợp lệ (diện tích âm, ngày sinh trước 1900): Trả về `400 VALIDATION_ERROR`. |
+| **Mục đích** | Tạo hộ, gắn hộ với một căn hộ trong danh mục và tạo hồ sơ chủ hộ |
+| **Tiền điều kiện** | BQT đã đăng nhập; căn hộ đã có trong danh mục (UC06) và chưa có hộ |
+| **Hậu điều kiện** | Trong cùng một giao dịch: thêm `household` (`ACTIVE`), `resident` (chủ hộ) và `resident_movement` (`MOVE_IN`, `is_initial = true`) |
+| **Luồng chính** | 1. Form tạo hộ tải danh mục căn hộ bằng `GET /apartments`.<br/>2. BQT nhập mã hộ, chọn căn hộ, nhập thông tin chủ hộ (họ tên, ngày sinh, giới tính, CCCD, số điện thoại).<br/>3. Frontend gọi `POST /households` với `householdCode`, `apartmentId`, `head`.<br/>4. Backend chuẩn hóa dữ liệu (cắt khoảng trắng, viết hoa mã hộ), kiểm tra căn hộ tồn tại.<br/>5. Backend kiểm tra trùng mã hộ, căn hộ đã có hộ, trùng CCCD chủ hộ.<br/>6. Backend lưu hộ, chủ hộ và biến động ban đầu, trả `HouseholdResponse`.<br/>7. Frontend mở trang chi tiết hộ. |
+| **Ngoại lệ** | - Không tìm thấy căn hộ: `404 NOT_FOUND`.<br/>- Trùng mã hộ, căn hộ đã có hộ hoặc trùng CCCD: `409 DUPLICATE` kèm lỗi theo từng trường.<br/>- Dữ liệu không hợp lệ: `400 VALIDATION_ERROR`. |
 
-#### UC-04: Ghi nhận biến động cư trú nhân khẩu
+#### UC10: Ghi nhận biến động cư trú
 
 | Mục | Nội dung |
 | --- | --- |
-| **Tên use case** | Ghi nhận biến động nhân khẩu (chuyển đi, chuyển hộ, tạm trú, tạm vắng, qua đời, trở về) |
+| **Tên use case** | Ghi nhận biến động nhân khẩu (chuyển đi, chuyển hộ, tạm vắng, tạm trú, qua đời, trở về) |
 | **Actor** | Ban quản trị (BQT) |
-| **Mục đích** | Cập nhật trạng thái cư trú của nhân khẩu và ghi nhận nhật ký pháp lý append-only |
-| **Tiền điều kiện** | Nhân khẩu tồn tại và đang ở trạng thái cư trú cho phép chuyển đổi |
-| **Hậu điều kiện** | Trạng thái nhân khẩu được cập nhật; bản ghi `resident_movement` được thêm mới; nếu chủ hộ chuyển đi thì yêu cầu chỉ định chủ hộ mới |
-| **Luồng chính** | 1. BQT mở màn hình Ghi nhận biến động tại hồ sơ nhân khẩu, chọn loại biến động phù hợp.<br/>2. BQT nhập ngày hiệu lực, ngày bắt đầu/kết thúc (nếu tạm vắng/tạm trú), hộ đích (nếu chuyển hộ), ghi chú.<br/>3. BQT bấm "Xác nhận", Frontend gọi `POST /residents/{id}/movements`.<br/>4. Backend khóa dòng `resident` (`SELECT ... FOR UPDATE`), kiểm tra tính hợp lệ của chuyển đổi trạng thái và ngày hiệu lực.<br/>5. Nếu nhân khẩu là chủ hộ và rời hộ (`MOVE_OUT`, `TRANSFER`, `DEATH`), Backend kiểm tra ứng viên chủ hộ mới; nếu chưa có chủ hộ mới chỉ định trong request thì trả về `422 HEAD_REQUIRED` kèm danh sách ứng viên.<br/>6. Backend cập nhật trạng thái nhân khẩu, lưu bản ghi `resident_movement` mới (append-only), tự động khóa tài khoản người dùng nếu chuyển đi hoặc qua đời.<br/>7. Backend trả về `RecordMovementResponse` thành công. |
-| **Ngoại lệ** | - Chuyển đổi trạng thái trái quy tắc: Trả về `422 INVALID_TRANSITION`.<br/>- Thiếu chỉ định chủ hộ thay thế: Trả về `422 HEAD_REQUIRED`. |
+| **Mục đích** | Cập nhật tình trạng cư trú và lưu lịch sử biến động |
+| **Tiền điều kiện** | Nhân khẩu tồn tại, chưa bị xóa mềm và ở tình trạng cho phép chuyển đổi |
+| **Hậu điều kiện** | Tình trạng nhân khẩu được cập nhật; thêm một dòng `resident_movement`; nếu chủ hộ rời hộ thì chủ hộ mới được chỉ định |
+| **Luồng chính** | 1. BQT mở hồ sơ nhân khẩu (`/nhan-khau/:id`), chọn loại biến động.<br/>2. BQT nhập ngày hiệu lực, khoảng ngày (với tạm vắng / tạm trú), hộ đích (với chuyển hộ), ghi chú.<br/>3. Frontend gọi `POST /residents/{id}/movements`.<br/>4. Backend khóa dòng nhân khẩu (`SELECT … FOR UPDATE`), kiểm tra chuyển trạng thái và ngày hiệu lực.<br/>5. Nếu nhân khẩu là chủ hộ và rời hộ (`MOVE_OUT`, `TRANSFER`, `DEATH`), backend yêu cầu chỉ định chủ hộ mới.<br/>6. Backend cập nhật nhân khẩu, thêm dòng biến động và trả `RecordMovementResponse`. |
+| **Ngoại lệ** | - Chuyển trạng thái không hợp lệ: `422 INVALID_TRANSITION`.<br/>- Chủ hộ rời hộ mà chưa chọn chủ hộ mới: `422 HEAD_REQUIRED` kèm danh sách ứng viên.<br/>- Chủ hộ mới không hợp lệ: `422 INVALID_NEW_HEAD`. |
 
-#### UC-05: Cư dân gửi đề nghị cư trú trực tuyến
+#### UC13: Cư dân gửi đề nghị
 
 | Mục | Nội dung |
 | --- | --- |
-| **Tên use case** | Cư dân gửi đề nghị cập nhật hồ sơ, tạm vắng hoặc tạm trú |
+| **Tên use case** | Cư dân gửi đề nghị cập nhật hồ sơ, khai báo tạm vắng hoặc tạm trú |
 | **Actor** | Cư dân (RESIDENT) |
-| **Mục đích** | Cho phép cư dân chủ động nộp yêu cầu thay đổi thông tin cư trú lên Ban quản trị |
-| **Tiền điều kiện** | Cư dân đã đăng nhập, tài khoản đã gắn với nhân khẩu trong một hộ `ACTIVE` |
-| **Hậu điều kiện** | Bản ghi `resident_request` được tạo ở trạng thái `PENDING` (chưa thay đổi trực tiếp hồ sơ nhân khẩu) |
-| **Luồng chính** | 1. Cư dân mở trang "Hộ của tôi" (`/ho-cua-toi`), chọn loại đề nghị cần gửi.<br/>2. Với đề nghị Cập nhật thông tin: Chọn thành viên trong hộ và nhập dữ liệu mới.<br/>3. Với đề nghị Tạm vắng: Chọn thành viên, nhập khoảng thời gian từ ngày - đến ngày.<br/>4. Với đề nghị Tạm trú: Nhập thông tin khách lưu trú và thời gian lưu trú.<br/>5. Cư dân bấm "Gửi đề nghị", Frontend gọi `POST /me/resident-requests`.<br/>6. Backend kiểm tra quyền sở hữu hộ, kiểm tra tính hợp lệ và chụp lại ảnh dữ liệu hiện tại (`beforeValues`).<br/>7. Backend lưu bản ghi `resident_request` với trạng thái `PENDING` và trả về `201 Created`. |
-| **Ngoại lệ** | - Đã có đề nghị cùng loại đang chờ duyệt cho nhân khẩu này: Trả về `409 PENDING_REQUEST_EXISTS`.<br/>- Không có thay đổi dữ liệu so với hiện tại: Trả về `422 NO_CHANGES`. |
+| **Mục đích** | Cho cư dân gửi yêu cầu thay đổi thông tin cư trú mà không cần gặp trực tiếp BQT |
+| **Tiền điều kiện** | Tài khoản cư dân đã gắn với nhân khẩu thuộc một hộ |
+| **Hậu điều kiện** | Thêm `resident_request` ở trạng thái `PENDING`; hồ sơ nhân khẩu chưa thay đổi |
+| **Luồng chính** | 1. Cư dân mở trang "Hộ của tôi" (`/ho-cua-toi`), chọn loại đề nghị.<br/>2. Cập nhật hồ sơ: chọn thành viên và nhập dữ liệu mới. Tạm vắng: chọn thành viên, nhập khoảng ngày. Tạm trú: nhập thông tin khách và thời gian lưu trú.<br/>3. Frontend gọi `POST /me/resident-requests`.<br/>4. Backend xác định hộ từ tài khoản đăng nhập, kiểm tra nhân khẩu thuộc hộ, với `PROFILE_UPDATE` thì chụp dữ liệu hiện tại vào `before_values`.<br/>5. Backend lưu đề nghị `PENDING`, trả `201 Created`.<br/>6. Cư dân theo dõi tại `/de-nghi`, có thể hủy khi còn `PENDING` (`POST /me/resident-requests/{id}/cancel`). |
+| **Ngoại lệ** | - Nhân khẩu không thuộc hộ của người gửi: `403 RESIDENT_NOT_IN_HOUSEHOLD`.<br/>- Đã có đề nghị cùng loại đang chờ: `409 PENDING_REQUEST_EXISTS`.<br/>- Không có thay đổi so với hiện tại: `422 NO_CHANGES`. |
 
-#### UC-06: Ban quản trị phê duyệt / từ chối đề nghị cư trú
+#### UC14: Ban quản trị duyệt / từ chối đề nghị
 
 | Mục | Nội dung |
 | --- | --- |
-| **Tên use case** | Thẩm định, phê duyệt hoặc từ chối đề nghị cư trú của cư dân |
+| **Tên use case** | Duyệt hoặc từ chối đề nghị của cư dân |
 | **Actor** | Ban quản trị (BQT) |
-| **Mục đích** | Xử lý các yêu cầu cư trú do cư dân gửi lên và đồng bộ dữ liệu vào hệ thống |
-| **Tiền điều kiện** | Đề nghị đang ở trạng thái chờ duyệt (`status = PENDING`) |
-| **Hậu điều kiện** | Nếu duyệt: Đề nghị chuyển thành `APPROVED`, tự động áp dụng thay đổi hồ sơ nhân khẩu hoặc sinh bản ghi biến động cư trú. Nếu từ chối: Đề nghị chuyển thành `REJECTED` kèm lý do bắt buộc |
-| **Luồng chính** | 1. BQT vào hàng đợi đề nghị cư trú (`/yeu-cau-cu-dan`), chọn xem chi tiết đề nghị.<br/>2. Giao diện hiển thị đối chiếu trực quan dữ liệu trước và sau thay đổi (JSON diff).<br/>3. Trường hợp phê duyệt: BQT nhập ghi chú tùy chọn và bấm "Phê duyệt" (`POST /resident-requests/{id}/approve`). Backend khóa dòng đề nghị, kiểm tra dữ liệu gốc chưa bị thay đổi (`REQUEST_OUTDATED`), áp dụng cập nhật vào bảng `resident` hoặc gọi `recordMovement()` để ghi nhận biến động.<br/>4. Trường hợp từ chối: BQT nhập lý do từ chối bắt buộc và bấm "Từ chối" (`POST /resident-requests/{id}/reject`). Backend cập nhật trạng thái `REJECTED` và lưu `decisionReason`.<br/>5. Backend trả về kết quả phản hồi cập nhật. |
-| **Ngoại lệ** | - Dữ liệu nhân khẩu đã bị sửa đổi trong thời gian chờ duyệt: Trả về `409 REQUEST_OUTDATED`.<br/>- Đề nghị đã được xử lý trước đó: Trả về `409 REQUEST_NOT_PENDING`. |
+| **Mục đích** | Xử lý đề nghị và đưa thay đổi vào dữ liệu cư trú |
+| **Tiền điều kiện** | Đề nghị đang `PENDING` |
+| **Hậu điều kiện** | Duyệt: đề nghị thành `APPROVED`, hồ sơ nhân khẩu được cập nhật hoặc sinh biến động tương ứng. Từ chối: đề nghị thành `REJECTED` kèm lý do |
+| **Luồng chính** | 1. BQT mở `/duyet-de-nghi`, chọn một đề nghị.<br/>2. Trang chi tiết hiển thị dữ liệu trước và sau thay đổi.<br/>3. Duyệt: BQT bấm "Phê duyệt" (`POST /resident-requests/{id}/approve`). Backend khóa đề nghị, kiểm tra dữ liệu gốc chưa thay đổi, áp dụng vào `resident` hoặc gọi `recordMovement()`.<br/>4. Từ chối: BQT nhập lý do và bấm "Từ chối" (`POST /resident-requests/{id}/reject`). |
+| **Ngoại lệ** | - Hồ sơ đã bị sửa trong lúc chờ duyệt: `409 REQUEST_OUTDATED`.<br/>- Đề nghị đã được xử lý: `409 REQUEST_NOT_PENDING`. |
 
-#### UC-07: Lập danh sách khoản phải thu cho kỳ thu (Generate Receivables)
+#### UC15: Tra cứu xác thực cư trú
 
 | Mục | Nội dung |
 | --- | --- |
-| **Tên use case** | Lập danh sách khoản phải thu (công nợ) tự động cho các hộ gia đình trong kỳ thu |
-| **Actor** | Kế toán (ACCOUNTANT), Ban quản trị (BQT) |
-| **Mục đích** | Sinh dữ liệu các khoản phải nộp cho toàn bộ hộ dân đang hoạt động theo các khoản thu bắt buộc |
-| **Tiền điều kiện** | Kỳ thu phí tồn tại, đang mở (`status = OPEN`) và chưa từng lập danh sách (`generated_at IS NULL`); có ít nhất 1 khoản thu bắt buộc (`MANDATORY`) đang kích hoạt |
-| **Hậu điều kiện** | Kỳ thu được đánh dấu `generated_at = now`, các bản ghi công nợ được sinh hàng loạt vào bảng `receivable` |
-| **Luồng chính** | 1. Người dùng mở trang Chi tiết kỳ thu phí (`/ky-thu-phi/:id`), bấm nút "Xem trước" (Dry-run).<br/>2. Frontend gọi `POST /billing-periods/{id}/generate?dryRun=true`.<br/>3. Backend tính toán thử nghiệm số khoản phải thu, tổng tiền dự kiến và danh sách các hộ bị bỏ qua (vd: thiếu diện tích) mà không ghi DB.<br/>4. Frontend hiển thị bảng xem trước tổng hợp. Người dùng kiểm tra số liệu và bấm "Xác nhận lập danh sách".<br/>5. Frontend gọi `POST /billing-periods/{id}/generate` (chế độ chính thức).<br/>6. Backend khóa dòng kỳ thu và các khoản thu bắt buộc, thực thi câu lệnh chèn hàng loạt (`INSERT ... SELECT`) vào bảng `receivable`, cập nhật `generated_at` và `generated_by`.<br/>7. Backend trả về `BillingGenerationResponse` thành công. |
-| **Ngoại lệ** | - Kỳ thu đã đóng hoặc đã từng lập danh sách: Trả về lỗi `422 PERIOD_CLOSED` hoặc `409 ALREADY_GENERATED`.<br/>- Không có khoản thu bắt buộc nào đang hoạt động: Trả về `422 NO_ACTIVE_FEE`. |
+| **Tên use case** | Cơ quan chức năng tra cứu và xác thực thông tin cư trú |
+| **Actor** | Cơ quan chức năng (AUTHORITY) |
+| **Mục đích** | Tra cứu thông tin cư trú ở chế độ chỉ đọc, có lưu vết |
+| **Tiền điều kiện** | Tài khoản có vai trò `AUTHORITY` |
+| **Hậu điều kiện** | Dữ liệu cư trú không đổi; mỗi lượt tra cứu, xem chi tiết thành công thêm một dòng `report_access_log` |
+| **Luồng chính** | 1. Cán bộ mở `/tra-cuu-cu-tru`, chọn kiểu tra cứu (`IDENTITY_NUMBER`, `HOUSEHOLD_CODE`, `APARTMENT_NO`, `FULL_NAME`) và nhập từ khóa.<br/>2. Frontend gọi `GET /authority/residence/verify`.<br/>3. Backend tìm kiếm, ghi nhật ký truy cập rồi trả kết quả.<br/>4. Cán bộ mở chi tiết hộ (`GET /authority/households/{id}`) hoặc nhân khẩu (`GET /authority/residents/{id}`); mỗi lượt xem cũng được ghi nhật ký. |
+| **Ngoại lệ** | - Từ khóa không hợp lệ: `400 VALIDATION_ERROR`.<br/>- Không tìm thấy hộ / nhân khẩu: `404 NOT_FOUND`. |
 
----
+#### UC19: Lập danh sách khoản phải thu
+
+| Mục | Nội dung |
+| --- | --- |
+| **Tên use case** | Lập danh sách khoản phải thu cho một kỳ thu |
+| **Actor** | Kế toán, Ban quản trị; Bộ lập lịch (tự động đầu tháng) |
+| **Mục đích** | Sinh khoản phải thu cho các hộ đang hoạt động theo các khoản thu bắt buộc đang áp dụng |
+| **Tiền điều kiện** | Kỳ thu `OPEN`, chưa lập danh sách (`generated_at IS NULL`); có ít nhất một khoản thu bắt buộc đang áp dụng |
+| **Hậu điều kiện** | Kỳ thu được ghi `generated_at`, `generated_by`; các dòng `receivable` được thêm hàng loạt |
+| **Luồng chính** | 1. Người dùng mở trang chi tiết kỳ thu (`/ky-thu/:id`), bấm xem trước.<br/>2. Frontend gọi `POST /billing-periods/{id}/generate?dryRun=true`; backend tính số khoản, tổng tiền và các hộ bị bỏ qua (ví dụ căn hộ thiếu diện tích) mà không ghi dữ liệu.<br/>3. Người dùng xác nhận; frontend gọi `POST /billing-periods/{id}/generate`.<br/>4. Backend khóa kỳ thu, chèn hàng loạt vào `receivable` bằng `INSERT … SELECT`, cập nhật `generated_at`, `generated_by`.<br/>5. Backend trả `BillingGenerationResponse`. |
+| **Ngoại lệ** | - Kỳ đã đóng: `PERIOD_CLOSED`. Kỳ đã lập: `409 ALREADY_GENERATED`.<br/>- Không có khoản thu bắt buộc đang áp dụng: `NO_ACTIVE_FEE`. Không sinh được khoản nào: `NOTHING_TO_GENERATE`. |
+| **Ghi chú** | Luồng tự động (`MonthlyAutoBillingService`) tạo kỳ `PERIOD-yyyyMM` nếu chưa có, lập khoản phải thu cho các khoản bắt buộc, hằng tháng, tính theo diện tích hoặc cố định, sau đó lập phí gửi xe và gửi thông báo thu phí. |
+
+#### UC20: Thu tiền mặt
+
+| Mục | Nội dung |
+| --- | --- |
+| **Tên use case** | Thu tiền mặt tại quầy và lập phiếu thu |
+| **Actor** | Kế toán, Ban quản trị |
+| **Mục đích** | Ghi nhận tiền nộp cho một hoặc nhiều khoản phải thu của một hộ và cập nhật công nợ |
+| **Tiền điều kiện** | Hộ `ACTIVE`; có khoản còn nợ; kỳ thu chưa đóng |
+| **Hậu điều kiện** | `receivable.paid_amount` và `payment_status` được cập nhật; thêm `payment_receipt` (`CASH`) và các dòng `payment_receipt_detail` |
+| **Luồng chính** | 1. Người thu mở `/thu-tien`, chọn hộ; hệ thống hiển thị các khoản còn nợ.<br/>2. Người thu chọn khoản, nhập số tiền và ngày thu.<br/>3. Frontend gọi `POST /payments/cash` kèm phiên bản mong đợi của từng khoản.<br/>4. Backend khóa các khoản phải thu, kiểm tra từng khoản.<br/>5. Backend cập nhật các khoản, tạo phiếu thu mã `PT-yyyyMM-NNNN`.<br/>6. Frontend mở trang phiếu thu `/phieu-thu/:id`. |
+| **Ngoại lệ** | - Dữ liệu không hợp lệ: `400 VALIDATION_ERROR`.<br/>- Hộ ngừng hoạt động: `422 HOUSEHOLD_INACTIVE`. Kỳ đã đóng: `PERIOD_CLOSED`.<br/>- Dữ liệu đã bị người khác thay đổi: `409 VERSION_CONFLICT`.<br/>- Khoản đã thu đủ: `409 RECEIVABLE_ALREADY_PAID`.<br/>- Số tiền không hợp lệ hoặc vượt số còn nợ: `422 INVALID_PAYMENT_AMOUNT`. |
+| **Ghi chú** | Mọi lỗi đều hoàn tác cả phiếu thu (một giao dịch). Hệ thống chưa có chức năng hủy phiếu thu và chưa ghi nhận thanh toán chuyển khoản. |
+
+#### UC30: Nhập khoản thu hộ
+
+| Mục | Nội dung |
+| --- | --- |
+| **Tên use case** | Nhập khoản thu hộ điện, nước, internet, gửi xe theo kỳ |
+| **Actor** | Kế toán, Ban quản trị |
+| **Mục đích** | Ghi nhận số tiền / chỉ số / số lượng của từng hộ và sinh khoản phải thu tương ứng |
+| **Tiền điều kiện** | Kỳ thu `OPEN`; dịch vụ đã được BQT cấu hình đơn giá (UC29) |
+| **Hậu điều kiện** | Các dòng `utility_charge` và `receivable` liên kết được tạo hoặc cập nhật |
+| **Luồng chính** | 1. Người dùng mở `/thu-ho`, chọn kỳ thu và dịch vụ.<br/>2. Nhập tay rồi lưu (`PUT /billing-periods/{id}/utility-charges`), hoặc tải tệp mẫu (`GET …/import-template`) và nhập tệp Excel (`POST …/import`).<br/>3. Backend kiểm tra từng dòng, tính tiền theo đơn giá (phẳng hoặc bậc thang) và VAT.<br/>4. Với dịch vụ gửi xe, người dùng lập khoản thu hộ từ các xe đang gửi của từng hộ (`POST …/utility-charges/parking/generate`).<br/>5. Hệ thống hiển thị tổng hợp (`GET …/utility-charges/summary`). |
+| **Ngoại lệ** | - Kỳ đã đóng hoặc chưa mở: `PERIOD_CLOSED` / `PERIOD_NOT_OPEN`.<br/>- Chưa cấu hình đơn giá: `UTILITY_RATE_NOT_CONFIGURED`.<br/>- Tệp sai định dạng hoặc lớn hơn 5 MB: `400 VALIDATION_ERROR`.<br/>- Khoản đã thu tiền nên không sửa / xóa được: `UTILITY_CHARGE_LOCKED`. |
+
+#### UC31: Gửi thông báo thu phí
+
+| Mục | Nội dung |
+| --- | --- |
+| **Tên use case** | Gửi thông báo số tiền phải nộp của kỳ cho từng hộ |
+| **Actor** | Kế toán, Ban quản trị; Bộ lập lịch |
+| **Mục đích** | Thay cho việc soạn và phát giấy báo thủ công |
+| **Tiền điều kiện** | Kỳ thu đã lập danh sách khoản phải thu |
+| **Hậu điều kiện** | Thêm một `notification_batch` loại `FEE_NOTICE` và các dòng `household_notification` |
+| **Luồng chính** | 1. Người dùng mở trang chi tiết kỳ thu, bấm gửi thông báo thu phí.<br/>2. Frontend gọi `POST /billing-periods/{id}/notifications/fee-notices`.<br/>3. Backend chọn các hộ còn phải nộp, tạo đợt gửi và gửi tới từng hộ qua kênh trong ứng dụng (`InAppNotificationChannel`).<br/>4. Frontend hiển thị số đã gửi / lỗi / bỏ qua. |
+| **Ngoại lệ** | - Kỳ chưa lập danh sách: `PERIOD_NOT_GENERATED`.<br/>- Kỳ đã gửi thông báo thu phí: `409 ALREADY_NOTIFIED` (chỉ mục duy nhất `uq_notif_batch_fee_period`).<br/>- Không có hộ nào cần gửi: `NO_TARGET_HOUSEHOLDS`. |
+| **Ghi chú** | Phần gửi lỗi được gửi lại bằng `POST /notifications/batches/{batchId}/retry` (UC34). |
 
 ---
 
@@ -422,174 +626,246 @@ Hệ thống quản lý chung cư BlueMoon (Sprint 1) được thiết kế xoay
 
 ### 5.1 Kiến trúc tổng quan
 
-Hệ thống BlueMoon được thiết kế theo **kiến trúc 3 tầng (3-tier Architecture)** tiêu chuẩn cho ứng dụng web doanh nghiệp hiện đại, bao gồm:
-* **Tầng Trình diễn (Presentation Layer - Frontend):** Ứng dụng Single Page Application (SPA) phát triển trên nền tảng **React 18.3.1** và build tool **Vite 6.0.5**. Frontend giao tiếp với Backend hoàn toàn thông qua giao thức **HTTP/HTTPS** và định dạng dữ liệu **JSON** (RESTful API).
-* **Tầng Nghiệp vụ (Business Logic Layer - Backend):** Ứng dụng **Spring Boot 4.x** (nền tảng **Java 21/25**), tổ chức theo mô hình phân lớp (Layered Architecture: Controller - Service - Repository). Backend chịu trách nhiệm xác thực/phân quyền (Spring Security + JJWT), thực thi logic nghiệp vụ, tính toán công nợ và quản lý giao dịch CSDL.
-* **Tầng Dữ liệu (Data Layer - Database):** Hệ quản trị cơ sở dữ liệu quan hệ **PostgreSQL 14+**, đảm bảo tính toàn vẹn dữ liệu (ACID), hỗ trợ các kiểu dữ liệu nâng cao (`JSONB`, `TIMESTAMPTZ`, `NUMERIC`) và khóa dòng chống xung đột ghi (`SELECT ... FOR UPDATE`).
+Hệ thống theo **kiến trúc 3 tầng**:
+
+* **Tầng trình diễn (Frontend):** ứng dụng một trang React 18 build bằng Vite 6. Ở bản Docker, tệp tĩnh được phục vụ bằng nginx; nginx đồng thời chuyển tiếp `/api/v1/` và `/api/` sang backend (bỏ tiền tố).
+* **Tầng nghiệp vụ (Backend):** ứng dụng Spring Boot 4.1.2 trên Java 25, tổ chức theo lớp Controller – Service – Repository. Backend xác thực và phân quyền (Spring Security + JJWT), thực thi nghiệp vụ, xuất báo cáo và chạy tác vụ định kỳ.
+* **Tầng dữ liệu:** PostgreSQL 17 với 29 bảng; lược đồ do Flyway quản lý.
 
 ```mermaid
 graph TB
-    subgraph ClientLayer["Tầng Client (Trình duyệt)"]
-        Browser["React 18 SPA (Vite 6)<br/>Port: 5173 / HTTPS<br/>Quản lý state, Form Validation, UI"]
+    subgraph ClientLayer["Tầng Client (trình duyệt)"]
+        Browser["React 18 SPA (Vite 6)<br/>41 trang, dashboard theo vai trò<br/>JWT lưu trong sessionStorage"]
     end
 
-    subgraph ServerLayer["Tầng Server (Spring Boot Application)"]
-        Security["Spring Security & JWT Filter<br/>Bearer Token Authentication & RBAC"]
-        Controller["REST Controllers<br/>12 Controllers: Auth, User, Household, Resident, Fee, Period..."]
-        Service["Service Layer<br/>12 Services: Xử lý nghiệp vụ, Tính toán phí, Phê duyệt"]
-        Repository["Data Access Layer<br/>Spring Data JPA + Specifications + Native Queries"]
+    subgraph ProxyLayer["nginx (bản Docker) / Vite dev server (phát triển)"]
+        Proxy["Phục vụ tệp tĩnh<br/>/api/v1/ và /api/ → backend:8080"]
     end
 
-    subgraph DataLayer["Tầng Dữ liệu (PostgreSQL 14+)"]
-        Postgres["PostgreSQL Database<br/>Port: 5432<br/>10 Bảng quan hệ + Triggers + Ràng buộc toàn vẹn"]
+    subgraph ServerLayer["Tầng Server (Spring Boot 4.1.2, Java 25)"]
+        Security["SecurityConfig + JwtAuthenticationFilter<br/>Bearer JWT, phân quyền theo vai trò"]
+        Controller["36 REST Controller, 141 endpoint"]
+        Service["36 lớp service nghiệp vụ<br/>+ ExportService, NotificationChannel"]
+        Scheduler["MonthlyAutoBillingScheduler<br/>cron 0 0 0 1 * *"]
+        Repository["17 Spring Data JPA Repository<br/>+ Db (NamedParameterJdbcTemplate)"]
     end
 
-    Browser -- "HTTP/HTTPS (REST API JSON)<br/>Header: Authorization: Bearer <token>" --> Security
+    subgraph DataLayer["Tầng dữ liệu"]
+        Postgres["PostgreSQL 17<br/>29 bảng, Flyway V1"]
+    end
+
+    Browser -- "HTTP, JSON<br/>Authorization: Bearer <token>" --> Proxy
+    Proxy --> Security
     Security --> Controller
     Controller --> Service
+    Scheduler --> Service
     Service --> Repository
-    Repository -- "JDBC / SQL (HikariCP)" --> Postgres
+    Repository -- "JDBC (HikariCP)" --> Postgres
 ```
+
+Các quyết định thiết kế chính:
+
+* **Không trạng thái:** backend không lưu phiên; mỗi request mang JWT và được kiểm tra lại với CSDL (tài khoản còn hoạt động, token cấp sau lần đổi mật khẩu gần nhất, vai trò lấy mới từ CSDL).
+* **Hai cách truy cập dữ liệu:** 17 entity nghiệp vụ dùng Spring Data JPA; 11 bảng của các chức năng thu hộ, góp ý, sửa chữa, gửi xe, biên bản giao nhận, nhật ký truy cập và các truy vấn thống kê dùng SQL trực tiếp qua lớp `Db` (xem mục 7.2).
+* **Xử lý lỗi tập trung:** `GlobalExceptionHandler` chuyển mọi ngoại lệ nghiệp vụ thành `ApiErrorResponse` có mã lỗi ổn định.
+* **Múi giờ nghiệp vụ:** `TimeConfig` cung cấp `Clock` theo `Asia/Ho_Chi_Minh` để xác định "hôm nay" khi xét quá hạn và khi chạy tác vụ đầu tháng.
 
 ### 5.2 Sơ đồ thành phần (Component Diagram)
 
-Sơ đồ thành phần mô tả sự phân rã kiến trúc của hệ thống thành các module logic độc lập, thể hiện rõ giao tiếp giữa các thành phần frontend, các tầng backend và hệ thống lưu trữ.
+![Sơ đồ thành phần](UML/04_Component_Deployment/CP01_Component.png)
 
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Component Diagram.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Component%20Diagram.asta).
+*Hình 5.1 – Sơ đồ thành phần ([CP01_Component.puml](UML/04_Component_Deployment/CP01_Component.puml))*
 
+| Thành phần | Vai trò |
+| --- | --- |
+| **UI Pages, Role Dashboards** | 41 trang nghiệp vụ trong `frontend/src/pages/` và 4 dashboard theo vai trò trong `pages/dashboards/` |
+| **Router & Access Guard** | `App.jsx` (component `Protected`), `Layout.jsx`, `auth/permissions.js`, `components/navigation.js` |
+| **AuthContext** | Giữ token, người dùng hiện tại; lưu / xóa token trong `sessionStorage` |
+| **API Client** | `api/http.js` (fetch, gắn token, xử lý lỗi, tải tệp) và `api/services.js` (hàm gọi theo nghiệp vụ) |
+| **Reverse proxy** | nginx trong container frontend, chuyển `/api/v1/`, `/api/` tới `backend:8080` |
+| **Security** | `SecurityConfig`, `JwtAuthenticationFilter`, `JwtService` |
+| **REST Controllers (36)** | Chia theo nhóm: tài khoản & hệ thống; cư trú; thu phí & công nợ; đóng góp, thu hộ & gửi xe; thông báo, góp ý & sửa chữa; báo cáo |
+| **Domain Services** | Quy tắc nghiệp vụ và giao dịch (`@Transactional`) |
+| **Export Engine** | `service/export/ExportService` tạo XLSX / DOCX (Apache POI) và PDF (OpenPDF, phông DejaVu) |
+| **Notification Channel** | Giao diện `NotificationChannel`, hiện chỉ có `InAppNotificationChannel` |
+| **Scheduler** | `MonthlyAutoBillingScheduler` gọi `MonthlyAutoBillingService` |
+| **Repositories** | Spring Data JPA và lớp JDBC `Db` |
+| **Schema Initializers** | `ApartmentSchemaMigrationInitializer`, `NotificationSchemaInitializer`, `ReportingSchemaInitializer`, `DatabaseSequenceSynchronizer` chạy khi khởi động |
+| **GlobalExceptionHandler** | Chuẩn hóa phản hồi lỗi |
+
+> Lưu ý: tiêu đề sơ đồ còn ghi thư mục frontend là `frontend2/`; mã nguồn frontend hiện nằm ở `frontend/`.
 
 ### 5.3 Sơ đồ triển khai (Deployment Diagram)
 
-Hệ thống được thiết kế để triển khai linh hoạt trên hạ tầng máy chủ cục bộ hoặc môi trường container hóa (Docker).
+![Sơ đồ triển khai](UML/04_Component_Deployment/DP01_Deployment.png)
 
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Deployment Diagram.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Deployment%20Diagram.asta).
+*Hình 5.2 – Sơ đồ triển khai bằng Docker Compose ([DP01_Deployment.puml](UML/04_Component_Deployment/DP01_Deployment.puml))*
 
+`compose.yaml` định nghĩa ba service trên một máy chủ Docker:
+
+| Service | Image | Cổng | Ghi chú |
+| --- | --- | --- | --- |
+| `db` | `postgres:17-alpine` | Không mở ra ngoài (bản dev: `127.0.0.1:5433`) | CSDL `bluemoon`, volume `postgres_data`, health check `pg_isready` |
+| `backend` | Build từ `backend/Dockerfile`, chạy trên `eclipse-temurin:25-jre-jammy` bằng người dùng không phải root | Không mở ra ngoài (bản dev: `127.0.0.1:8080`) | Profile `docker`; biến môi trường `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `BLUEMOON_DEMO_ENABLED`, `BLUEMOON_DEMO_PASSWORD`; health check `GET /health` |
+| `frontend` | Build đa giai đoạn, stage `production` dùng `nginx:stable-alpine` | `127.0.0.1:${WEB_PORT:-3000}` → 80 | Phục vụ `dist/`, proxy API, health check `/healthz` |
+
+Thứ tự khởi động: `db` (healthy) → `backend` (healthy) → `frontend`. Cổng web chỉ gắn vào `127.0.0.1`, nên muốn truy cập từ máy khác phải đổi cấu hình cổng. `compose.dev.yaml` chạy frontend bằng Vite dev server (hot reload) và mở thêm cổng backend, CSDL trên `127.0.0.1`.
+
+Khi chạy không dùng Docker: backend chạy bằng `mvnw spring-boot:run` (cổng 8080, cấu hình theo `application.example.properties`), frontend chạy bằng `npm run dev` (cổng 5173, proxy `/api/v1` và `/api` về 8080). Chi tiết xem [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) và [../DOCKER.md](../DOCKER.md).
 
 ### 5.4 Cấu trúc Backend (Spring Boot)
 
-Mã nguồn backend được tổ chức theo tiêu chuẩn của kiến trúc phân lớp (Layered Architecture), đặt trong base package `com.example.bluemoon`:
+Mã nguồn backend nằm trong gói `com.example.bluemoon`:
 
 ```
 backend/src/main/java/com/example/bluemoon/
-├── BluemoonApplication.java           // Lớp khởi chạy Spring Boot
-├── config/                            // Cấu hình hệ sinh thái Spring
-│   ├── PasswordConfig.java            // BCryptPasswordEncoder bean (độ mạnh 10)
-│   └── DatabaseSequenceSynchronizer.java // Đồng bộ sequence PostgreSQL khi khởi động
-├── controller/                        // 12 REST Controller tiếp nhận request HTTP
-│   ├── AuthController.java            // Đăng nhập (/auth/login)
-│   ├── UserController.java            // Quản lý tài khoản (/users)
-│   ├── RoleController.java            // Danh mục vai trò (/roles)
-│   ├── MeController.java              // Hồ sơ cá nhân & đổi mật khẩu (/me)
-│   ├── HouseholdController.java       // Hộ gia đình (/households)
-│   ├── ResidentController.java        // Nhân khẩu & Biến động (/residents)
-│   ├── ResidentRequestController.java // Yêu cầu cư dân (/resident-requests)
-│   ├── FeeCategoryController.java     // Danh mục khoản thu (/fee-categories)
-│   ├── BillingPeriodController.java   // Kỳ thu phí (/billing-periods)
-│   ├── BillingGenerationController.java // Lập danh sách công nợ (/billing-periods/{id}/generate)
-│   ├── FeeCalculationController.java  // Tính toán thử nghiệm phí (/fee-calculations/preview)
-│   └── SearchController.java          // Tra cứu tổng hợp (/search)
-├── dto/                               // 30+ Request và Response Data Transfer Objects
-├── exception/                         // Xử lý ngoại lệ tập trung (GlobalExceptionHandler)
-├── model/                             // 9 Entity JPA ánh xạ bảng CSDL
-│   ├── AppRole.java, AppUser.java
-│   ├── Household.java, Resident.java, ResidentMovement.java, ResidentRequest.java
-│   ├── FeeCategory.java, BillingPeriod.java, Receivable.java
-│   └── enums/                         // 13 Enum nghiệp vụ chuẩn hóa
-├── repository/                        // 9 Spring Data JPA Repository
-│   └── specification/                 // JPA Specification cho lọc động (User, Request)
-├── response/                          // ApiResponse<T>, ApiErrorResponse chuẩn hóa
-├── security/                          // Spring Security 6 & JWT 0.12.6
-│   ├── JwtAuthenticationFilter.java   // Bộ lọc phân tích Bearer JWT cho mỗi request
-│   ├── JwtService.java                // Sinh & xác minh JWT (HMAC-SHA256, 8 giờ)
-│   └── SecurityConfig.java            // Cấu hình URL Authorization & CORS
-└── service/                           // 11 Service xử lý nghiệp vụ chính
+├── BluemoonApplication.java              // @SpringBootApplication, @EnableScheduling
+├── config/                               // 8 lớp cấu hình và khởi tạo
+│   ├── PasswordConfig.java               // Bean BCryptPasswordEncoder
+│   ├── TimeConfig.java                   // Clock theo múi giờ Asia/Ho_Chi_Minh
+│   ├── MonthlyAutoBillingScheduler.java  // Lịch lập kỳ thu đầu tháng
+│   ├── ApartmentSchemaMigrationInitializer.java // Chuyển cột căn hộ cũ của household sang apartment
+│   ├── NotificationSchemaInitializer.java       // Tạo chỉ mục một phần cho thông báo
+│   ├── ReportingSchemaInitializer.java   // CREATE TABLE IF NOT EXISTS cho các bảng dùng JDBC, trigger góp ý
+│   ├── DatabaseSequenceSynchronizer.java // Đồng bộ sequence IDENTITY khi khởi động
+│   └── DemoDataInitializer.java          // Dữ liệu demo (profile docker, bật bằng bluemoon.demo.enabled)
+├── controller/                           // 36 REST Controller (141 endpoint)
+├── dto/                                  // 104 lớp request / response
+├── exception/                            // 52 lớp ngoại lệ + GlobalExceptionHandler
+├── model/                                // 17 entity JPA
+│   └── enums/                            // 37 enum nghiệp vụ
+├── repository/                           // 17 Spring Data JPA Repository
+│   └── specification/                    // ResidentRequestSpecification, UserSpecification
+├── response/                             // ApiResponse<T>, ApiErrorResponse
+├── security/                             // SecurityConfig, JwtAuthenticationFilter, JwtService
+├── service/                              // 36 lớp service
+│   ├── export/                           // ExportService, ExportFile, ReportDocument, VndNumberToWords
+│   └── notification/                     // NotificationChannel, InAppNotificationChannel, NotificationTexts, NotificationDeliveryException
+└── support/
+    └── Db.java                           // Lớp truy vấn SQL mỏng trên NamedParameterJdbcTemplate
+
+backend/src/main/resources/
+├── application.example.properties        // Mẫu cấu hình (sao chép thành application.properties)
+├── application-docker.properties         // Cấu hình profile docker
+└── db/migration/V1__initial_database_setup.sql // Migration Flyway: lược đồ + dữ liệu mẫu
 ```
+
+Phân nhóm controller và service theo phân hệ:
+
+| Phân hệ | Controller | Service |
+| --- | --- | --- |
+| **M1** | `AuthController`, `UserController`, `RoleController`, `MeController`, `HealthController` | `AuthService`, `UserService`, `MeService` |
+| **M2** | `ApartmentController`, `HouseholdController`, `ResidentController`, `SearchController`, `ResidentRequestController`, `AuthorityController` | `ApartmentService`, `HouseholdService`, `ResidentService`, `SearchService`, `ResidentRequestService`, `AuthorityService`, `ReportAccessLogService` |
+| **M3** | `FeeCategoryController`, `FeeCalculationController`, `BillingPeriodController`, `BillingGenerationController`, `PaymentController`, `DebtTrackingController`, `PaymentConfigController`, `MePaymentController` | `FeeCategoryService`, `FeeCalculationService`, `BillingPeriodService`, `BillingGenerationService`, `PaymentService`, `DebtTrackingService`, `MeFinanceService`, `PaymentInfoService`, `HouseholdDueService` |
+| **M4** | `DonationCampaignController`, `UtilityRateController`, `UtilityChargeController`, `VehicleController`, `MeVehicleController` | `DonationCampaignService`, `UtilityRateService`, `UtilityChargeService`, `UtilityImportService`, `VehicleService`, `ParkingBillingService` |
+| **M5** | `BillingNotificationController`, `NotificationController`, `MeNotificationController`, `FeedbackController`, `MeFeedbackController`, `RepairRequestController`, `MeRepairRequestController` | `NotificationService`, `ResidentNotificationService`, `FeedbackService`, `RepairRequestService` |
+| **M6** | `DashboardController`, `FeeReportController`, `DonationStatisticsController`, `DonationHandoverController`, `AuthorityReportController` | `FeeStatisticsService`, `FeeReportService`, `DonationHandoverService`, `AuthorityReportService`, `ResidencyDashboardService`, `ExportService` |
+| **M7 / dùng chung** | — | `MonthlyAutoBillingService`, `CurrentHouseholdResolver` |
 
 ### 5.5 Cấu trúc Frontend (React)
 
-Mã nguồn frontend đặt tại `frontend2/src/`, xây dựng theo mô hình module hóa giao diện người dùng:
+Mã nguồn frontend nằm trong `frontend/`:
 
 ```
-frontend2/src/
-├── api/
-│   └── http.js                // Wrapper fetch() tập trung: cấu hình Base URL, tự động
-│                              // đính kèm Bearer token, bắt lỗi 401 bắn event phiên hết hạn
-├── context/
-│   └── AuthContext.jsx        // Quản lý phiên: token, user, login(), signOut(),
-│                              // tự động gọi GET /me xác minh tính hợp lệ của tài khoản
-├── components/                // Các component giao diện tái sử dụng
-│   ├── Layout.jsx             // Khung bố cục chính: Sidebar + Header + Container
-│   ├── ProtectedRoute.jsx     // Chặn truy cập trái phép theo vai trò (RBAC)
-│   ├── PageHeader.jsx         // Tiêu đề trang, thanh hành động (actions)
-│   ├── Modal.jsx              // Hộp thoại popup chuẩn
-│   ├── StatusBadge.jsx        // Hiển thị badge trạng thái màu sắc chuẩn
-│   └── FeeCalculationPreviewModal.jsx // Modal xem trước danh sách lập công nợ
-├── pages/                     // 15 Màn hình chức năng chính
-│   ├── LoginPage.jsx, HomePage.jsx
-│   ├── HouseholdsPage.jsx, HouseholdDetailPage.jsx, MyHouseholdPage.jsx
-│   ├── ResidentsPage.jsx, ResidentDetailPage.jsx
-│   ├── ResidentRequestsPage.jsx, ResidentRequestDetailPage.jsx
-│   ├── FeesPage.jsx, PeriodsPage.jsx, PeriodDetailPage.jsx
-│   ├── UsersPage.jsx, ProfilePage.jsx, SearchPage.jsx
-├── App.jsx                    // Cấu hình định tuyến Route (React Router v7)
-├── index.css / styles.css     // Hệ thống thiết kế CSS dùng chung (design tokens)
-└── main.jsx                   // Điểm khởi đầu ứng dụng React
+frontend/
+├── index.html, vite.config.js, vitest.config.js, playwright.config.js
+├── Dockerfile, nginx.conf
+├── public/                    // fonts, images, theme-init.js
+├── tests/                     // Kiểm thử Vitest / node:test; tests/browser/ chứa kịch bản Playwright
+└── src/
+    ├── main.jsx               // Điểm khởi đầu: BrowserRouter + AuthProvider
+    ├── App.jsx                // Khai báo route và component Protected (kiểm tra token, vai trò, mustChangePassword)
+    ├── api/
+    │   ├── http.js            // Bọc fetch(): base URL, Bearer token, chuẩn hóa lỗi, phát sự kiện khi 401, tải tệp
+    │   └── services.js        // Hàm gọi API theo nghiệp vụ
+    ├── auth/
+    │   ├── AuthContext.jsx    // Phiên đăng nhập: token, user, login() / signOut(), xác minh lại bằng GET /me
+    │   └── permissions.js     // Hàm kiểm tra quyền theo vai trò (canManage, canCollectPayment, …)
+    ├── components/            // 23 tệp component dùng chung + navigation.js + CSS
+    │   ├── Layout.jsx         // Khung trang: sidebar theo vai trò, thanh trên, vùng nội dung
+    │   ├── navigation.js      // Cấu trúc menu theo vai trò (MENUS, buildMenu)
+    │   ├── UI.jsx             // Thành phần cơ sở: Field, TextInput, SelectInput, Alert, StatusBadge, Modal,
+    │   │                      // Confirm, PageHeader, EmptyState, Pagination, Panel…
+    │   ├── *Form.jsx          // ApartmentForm, HouseholdForm, ResidentForm, UserForm, FeeForm, PeriodForm,
+    │   │                      // CampaignForm, DonationForm, BroadcastForm, ResidentRequestForm
+    │   ├── Finance.jsx, FeePreview.jsx, PeriodNotifications.jsx, MovementPanel.jsx,
+    │   │   HouseholdPicker.jsx, DatePicker.jsx, ExportButtons.jsx, ThemeToggle.jsx
+    │   └── NotificationBits.jsx, FeedbackBits.jsx, ServiceBits.jsx
+    ├── pages/                 // 41 trang (xem mục 8.1)
+    │   └── dashboards/        // ManagerDashboard, AccountantDashboard, ResidentDashboard, AuthorityDashboard, DashboardKit
+    ├── utils/                 // format, validation, finance, notifications, reports, residentRequests,
+    │                          // services, supplement, useResource
+    └── styles.css, theme.css  // Hệ thống style và biến màu (sáng / tối)
 ```
 
-### 5.6 Quy ước REST API & Danh mục Endpoint chi tiết
+Nguyên tắc tổ chức:
 
-* **Quy ước URL:** Mọi endpoint gọi từ frontend đều có tiền tố trực tiếp (ví dụ: `/auth/login`, `/households`, `/residents`), hỗ trợ proxy chuyển hướng `/api/*` về backend cổng 8080.
-* **Xác thực:** Mọi endpoint (trừ `POST /auth/login`) bắt buộc kèm header `Authorization: Bearer <accessToken>`.
-* **Cấu trúc Envelope Response:**
+* **Định tuyến và bảo vệ route:** mọi route nghiệp vụ nằm trong `<Protected>`; component này chuyển về `/dang-nhap` khi chưa có token, chuyển về `/ho-so` khi tài khoản phải đổi mật khẩu, và hiện trang "Không có quyền truy cập" khi vai trò không phù hợp.
+* **Một trang, hai chế độ:** các trang `ResidentRequestsPage`, `FeedbackPage`, `RepairRequestsPage`, `VehiclesPage` và trang chi tiết tương ứng dùng chung cho cư dân và người quản lý qua prop `management`.
+* **Phân quyền phía giao diện chỉ để ẩn / hiện:** quyền thực sự do backend kiểm tra ở mỗi request.
+
+### 5.6 Quy ước REST API & danh mục endpoint
+
+* **Địa chỉ gọi:** frontend gọi `/api/v1/...`; nginx (hoặc Vite dev server) bỏ tiền tố rồi chuyển tới backend. Các controller ánh xạ trực tiếp `/auth`, `/households`, … (không có tiền tố `/api/v1` ở backend).
+* **Xác thực:** mọi endpoint, trừ `POST /auth/login` và `GET /health`, yêu cầu header `Authorization: Bearer <accessToken>`.
+* **Khuôn phản hồi:**
   * Thành công: `{ "success": true, "message": "...", "data": <T> }`
   * Phân trang: `data: { "content": [...], "page": 1, "size": 20, "totalElements": 100, "totalPages": 5 }`
-  * Thất bại: `{ "success": false, "code": "ERROR_CODE", "message": "Mô tả lỗi tiếng Việt", "errors": {...} }`
+  * Lỗi: `{ "success": false, "code": "ERROR_CODE", "message": "...", "errors": {...}, "details": {...} }`
+* **Mã lỗi thường gặp:** `VALIDATION_ERROR` (400); `UNAUTHORIZED`, `TOKEN_INVALID`, `INVALID_CREDENTIALS` (401); `FORBIDDEN` (403); `NOT_FOUND` (404); `DUPLICATE`, `VERSION_CONFLICT`, `ALREADY_GENERATED`, `ALREADY_NOTIFIED` (409); các lỗi nghiệp vụ như `HEAD_REQUIRED`, `INVALID_TRANSITION`, `INVALID_PAYMENT_AMOUNT` (422); `FEEDBACK_LIMIT_EXCEEDED` (429). Bảng đầy đủ ở [API_CONTRACT.md](API_CONTRACT.md) mục 3.
+* **Xuất tệp:** các endpoint `/export` trả tệp nhị phân kèm header `Content-Disposition`; CORS cho phép frontend đọc thêm `X-Export-Id`, `X-Document-Status`.
+* **Tải tệp lên:** `multipart/form-data`, giới hạn 5 MB mỗi tệp, 6 MB mỗi request (`spring.servlet.multipart.*`).
 
-#### Bảng danh mục toàn bộ REST API của hệ thống (Sprint 1)
+#### Danh mục endpoint theo phân hệ
 
-| Nhóm | Method | Endpoint | Quyền (RBAC) | Mục đích nghiệp vụ |
-| --- | --- | --- | --- | --- |
-| **Xác thực** | POST | `/auth/login` | PUBLIC | Đăng nhập bằng username/password, nhận JWT token 8 giờ |
-| **Tài khoản cá nhân** | GET | `/me` | Authenticated | Lấy hồ sơ tài khoản hiện tại, vai trò và thông tin hộ cư dân |
-| | PUT | `/me/password` | Authenticated | Đổi mật khẩu của chính mình (yêu cầu mật khẩu cũ) |
-| **Quản trị người dùng** | GET | `/users` | BQT, AUTHORITY | Danh sách tài khoản (hỗ trợ phân trang, lọc theo role, search) |
-| | POST | `/users` | BQT | Tạo tài khoản mới (gán role BQT, ACCOUNTANT, AUTHORITY, RESIDENT) |
-| | GET | `/users/{id}` | BQT, AUTHORITY | Xem chi tiết thông tin một tài khoản |
-| | PUT | `/users/{id}` | BQT | Cập nhật thông tin cá nhân/liên hệ của tài khoản |
-| | PATCH | `/users/{id}/status` | BQT | Khóa (`active = false`) hoặc Kích hoạt (`active = true`) tài khoản |
-| | POST | `/users/{id}/reset-password` | BQT | Đặt lại mật khẩu mặc định (bật cờ `mustChangePassword = true`) |
-| | GET | `/roles` | BQT, AUTHORITY | Lấy danh mục 4 vai trò hệ thống (`BQT`, `ACCOUNTANT`, `RESIDENT`, `AUTHORITY`) |
-| **Hộ gia đình** | GET | `/households` | BQT, AUTHORITY, ACCOUNTANT | Danh sách hộ gia đình (phân trang, lọc theo tầng, số phòng, trạng thái) |
-| | POST | `/households` | BQT | Tạo mới hộ gia đình (khai báo số phòng, diện tích, tạo kèm chủ hộ) |
-| | GET | `/households/{id}` | BQT, AUTHORITY, ACCOUNTANT | Chi tiết hộ gia đình, danh sách thành viên và công nợ hiện hữu |
-| | PUT | `/households/{id}` | BQT | Cập nhật thông tin hộ gia đình (diện tích, tầng) |
-| | PATCH | `/households/{id}/head` | BQT | Thay đổi chủ hộ sang một nhân khẩu thường trú khác trong hộ |
-| | GET | `/households/my` | RESIDENT | Cư dân xem thông tin hộ của mình, danh sách thành viên, công nợ |
-| **Nhân khẩu & Cư trú** | GET | `/residents` | BQT, AUTHORITY | Danh sách nhân khẩu (phân trang, lọc theo trạng thái cư trú, từ khóa) |
-| | POST | `/residents` | BQT | Thêm nhân khẩu vào hộ (sinh mới, chuyển đến, tạm trú) |
-| | GET | `/residents/{id}` | BQT, AUTHORITY | Chi tiết nhân khẩu và lịch sử các lần biến động cư trú |
-| | PUT | `/residents/{id}` | BQT | Chỉnh sửa thông tin nhân khẩu (họ tên, CCCD, ngày sinh, quan hệ) |
-| | POST | `/residents/movement` | BQT | Khai báo biến động cư trú (tạm vắng, tạm trú, chuyển đi, qua đời) |
-| | GET | `/residents/{id}/movements` | BQT, AUTHORITY | Tra cứu toàn bộ lịch sử biến động cư trú của một nhân khẩu |
-| **Yêu cầu cư dân** | GET | `/resident-requests` | BQT, RESIDENT | Danh sách yêu cầu (cư dân chỉ xem của hộ mình, BQT xem toàn bộ) |
-| | POST | `/resident-requests` | RESIDENT | Cư dân nộp yêu cầu chỉnh sửa thông tin, tạm vắng, tạm trú |
-| | GET | `/resident-requests/{id}` | BQT, RESIDENT | Xem chi tiết yêu cầu, dữ liệu trước/sau và lý do phê duyệt/từ chối |
-| | POST | `/resident-requests/{id}/approve` | BQT | Phê duyệt yêu cầu (tự động cập nhật hồ sơ hoặc ghi nhận biến động) |
-| | POST | `/resident-requests/{id}/reject` | BQT | Từ chối yêu cầu (bắt buộc nhập lý do từ chối `decisionReason`) |
-| | POST | `/resident-requests/{id}/cancel` | RESIDENT | Cư dân hủy yêu cầu đang ở trạng thái `PENDING` |
-| **Khoản thu** | GET | `/fee-categories` | BQT, ACCOUNTANT | Danh sách khoản thu (phân trang, lọc bắt buộc/tự nguyện, trạng thái) |
-| | POST | `/fee-categories` | BQT, ACCOUNTANT | Tạo khoản thu mới (mã, tên, cách tính PER_AREA / FIXED / MANUAL, đơn giá) |
-| | GET | `/fee-categories/{id}` | BQT, ACCOUNTANT | Xem chi tiết thông tin một khoản thu |
-| | PUT | `/fee-categories/{id}` | BQT, ACCOUNTANT | Sửa khoản thu (chặn sửa cách tính/loại phí nếu đã phát sinh công nợ) |
-| | PATCH | `/fee-categories/{id}/status` | BQT, ACCOUNTANT | Bật/tắt trạng thái hoạt động (`isActive = true/false`) |
-| **Kỳ thu phí** | GET | `/billing-periods` | BQT, ACCOUNTANT | Danh sách kỳ thu phí (phân trang, lọc theo trạng thái OPEN/CLOSED) |
-| | POST | `/billing-periods` | BQT, ACCOUNTANT | Mở kỳ thu phí mới (mã kỳ, tên kỳ, ngày bắt đầu, ngày kết thúc) |
-| | GET | `/billing-periods/{id}` | BQT, ACCOUNTANT | Chi tiết kỳ thu phí, thống kê tổng nợ, danh sách khoản nợ theo hộ |
-| | PATCH | `/billing-periods/{id}/status` | BQT | Đóng sổ kỳ (`CLOSED` - yêu cầu đã lập công nợ) hoặc Mở lại kỳ (`OPEN`) |
-| **Tính toán & Lập công nợ** | POST | `/billing-periods/{id}/generate` | BQT, ACCOUNTANT | Sinh danh sách công nợ hàng loạt (hỗ trợ `?dryRun=true` xem trước) |
-| | POST | `/fee-calculations/preview` | BQT, ACCOUNTANT | Xem trước số tiền phải nộp của một hộ theo danh sách khoản thu |
-| **Tra cứu tổng hợp** | GET | `/search` | BQT, AUTHORITY, ACCOUNTANT | Tìm kiếm nhanh hộ gia đình hoặc nhân khẩu theo từ khóa, số phòng |
+Backend có **141 endpoint** trong **36 controller**. Bảng dưới đây tóm tắt theo nhóm; đặc tả request / response của từng endpoint nằm trong [API_CONTRACT.md](API_CONTRACT.md) mục 4 và 5.
 
+| Nhóm | Endpoint | Quyền | Mục đích |
+| --- | --- | --- | --- |
+| **Xác thực, hệ thống** (3) | `POST /auth/login` | Công khai | Đăng nhập, nhận JWT |
+| | `POST /auth/logout` | Đã đăng nhập | Trả 204; phiên không trạng thái nên frontend tự xóa token |
+| | `GET /health` | Công khai | Kiểm tra sống (chỉ có ở profile `docker`) |
+| **Cá nhân** (3) | `GET /me`, `PUT /me`, `PATCH /me/password` | Đã đăng nhập | Hồ sơ cá nhân, đổi mật khẩu |
+| **Tài khoản, vai trò** (7) | `POST /users`, `GET /users`, `GET /users/{id}`, `PUT /users/{id}/roles`, `PATCH /users/{id}/status`, `POST /users/{id}/password-reset`, `GET /roles` | BQT | Quản lý tài khoản và vai trò |
+| **Căn hộ** (4) | `GET /apartments`, `GET /apartments/{id}` | BQT, Kế toán | Xem danh mục căn hộ |
+| | `POST /apartments`, `PUT /apartments/{id}` | BQT | Thêm, sửa căn hộ |
+| **Hộ gia đình** (6) | `GET /households`, `GET /households/{id}` | BQT, Kế toán | Danh sách, chi tiết hộ |
+| | `POST /households`, `PUT /households/{id}`, `PUT /households/{id}/head`, `PATCH /households/{id}/status` | BQT | Tạo, sửa, đổi chủ hộ, ngừng / kích hoạt lại |
+| **Nhân khẩu, biến động** (8) | `GET /households/{id}/residents`, `GET /residents`, `GET /residents/{id}`, `GET /residents/{id}/movements` | BQT, Kế toán | Xem nhân khẩu và lịch sử biến động |
+| | `POST /households/{id}/residents`, `PUT /residents/{id}`, `DELETE /residents/{id}`, `POST /residents/{id}/movements` | BQT | Thêm, sửa, xóa mềm, ghi nhận biến động |
+| **Tìm kiếm** (1) | `GET /search` | BQT, Kế toán | Tìm nhanh hộ, nhân khẩu |
+| **Cổng cư dân, đề nghị** (9) | `GET /me/household` | Cư dân | Xem hộ của tôi |
+| | `POST /me/resident-requests`, `GET /me/resident-requests`, `GET /me/resident-requests/{id}`, `POST /me/resident-requests/{id}/cancel` | Cư dân | Gửi, theo dõi, hủy đề nghị |
+| | `GET /resident-requests`, `GET /resident-requests/{id}`, `POST /resident-requests/{id}/approve`, `POST /resident-requests/{id}/reject` | BQT | Duyệt, từ chối đề nghị |
+| **Tra cứu của CQCN** (3) | `GET /authority/residence/verify`, `GET /authority/households/{id}`, `GET /authority/residents/{id}` | CQCN | Tra cứu xác thực cư trú (có ghi nhật ký) |
+| **Khoản thu, tính thử** (6) | `POST /fee-categories`, `GET /fee-categories`, `GET /fee-categories/{id}`, `PUT /fee-categories/{id}`, `PATCH /fee-categories/{id}/status`, `POST /fee-calculation/preview` | BQT, Kế toán | Danh mục khoản thu, tính thử phí |
+| **Kỳ thu** (8) | `POST /billing-periods`, `GET /billing-periods`, `GET /billing-periods/{id}`, `PUT /billing-periods/{id}`, `DELETE /billing-periods/{id}`, `GET /billing-periods/{id}/receivables`, `POST /billing-periods/{id}/generate` | BQT, Kế toán | Quản lý kỳ thu, lập danh sách phải thu (`?dryRun=true` để chạy thử) |
+| | `PATCH /billing-periods/{id}/status` | BQT | Đóng, mở lại kỳ thu |
+| **Thu tiền, phiếu thu** (3) | `POST /payments/cash`, `GET /payments/receipts`, `GET /payments/receipts/{id}` | BQT, Kế toán | Thu tiền mặt, tra cứu phiếu thu |
+| **Công nợ** (3) | `GET /billing-periods/{id}/household-debts`, `GET /billing-periods/{id}/debt-summary`, `GET /households/{id}/debt-details` | BQT, Kế toán | Theo dõi công nợ theo kỳ và theo hộ |
+| **Tài chính của cư dân** (6) | `GET /me/receivables`, `GET /me/receivables/summary`, `GET /me/payments`, `GET /me/payments/{id}`, `GET /me/donations`, `GET /me/payment-info` | Cư dân | Công nợ, lịch sử nộp, đóng góp, thông tin chuyển khoản / QR |
+| **Tài khoản nhận tiền** (2) | `GET /payment-settings/bank-transfer` | BQT, Kế toán | Xem cấu hình |
+| | `PUT /payment-settings/bank-transfer` | BQT | Sửa cấu hình |
+| **Đợt vận động** (7) | `GET /donation-campaigns`, `GET /donation-campaigns/{id}` | BQT, Kế toán, Cư dân | Xem đợt vận động |
+| | `POST /donation-campaigns`, `PUT /donation-campaigns/{id}`, `PATCH /donation-campaigns/{id}/status` | BQT | Tạo, sửa, đóng / mở đợt |
+| | `POST /donation-campaigns/{id}/donations`, `GET /donation-campaigns/{id}/donations` | BQT, Kế toán | Ghi nhận, xem đóng góp |
+| **Thống kê đóng góp, biên bản** (8) | `GET /donation-campaigns/{id}/statistics`, `GET …/statistics/export`, `GET …/handovers`, `GET /donation-handovers/{id}`, `GET /donation-handovers/{id}/export` | BQT, Kế toán | Thống kê, xem và xuất biên bản |
+| | `GET /donation-campaigns/{id}/handover-draft/export`, `POST /donation-campaigns/{id}/handovers`, `PATCH /donation-handovers/{id}/cancel` | BQT | Xuất bản nháp, lập, hủy biên bản |
+| **Thu hộ** (9) | `GET /utility-rates` | BQT, Kế toán | Xem đơn giá |
+| | `PUT /utility-rates/{serviceType}` | BQT | Cấu hình đơn giá |
+| | `GET /billing-periods/{id}/utility-charges`, `PUT …/utility-charges`, `DELETE …/utility-charges/{chargeId}`, `GET …/utility-charges/import-template`, `POST …/utility-charges/import`, `GET …/utility-charges/summary`, `POST …/utility-charges/parking/generate` | BQT, Kế toán | Nhập, xóa, nhập Excel, tổng hợp, lập phí gửi xe |
+| **Gửi xe** (5) | `GET /me/vehicles`, `POST /me/vehicles`, `POST /me/vehicles/{id}/cancel` | Cư dân | Đăng ký, xem, hủy đăng ký |
+| | `GET /vehicles`, `PATCH /vehicles/{id}/status` | BQT, Kế toán | Duyệt, từ chối, xếp chỗ |
+| **Thông báo** (11) | `POST /billing-periods/{id}/notifications/fee-notices`, `POST …/notifications/debt-reminders` | BQT, Kế toán | Thông báo thu phí, nhắc nợ |
+| | `POST /notifications/broadcast` | BQT | Thông báo chung |
+| | `GET /notifications/batches`, `GET /notifications/batches/{batchId}`, `GET …/{batchId}/deliveries`, `POST …/{batchId}/retry` | BQT, Kế toán | Lịch sử đợt gửi, gửi lại |
+| | `GET /me/notifications`, `GET /me/notifications/{id}`, `PATCH /me/notifications/{id}/read`, `PATCH /me/notifications/read-all` | Cư dân | Hộp thư thông báo |
+| **Góp ý** (8) | `POST /me/feedbacks`, `GET /me/feedbacks`, `GET /me/feedbacks/{id}` | Cư dân | Gửi, theo dõi góp ý |
+| | `GET /feedbacks`, `GET /feedbacks/statistics`, `GET /feedbacks/{id}`, `POST /feedbacks/{id}/responses`, `PATCH /feedbacks/{id}/status` | BQT | Xử lý, phản hồi, thống kê |
+| **Sửa chữa** (9) | `POST /me/repair-requests`, `GET /me/repair-requests`, `GET /me/repair-requests/{id}`, `POST /me/repair-requests/attachments`, `GET /me/repair-requests/attachments/{attachmentId}` | Cư dân | Gửi yêu cầu, tải ảnh, theo dõi |
+| | `GET /repair-requests`, `GET /repair-requests/{id}`, `PATCH /repair-requests/{id}/status`, `GET /repair-requests/attachments/{attachmentId}` | BQT, Kế toán | Tiếp nhận, cập nhật tiến độ |
+| **Tổng quan, báo cáo thu phí** (5) | `GET /dashboard/fee-overview`, `GET /dashboard/fee-statistics`, `GET /dashboard/top-debtors`, `GET /reports/fee-collection`, `GET /reports/fee-collection/export` | BQT, Kế toán | Số liệu tổng quan, báo cáo và xuất tệp |
+| **Báo cáo dân cư** (7) | `GET /authority/reports/dashboard`, `GET …/residence`, `GET …/residence/export`, `GET …/movements`, `GET …/movements/export`, `GET …/fire-safety`, `GET …/fire-safety/export` | CQCN, BQT | Báo cáo cư trú, biến động, PCCC |
 
 ---
 
@@ -597,256 +873,888 @@ frontend2/src/
 
 ### 6.1 Tổng quan các lớp chính
 
-Hệ thống BlueMoon được thiết kế theo nguyên lý thiết kế hướng đối tượng (OOP) và kiến trúc phân lớp chuẩn mực của Spring Data JPA. Các lớp chính bao gồm:
-* **9 Lớp Entity chính (Domain Models):** Ánh xạ trực tiếp tới 9 bảng nghiệp vụ trong PostgreSQL: `Household`, `Resident`, `AppRole`, `AppUser`, `ResidentMovement`, `FeeCategory`, `BillingPeriod`, `Receivable`, `ResidentRequest`.
-* **13 Enum chuẩn hóa:** `RoleCode`, `Gender`, `HouseholdStatus`, `ResidencyStatus`, `ResidentEntryType`, `MovementType`, `SearchType`, `ResidentRequestType`, `ResidentRequestStatus`, `FeeKind`, `CalculationMethod`, `BillingCycle`, `BillingPeriodStatus`.
-* **12 REST Controller:** Tiếp nhận request HTTP, kiểm tra phân quyền tiền xử lý (`@PreAuthorize`), validate dữ liệu đầu vào (`@Valid`) và chuyển giao xử lý cho tầng Service.
-* **11 Service nghiệp vụ (+ JwtService):** Chứa toàn bộ quy tắc nghiệp vụ, giao dịch tính toán công nợ (`@Transactional`), phê duyệt và kiểm tra toàn vẹn dữ liệu.
-* **9 Spring Data JPA Repository:** Cung cấp các thao tác CRUD, khóa dòng `SELECT ... FOR UPDATE`, và các câu truy vấn tối ưu hóa (JPA Specification, Native Queries).
+Backend áp dụng kiến trúc phân lớp của Spring. Số lượng lớp hiện có trong mã nguồn:
+
+* **17 entity JPA** (gói `model/`): `Apartment`, `AppRole`, `AppUser`, `BankPaymentConfig`, `BillingPeriod`, `DonationCampaign`, `DonationRecord`, `FeeCategory`, `Household`, `HouseholdNotification`, `NotificationBatch`, `PaymentReceipt`, `PaymentReceiptDetail`, `Receivable`, `Resident`, `ResidentMovement`, `ResidentRequest`.
+* **37 enum** (gói `model/enums/`), gồm các nhóm: vai trò (`RoleCode`); cư trú (`Gender`, `HouseholdStatus`, `ResidencyStatus`, `ResidentEntryType`, `MovementType`, `ResidentRequestType`, `ResidentRequestStatus`, `SearchType`, `AuthoritySearchType`); thu phí (`FeeKind`, `CalculationMethod`, `BillingCycle`, `BillingPeriodStatus`, `PaymentMethod`, `PaymentStatus`); đóng góp (`DonationCampaignStatus`); thu hộ, gửi xe (`UtilityServiceType`, `UtilityInputMode`, `PricingModel`, `VehicleType`, `VehicleStatus`); thông báo (`NotificationType`, `NotificationPriority`, `NotificationTargetType`, `NotificationBatchStatus`, `NotificationDeliveryStatus`); góp ý, sửa chữa (`FeedbackType`, `FeedbackStatus`, `ServiceCategory`, `RepairCategory`, `RepairStatus`); báo cáo (`ExportFormat`, `FeeReportType`, `ReportDetailLevel`, `ResidenceGroupBy`, `StatisticGranularity`).
+* **36 REST Controller:** nhận request, kiểm tra dữ liệu đầu vào (`@Valid`) và chuyển cho service. Phân quyền theo vai trò không đặt ở controller mà ở `SecurityConfig`.
+* **36 lớp service** (cùng `ExportService` và các lớp kênh thông báo): chứa quy tắc nghiệp vụ và ranh giới giao dịch (`@Transactional`).
+* **17 Spring Data JPA Repository** và 2 lớp `Specification` cho lọc động; lớp `Db` cho SQL trực tiếp.
+* **104 DTO**, **53 lớp trong gói `exception`** (52 ngoại lệ và `GlobalExceptionHandler`).
+
+Mã nguồn PlantUML và ảnh của 11 sơ đồ lớp nằm trong [`UML/03_Class/`](UML/03_Class/).
+
+### 6.2 Sơ đồ lớp mô hình miền (Domain Model)
+
+![Mô hình miền](UML/03_Class/CL00_DomainModel.png)
+
+*Hình 6.1 – Mô hình miền ([CL00_DomainModel.puml](UML/03_Class/CL00_DomainModel.puml))*
+
+Mô hình miền gồm 28 khái niệm ứng với 28 bảng thực thể (bảng nối `user_role` không có lớp riêng). Các quan hệ chính:
+
+* `Apartment` 1 — 0..1 `Household`; `Household` 1 — n `Resident`; `Resident` 1 — n `ResidentMovement`.
+* `AppUser` n — n `AppRole`; `AppUser` 0..1 — 1 `Resident` (tài khoản cư dân).
+* `Household` 1 — n `Receivable`; `Receivable` thuộc một `FeeCategory` và một `BillingPeriod`; `PaymentReceipt` 1 — n `PaymentReceiptDetail`, mỗi chi tiết trỏ tới một `Receivable`.
+* `UtilityRate` 1 — n `UtilityRateTier`; `UtilityCharge` thuộc một kỳ, một hộ, một dịch vụ và liên kết 1 — 1 với `Receivable`.
+* `DonationCampaign` 1 — n `DonationRecord`, 1 — n `DonationHandover`.
+* `NotificationBatch` 1 — n `HouseholdNotification`.
+* `Feedback` 1 — n `FeedbackResponse`; `RepairRequest` 1 — n `RepairRequestHistory`, 1 — n `RepairAttachment`.
+
+Trong 28 khái niệm này, 17 khái niệm là entity JPA; 11 khái niệm còn lại (`UtilityRate`, `UtilityRateTier`, `UtilityCharge`, `Vehicle`, `Feedback`, `FeedbackResponse`, `RepairRequest`, `RepairRequestHistory`, `RepairAttachment`, `DonationHandover`, `ReportAccessLog`) chỉ tồn tại ở mức bảng và được service đọc / ghi bằng SQL.
+
+### 6.3 Sơ đồ lớp Xác thực & Phân quyền
+
+![Lớp xác thực, phân quyền](UML/03_Class/CL01_XacThuc_PhanQuyen.png)
+
+*Hình 6.2 – [CL01_XacThuc_PhanQuyen](UML/03_Class/CL01_XacThuc_PhanQuyen.puml)*
+
+* `SecurityConfig`: khai báo `SecurityFilterChain`, quy tắc theo URL, CORS, phản hồi 401 / 403 dạng JSON.
+* `JwtAuthenticationFilter`: lọc mỗi request, kiểm tra token, nạp `AppUser` từ CSDL và đặt `Authentication`.
+* `JwtService`: sinh và kiểm tra JWT. `PasswordConfig`: bean `PasswordEncoder`.
+* `AuthController` → `AuthService`: đăng nhập, trả `LoginResponse`.
+
+### 6.4 Sơ đồ lớp Quản lý Tài khoản & Hồ sơ cá nhân
+
+![Lớp tài khoản, hồ sơ](UML/03_Class/CL02_TaiKhoan_HoSo.png)
+
+*Hình 6.3 – [CL02_TaiKhoan_HoSo](UML/03_Class/CL02_TaiKhoan_HoSo.puml)*
+
+* `UserController`, `RoleController` → `UserService`: tạo tài khoản, gán vai trò, khóa / mở khóa, đặt lại mật khẩu; chặn tự khóa và tự đặt lại mật khẩu của chính mình (`SELF_LOCKOUT`, `SELF_RESET_NOT_ALLOWED`).
+* `MeController` → `MeService`: hồ sơ cá nhân, đổi mật khẩu.
+* `UserSpecification`: lọc danh sách tài khoản theo từ khóa, vai trò, trạng thái.
+
+### 6.5 Sơ đồ lớp Cư trú
+
+![Lớp cư trú](UML/03_Class/CL03_CuTru.png)
+
+*Hình 6.4 – [CL03_CuTru](UML/03_Class/CL03_CuTru.puml)*
+
+* `ApartmentController` → `ApartmentService`: danh mục căn hộ, kiểm tra trùng số căn hộ.
+* `HouseholdController` → `HouseholdService`: tạo hộ kèm chủ hộ, sửa, đổi chủ hộ, đổi trạng thái.
+* `ResidentController` → `ResidentService`: thêm, sửa, xóa mềm nhân khẩu; `recordMovement()` xử lý biến động và việc thay chủ hộ.
+* `SearchController` → `SearchService`: tìm nhanh hộ và nhân khẩu.
+
+### 6.6 Sơ đồ lớp Đề nghị của cư dân và tra cứu của cơ quan chức năng
+
+![Lớp đề nghị cư dân](UML/03_Class/CL04_DeNghiCuDan.png)
+
+*Hình 6.5 – [CL04_DeNghiCuDan](UML/03_Class/CL04_DeNghiCuDan.puml)*
+
+* `ResidentRequestController` → `ResidentRequestService`: gửi, hủy, duyệt, từ chối; khi duyệt gọi sang `ResidentService`.
+* `AuthorityController` → `AuthorityService`: tra cứu chỉ đọc; mỗi lượt gọi `ReportAccessLogService` để ghi `report_access_log` qua `Db`.
+
+### 6.7 Sơ đồ lớp Khoản thu & Kỳ thu
+
+![Lớp khoản thu, kỳ thu](UML/03_Class/CL05_KhoanThu_KyThu.png)
+
+*Hình 6.6 – [CL05_KhoanThu_KyThu](UML/03_Class/CL05_KhoanThu_KyThu.puml)*
+
+* `FeeCategoryController` → `FeeCategoryService`; `FeeCalculationController` → `FeeCalculationService`.
+* `BillingPeriodController` → `BillingPeriodService`; `BillingGenerationController` → `BillingGenerationService`.
+* `MonthlyAutoBillingScheduler` → `MonthlyAutoBillingService` (dùng thêm `ParkingBillingService`, `NotificationService`).
+
+### 6.8 Sơ đồ lớp Thu tiền, Công nợ, Chuyển khoản QR
+
+![Lớp thu tiền, công nợ](UML/03_Class/CL06_ThuTien_CongNo.png)
+
+*Hình 6.7 – [CL06_ThuTien_CongNo](UML/03_Class/CL06_ThuTien_CongNo.puml)*
+
+* `PaymentController` → `PaymentService`: thu tiền mặt, phiếu thu.
+* `DebtTrackingController` → `DebtTrackingService`: công nợ theo kỳ, theo hộ.
+* `MeController` → `MeFinanceService`: công nợ và lịch sử nộp của cư dân.
+* `PaymentConfigController`, `MePaymentController` → `PaymentInfoService`: tài khoản nhận tiền, QR, cú pháp chuyển khoản.
+* `HouseholdDueService`: tính số tiền còn phải nộp của hộ, dùng chung cho công nợ và thông báo. `CurrentHouseholdResolver`: xác định hộ của tài khoản cư dân đang đăng nhập.
+
+### 6.9 Sơ đồ lớp Đợt vận động và biên bản giao nhận
+
+![Lớp đóng góp](UML/03_Class/CL07_DongGop.png)
+
+*Hình 6.8 – [CL07_DongGop](UML/03_Class/CL07_DongGop.puml)*
+
+* `DonationCampaignController` → `DonationCampaignService`: đợt vận động và khoản đóng góp.
+* `DonationStatisticsController`, `DonationHandoverController` → `DonationHandoverService`: thống kê, lập / hủy biên bản, xuất tệp qua `ExportService`.
+
+### 6.10 Sơ đồ lớp Thông báo
+
+![Lớp thông báo](UML/03_Class/CL08_ThongBao.png)
+
+*Hình 6.9 – [CL08_ThongBao](UML/03_Class/CL08_ThongBao.puml)*
+
+* `BillingNotificationController`, `NotificationController` → `NotificationService`: thông báo thu phí, nhắc nợ, thông báo chung, gửi lại.
+* `MeNotificationController` → `ResidentNotificationService`: hộp thư của cư dân.
+* `NotificationChannel` (giao diện) và `InAppNotificationChannel` (cài đặt duy nhất hiện có).
+
+### 6.11 Sơ đồ lớp Thu hộ, Góp ý, Thống kê và Báo cáo
+
+![Lớp thu hộ, góp ý, báo cáo](UML/03_Class/CL09_ThuHo_GopY_BaoCao.png)
+
+*Hình 6.10 – [CL09_ThuHo_GopY_BaoCao](UML/03_Class/CL09_ThuHo_GopY_BaoCao.puml)*
+
+* `UtilityRateController` → `UtilityRateService`; `UtilityChargeController` → `UtilityChargeService`, `UtilityImportService`.
+* `MeFeedbackController`, `FeedbackController` → `FeedbackService`.
+* `DashboardController` → `FeeStatisticsService`; `FeeReportController` → `FeeReportService`; `AuthorityReportController` → `AuthorityReportService`, `ResidencyDashboardService`.
+* Các service này dùng `Db` để truy vấn và `ExportService` để xuất tệp.
+
+### 6.12 Sơ đồ lớp Yêu cầu sửa chữa và Đăng ký gửi xe
+
+![Lớp sửa chữa, gửi xe](UML/03_Class/CL10_SuaChua_GuiXe.png)
+
+*Hình 6.11 – [CL10_SuaChua_GuiXe](UML/03_Class/CL10_SuaChua_GuiXe.puml)*
+
+* `MeRepairRequestController`, `RepairRequestController` → `RepairRequestService`: gửi yêu cầu, tải ảnh (tối đa 5 ảnh, mỗi ảnh tối đa 5 MB, kiểu JPEG / PNG / WebP), đổi trạng thái và lưu lịch sử.
+* `MeVehicleController`, `VehicleController` → `VehicleService`: đăng ký, hủy, duyệt, xếp chỗ.
+* `ParkingBillingService`: lập khoản thu hộ gửi xe từ các xe `ACTIVE` của từng hộ.
 
 ---
-
-### 6.2 Sơ đồ lớp Mô hình miền (Domain Model)
-
-Mô hình miền thể hiện các thực thể cốt lõi của tòa nhà chung cư, các thuộc tính nghiệp vụ và mối quan hệ giữa chúng.
-
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Class Diagram/domain model.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Class%20Diagram/domain%20model.asta).
-
-
-### 6.3 Sơ đồ lớp Xác thực & Phân quyền (Authentication & Authorization)
-
-Đặc tả các lớp phụ trách tiếp nhận yêu cầu đăng nhập, xác thực thông tin, sinh Bearer JWT token và lọc phân quyền cho mọi request.
-
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Class Diagram/authentication & authorization.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Class%20Diagram/authentication%20&%20authorization.asta).
-
-
-### 6.4 Sơ đồ lớp Quản lý Người dùng & Hồ sơ cá nhân (User Account & Profile Management)
-
-Đặc tả các lớp phụ trách quản lý danh sách tài khoản, kích hoạt/khóa tài khoản, cấp lại mật khẩu và cập nhật hồ sơ cá nhân (`/me`).
-
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Class Diagram/user account & profile management.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Class%20Diagram/user%20account%20&%20profile%20management.asta).
-
-
-### 6.5 Sơ đồ lớp Quản lý Hộ gia đình, Nhân khẩu & Biến động cư trú (Household & Resident Management)
-
-Đặc tả các lớp điều phối thông tin căn hộ, hộ gia đình, nhân khẩu, quan hệ chủ hộ, tiếp nhận cư trú và lịch sử biến động.
-
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Class Diagram/household & resident & movement management.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Class%20Diagram/household%20&%20resident%20&%20movement%20management.asta).
-
-
-### 6.6 Sơ đồ lớp Quản lý Yêu cầu cư dân (Resident Request Management)
-
-Đặc tả các lớp tiếp nhận đề nghị cư trú trực tuyến từ cư dân, tính toán diff dữ liệu, phê duyệt tự động ghi nhận biến động hoặc từ chối kèm lý do.
-
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Class Diagram/resident request management.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Class%20Diagram/resident%20request%20management.asta).
-
-
-
-### 6.7 Sơ đồ lớp Quản lý Khoản thu & Lập kỳ thu phí (Fee & Billing Management)
-
-Đặc tả các lớp cấu hình danh mục khoản thu, tạo kỳ thu, tính toán thử nghiệm và sinh công nợ hàng loạt cho toàn bộ hộ gia đình.
-
-> Mô hình chi tiết được thiết kế và lưu trữ tại file: [docs/UML/Class Diagram/fee & billing management.asta](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/UML/Class%20Diagram/fee%20&%20billing%20management.asta).
-
-
 
 ## 7. THIẾT KẾ CƠ SỞ DỮ LIỆU
 
 ### 7.1 Sơ đồ thực thể quan hệ (ERD)
 
-Cơ sở dữ liệu của hệ thống quản lý chung cư BlueMoon gồm **10 bảng quan hệ**, được chuẩn hóa ở mức 3NF, đảm bảo toàn vẹn dữ liệu và hỗ trợ xử lý giao dịch cao.
+Cơ sở dữ liệu của BlueMoon gồm **29 bảng**: 17 bảng ánh xạ entity JPA, 1 bảng nối (`user_role`) và 11 bảng chỉ truy cập bằng SQL.
 
-https://www.drawdb.app/editor/diagrams/1e858bde-93c7-4bbf-a25a-ad43a0800c82
+![Sơ đồ thực thể quan hệ](database/ERD.svg)
 
-### 7.2 Hệ quản trị cơ sở dữ liệu
+*Hình 7.1 – ERD ([database/ERD.svg](database/ERD.svg)); lược đồ dạng SQL: [database/Schema.sql](database/Schema.sql)*
 
-* **Hệ quản trị CSDL:** PostgreSQL 14+ (Múi giờ lưu trữ: UTC / `TIMESTAMPTZ`, hiển thị ứng dụng: `Asia/Ho_Chi_Minh`).
-* **Tiện ích mở rộng (Extensions):** `unaccent` và `pg_trgm` (hỗ trợ tìm kiếm tiếng Việt không dấu tối ưu).
-* **Script khởi tạo nguồn:** [docs/Script_create_database.md](file:///d:/Users/WINDOWS/Downloads/bluemoon2/docs/Script_create_database.md).
+| Nhóm | Bảng |
+| --- | --- |
+| Tài khoản và phân quyền (3) | `app_role`, `app_user`, `user_role` |
+| Cư trú (5) | `apartment`, `household`, `resident`, `resident_movement`, `resident_request` |
+| Thu phí và công nợ (6) | `fee_category`, `billing_period`, `receivable`, `payment_receipt`, `payment_receipt_detail`, `bank_payment_config` |
+| Đóng góp tự nguyện (3) | `donation_campaign`, `donation_record`, `donation_handover` |
+| Thu hộ và gửi xe (4) | `utility_rate`, `utility_rate_tier`, `utility_charge`, `vehicle` |
+| Thông báo, góp ý, sửa chữa (7) | `notification_batch`, `household_notification`, `feedback`, `feedback_response`, `repair_request`, `repair_request_history`, `repair_attachment` |
+| Truy vết (1) | `report_access_log` |
 
----
+### 7.2 Hệ quản trị cơ sở dữ liệu và cách khởi tạo lược đồ
 
-### 7.3 Cấu trúc chi tiết 10 bảng dữ liệu
+* **Hệ quản trị:** PostgreSQL 17 (image `postgres:17-alpine`). Thời điểm lưu bằng `TIMESTAMPTZ`; múi giờ nghiệp vụ `Asia/Ho_Chi_Minh` (`TimeConfig`).
+* **Extension:** `pg_trgm`, `unaccent`, `pgcrypto` (tạo trong migration V1).
+* **Kiểm thử:** bộ kiểm thử tích hợp backend chạy trên H2 ở chế độ PostgreSQL; lớp `Db` và `ReportingSchemaInitializer` có nhánh xử lý riêng cho H2 (thay `JSONB`, `TEXT`, `BYTEA` bằng kiểu tương đương).
 
-#### 1. Bảng `household` (Hộ gia đình)
-Lưu trữ thông tin căn hộ và các hộ gia đình cư trú.
+#### Flyway
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+Lược đồ được quản lý bằng Flyway (`spring-boot-starter-flyway`, `flyway-database-postgresql`). Thư mục `backend/src/main/resources/db/migration/` hiện có một migration:
+
+| Tệp | Nội dung |
+| --- | --- |
+| `V1__initial_database_setup.sql` | Tạo 3 extension; tạo 29 bảng kèm khóa chính, khóa ngoại, ràng buộc `UNIQUE` / `CHECK` và chỉ mục; chèn dữ liệu mẫu (695 lệnh `INSERT` cho 27 bảng); đồng bộ lại sequence của các cột `IDENTITY` bằng `setval` |
+
+Tệp [database/Schema.sql](database/Schema.sql) trùng với phần định nghĩa lược đồ (DDL) của migration V1.
+
+#### Cấu hình theo profile
+
+| Cấu hình | Mặc định (`application.example.properties`) | Profile `docker` (`application-docker.properties`) |
+| --- | --- | --- |
+| `spring.jpa.hibernate.ddl-auto` | `validate` – Hibernate chỉ kiểm tra entity khớp lược đồ | `update` – Hibernate được phép bổ sung bảng / cột còn thiếu |
+| Flyway | `spring.flyway.enabled=true`, `spring.flyway.locations=classpath:db/migration` | Không khai báo riêng, dùng mặc định của Spring Boot (bật, `classpath:db/migration`) |
+| Kết nối | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Như bên trái |
+| Khác | `bluemoon.auto-billing.enabled=true`, `bluemoon.auto-billing.cron=0 0 0 1 * *`; giới hạn tải tệp 5 MB / 6 MB | `bluemoon.demo.enabled`, `bluemoon.demo.password`; `server.shutdown=graceful` |
+
+`application.properties` không nằm trong kho mã (bị `.gitignore`); lập trình viên sao chép từ `application.example.properties`.
+
+#### Các lớp khởi tạo trong `config/`
+
+Sau khi Flyway và Hibernate chạy xong, các `ApplicationRunner` sau chạy mỗi lần ứng dụng khởi động. Tất cả đều viết theo kiểu chạy lại nhiều lần vẫn an toàn (`IF NOT EXISTS`, kiểm tra trước khi làm):
+
+| Lớp | Việc làm |
+| --- | --- |
+| `ApartmentSchemaMigrationInitializer` | Nếu bảng `household` còn cột cũ `apartment_no` thì chuyển dữ liệu căn hộ sang bảng `apartment`, gắn `household.apartment_id` rồi xóa các cột cũ `apartment_no`, `floor`, `area`; xóa cột `deleted_at` của `household`, `apartment` nếu còn. Với lược đồ tạo từ V1 (không có `apartment_no`) lớp này không làm gì. |
+| `ReportingSchemaInitializer` | `CREATE TABLE IF NOT EXISTS` cho các bảng phiếu thu, đóng góp và 11 bảng dùng SQL trực tiếp; tạo các chỉ mục liên quan. Riêng trên PostgreSQL: tạo các chỉ mục một phần và trigger `feedback_immutable` chặn sửa nội dung góp ý đã gửi. |
+| `NotificationSchemaInitializer` | Tạo hai chỉ mục một phần `uq_notif_batch_fee_period`, `idx_hn_household_unread` nếu chưa có. |
+| `DatabaseSequenceSynchronizer` | Đặt lại sequence của cột `id` mỗi bảng theo `MAX(id)`. |
+| `DemoDataInitializer` | Chỉ ở profile `docker` và khi `bluemoon.demo.enabled=true`: nếu chưa có tài khoản, căn hộ, hộ, nhân khẩu nào thì tạo căn hộ `A101`, hộ `DEMO001` và 4 tài khoản `bqt01`, `ketoan01`, `cudan01`, `coquan01` (mật khẩu demo tối thiểu 12 ký tự). Vì migration V1 đã chèn dữ liệu mẫu nên trên CSDL khởi tạo bằng V1 lớp này bỏ qua. |
+
+Với lược đồ đã tạo đầy đủ bằng V1, các lệnh của ba lớp đầu không thay đổi gì ngoài việc tạo trigger `feedback_immutable` (trigger này không nằm trong V1).
+
+#### Hai cách truy cập dữ liệu
+
+* **JPA:** 17 entity và `user_role` qua 17 repository. Truy vấn phức tạp dùng `@Query` (JPQL hoặc native), lọc động dùng `Specification`.
+* **SQL trực tiếp qua `support/Db.java`:** 11 bảng `utility_rate`, `utility_rate_tier`, `utility_charge`, `vehicle`, `feedback`, `feedback_response`, `repair_request`, `repair_request_history`, `repair_attachment`, `donation_handover`, `report_access_log` không có entity. Các service tương ứng viết SQL với tham số đặt tên; `Db` trả mỗi dòng thành `Map` theo bí danh cột (trùng tên trường JSON của API), hỗ trợ phân trang (mặc định 20, tối đa 100 dòng), chèn lấy khóa sinh tự động và ép kiểu `JSONB`. Các service thống kê, báo cáo (`FeeStatisticsService`, `FeeReportService`, `AuthorityReportService`, `ResidencyDashboardService`) cũng dùng `Db` để đọc trực tiếp dữ liệu giao dịch.
+
+#### Điểm cần lưu ý của lược đồ hiện tại
+
+* Chỉ mục `idx_resident_name_trgm` trong V1 và các truy vấn tìm kiếm trong `ResidentRepository` gọi hàm `f_unaccent(...)`, và V1 không tạo hàm này. Hàm (bản bọc bất biến của `unaccent`) được tạo bởi callback Flyway `db/migration/beforeMigrate.sql`, chạy trước mỗi lần migrate và bỏ qua nếu hàm đã có. Ngày 22/12/2026 đã chạy thử trên PostgreSQL 17.2 trống: không có callback thì V1 dừng với lỗi `function f_unaccent(text) does not exist`; có callback thì V1 áp dụng thành công và backend khởi động được.
+* V1 gộp cả lược đồ và dữ liệu mẫu trong một migration.
+* Bảng `household` còn hai cột cũ `area`, `floor` không được entity sử dụng (dữ liệu mẫu để `NULL`).
+* Tính duy nhất của `household.household_code` và `apartment.apartment_no` chỉ được kiểm tra ở tầng service, chưa có ràng buộc `UNIQUE` trong CSDL.
+
+### 7.3 Cấu trúc chi tiết 29 bảng dữ liệu
+
+Cấu trúc dưới đây được lập trực tiếp từ migration V1. Ký hiệu: `IDENTITY` là cột tự tăng; khóa ngoại mặc định `ON DELETE RESTRICT` trừ khi ghi khác; `CHECK ∈ {…}` là ràng buộc tập giá trị.
+
+#### A. Tài khoản và phân quyền
+
+**1. `app_role` – Vai trò** (Entity JPA `AppRole`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính tự tăng |
-| `household_code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã hộ gia đình (vd: `H001`, `H002`) |
-| `apartment_no` | VARCHAR(20) | NOT NULL | Số căn hộ (vd: `101`, `1204`) |
-| `floor` | SMALLINT | NULL | Tầng căn hộ |
-| `area` | NUMERIC(10,2) | NOT NULL, CHECK (area > 0) | Diện tích căn hộ (m²) tính phí quản lý |
-| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'ACTIVE' | Trạng thái: `ACTIVE`, `INACTIVE` |
-| `deleted_at` | TIMESTAMPTZ | NULL | Thời điểm xóa mềm |
-| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo |
-| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật |
-
-#### 2. Bảng `resident` (Nhân khẩu)
-Lưu trữ thông tin cá nhân của các cư dân trong tòa nhà.
-
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
-| --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính tự tăng |
-| `household_id` | BIGINT | NOT NULL, FK → household(id) | Thuộc hộ gia đình nào |
-| `full_name` | VARCHAR(150) | NOT NULL | Họ và tên nhân khẩu |
-| `date_of_birth` | DATE | NOT NULL | Ngày tháng năm sinh |
-| `gender` | VARCHAR(10) | CHECK IN ('MALE', 'FEMALE', 'OTHER') | Giới tính |
-| `identity_number` | VARCHAR(30) | NULL | Số CCCD/CMND hoặc định danh |
-| `phone` | VARCHAR(20) | NULL | Số điện thoại liên hệ |
-| `relationship_to_head` | VARCHAR(50) | NULL | Quan hệ với chủ hộ (Chủ hộ, Vợ, Con...) |
-| `is_head` | BOOLEAN | NOT NULL, DEFAULT FALSE | Đánh dấu có phải là chủ hộ hay không |
-| `residency_status` | VARCHAR(30) | NOT NULL, DEFAULT 'RESIDING' | `RESIDING`, `TEMPORARILY_ABSENT`, `TEMPORARY_RESIDENCE`, `MOVED_OUT`, `DECEASED` |
-| `status_until` | DATE | NULL | Hạn tạm trú / tạm vắng |
-| `move_in_date` | DATE | NULL | Ngày bắt đầu cư trú tại hộ |
-| `move_out_date` | DATE | NULL | Ngày chuyển đi khỏi hộ |
-| `deleted_at` | TIMESTAMPTZ | NULL | Thời điểm xóa mềm |
-| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo |
-| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật |
-
-#### 3. Bảng `app_role` (Vai trò người dùng)
-Danh mục 4 vai trò cố định trong hệ thống.
-
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
-| --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
 | `code` | VARCHAR(50) | NOT NULL, UNIQUE | Mã vai trò: `BQT`, `ACCOUNTANT`, `RESIDENT`, `AUTHORITY` |
 | `name` | VARCHAR(100) | NOT NULL | Tên hiển thị tiếng Việt |
 
-#### 4. Bảng `app_user` (Tài khoản người dùng)
-Tài khoản truy cập hệ thống dành cho Ban quản trị, Kế toán, Cơ quan chức năng và Cư dân.
+**2. `app_user` – Tài khoản người dùng** (Entity JPA `AppUser`)
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
-| `username` | VARCHAR(100) | NOT NULL, UNIQUE | Tên đăng nhập (không phân biệt hoa thường) |
-| `password_hash` | VARCHAR(255) | NOT NULL | Mật khẩu băm BCrypt |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `username` | VARCHAR(100) | NOT NULL | Tên đăng nhập; duy nhất không phân biệt hoa thường (index `uq_app_user_username`) |
+| `password_hash` | VARCHAR(255) | NOT NULL | Mật khẩu đã băm BCrypt |
 | `full_name` | VARCHAR(150) | NOT NULL | Họ tên người dùng |
-| `email` | VARCHAR(255) | NULL, UNIQUE | Email liên hệ |
-| `phone` | VARCHAR(20) | NULL | Số điện thoại |
-| `resident_id` | BIGINT | NULL, UNIQUE, FK → resident(id) | Liên kết 1-1 với hồ sơ nhân khẩu (nếu là cư dân) |
-| `is_active` | BOOLEAN | NOT NULL, DEFAULT TRUE | Trạng thái hoạt động (khóa nếu false) |
-| `last_login_at` | TIMESTAMPTZ | NULL | Lần đăng nhập thành công gần nhất |
-| `password_changed_at` | TIMESTAMPTZ | NULL | Thời điểm đổi mật khẩu lần cuối (dùng invalidate token cũ) |
-| `must_change_password` | BOOLEAN | NOT NULL, DEFAULT FALSE | Bắt buộc đổi mật khẩu ở lần đăng nhập tới |
-| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo |
-| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật |
+| `email` | VARCHAR(255) | UNIQUE | Email liên hệ |
+| `phone` | VARCHAR(20) | — | Số điện thoại |
+| `resident_id` | BIGINT | UNIQUE, FK → `resident` | Nhân khẩu gắn với tài khoản cư dân (quan hệ 1–1) |
+| `is_active` | BOOLEAN | NOT NULL, DEFAULT true | Tài khoản đang hoạt động; `false` là bị khóa |
+| `last_login_at` | TIMESTAMPTZ | — | Lần đăng nhập thành công gần nhất |
+| `password_changed_at` | TIMESTAMPTZ | — | Thời điểm đổi mật khẩu gần nhất; token cấp trước thời điểm này bị từ chối |
+| `must_change_password` | BOOLEAN | NOT NULL, DEFAULT false | Buộc đổi mật khẩu trước khi dùng chức năng khác (frontend điều hướng về `/ho-so`) |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
 
-#### 5. Bảng `user_role` (Gán vai trò cho tài khoản)
-Bảng liên kết Nhiều - Nhiều giữa tài khoản và vai trò.
+Ràng buộc và chỉ mục khác:
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+- Index duy nhất `uq_app_user_username`: `(lower((username)))`
+
+**3. `user_role` – Gán vai trò cho tài khoản** (Bảng nối `@ManyToMany` của `AppUser.roles`, không có entity riêng)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `user_id` | BIGINT | PK, FK → app_user(id) ON DELETE CASCADE | ID người dùng |
-| `role_id` | BIGINT | PK, FK → app_role(id) ON DELETE RESTRICT | ID vai trò |
+| `user_id` | BIGINT | PK, FK → `app_user` (ON DELETE CASCADE) | Tài khoản |
+| `role_id` | BIGINT | PK, FK → `app_role` | Vai trò |
 
-#### 6. Bảng `resident_movement` (Nhật ký biến động cư trú)
-Bảng append-only ghi nhận toàn bộ lịch sử biến động cư trú của nhân khẩu.
+Ràng buộc và chỉ mục khác:
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+- Index `idx_user_role_role`: `(role_id)`
+
+#### B. Cư trú
+
+**4. `apartment` – Căn hộ** (Entity JPA `Apartment`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
-| `resident_id` | BIGINT | NOT NULL, FK → resident(id) | Nhân khẩu xảy ra biến động |
-| `movement_type` | VARCHAR(30) | NOT NULL | Loại biến động: `MOVE_IN`, `MOVE_OUT`, `TRANSFER`, `BIRTH`, `DEATH`, `TEMPORARY_ABSENCE`, `TEMPORARY_RESIDENCE`, `RETURN` |
-| `old_household_id` | BIGINT | NULL, FK → household(id) | Hộ chuyển đi (khi đổi hộ) |
-| `new_household_id` | BIGINT | NULL, FK → household(id) | Hộ chuyển đến (khi đổi hộ) |
-| `effective_date` | DATE | NOT NULL | Ngày có hiệu lực của biến động |
-| `start_date` | DATE | NULL | Ngày bắt đầu tạm trú/tạm vắng |
-| `end_date` | DATE | NULL | Ngày kết thúc tạm trú/tạm vắng |
-| `note` | TEXT | NULL | Ghi chú lý do biến động |
-| `recorded_by` | BIGINT | NOT NULL, FK → app_user(id) | Cán bộ BQT ghi nhận |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `apartment_no` | VARCHAR(20) | NOT NULL | Số căn hộ; tính duy nhất do `ApartmentService` kiểm tra |
+| `area` | NUMERIC(10,2) | — | Diện tích (m²), căn cứ tính phí `PER_AREA` |
+| `created_at` | TIMESTAMPTZ | NOT NULL | Thời điểm tạo bản ghi |
+| `floor` | SMALLINT | — | Tầng |
+| `updated_at` | TIMESTAMPTZ | NOT NULL | Thời điểm cập nhật gần nhất |
+
+**5. `household` – Hộ gia đình** (Entity JPA `Household`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `household_code` | VARCHAR(30) | NOT NULL | Mã hộ; tính duy nhất do `HouseholdService` kiểm tra |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'ACTIVE', CHECK ∈ {ACTIVE, INACTIVE} | Trạng thái hộ |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+| `apartment_id` | BIGINT | FK → `apartment` | Căn hộ hộ đang ở; mỗi căn hộ tối đa một hộ (kiểm tra ở tầng service) |
+| `area` | NUMERIC(10,2) | — | Cột cũ, entity `Household` không ánh xạ; diện tích lấy từ `apartment.area` |
+| `floor` | SMALLINT | — | Cột cũ, entity `Household` không ánh xạ; tầng lấy từ `apartment.floor` |
+
+Ràng buộc và chỉ mục khác:
+
+- Index `idx_household_code_trgm` (gin): `(lower((household_code)) gin_trgm_ops)`
+
+**6. `resident` – Nhân khẩu** (Entity JPA `Resident`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ gia đình của nhân khẩu |
+| `full_name` | VARCHAR(150) | NOT NULL | Họ và tên |
+| `date_of_birth` | DATE | NOT NULL | Ngày sinh |
+| `gender` | VARCHAR(10) | CHECK ∈ {MALE, FEMALE, OTHER} | Giới tính (enum Java chỉ dùng `MALE`, `FEMALE`) |
+| `identity_number` | VARCHAR(30) | — | Số CCCD/CMND; duy nhất trong các nhân khẩu chưa xóa |
+| `phone` | VARCHAR(20) | — | Số điện thoại |
+| `relationship_to_head` | VARCHAR(50) | — | Quan hệ với chủ hộ |
+| `is_head` | BOOLEAN | NOT NULL, DEFAULT false | Là chủ hộ; mỗi hộ tối đa một chủ hộ chưa xóa |
+| `residency_status` | VARCHAR(30) | NOT NULL, DEFAULT 'RESIDING', CHECK ∈ {RESIDING, TEMPORARILY_ABSENT, TEMPORARY_RESIDENCE, MOVED_OUT, DECEASED} | Tình trạng cư trú |
+| `status_until` | DATE | — | Hạn tạm vắng / tạm trú |
+| `move_in_date` | DATE | — | Ngày bắt đầu cư trú tại hộ |
+| `move_out_date` | DATE | — | Ngày chuyển đi |
+| `deleted_at` | TIMESTAMPTZ | — | Thời điểm xóa mềm |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(move_out_date IS NULL OR move_in_date IS NULL OR move_out_date >= move_in_date)`
+- Index `idx_resident_household`: `(household_id)`
+- Index `idx_resident_name_trgm` (gin): `(f_unaccent(lower((full_name))) gin_trgm_ops)`
+- Index duy nhất `uq_resident_household_head`: `(household_id) WHERE (is_head AND (deleted_at IS NULL))`
+- Index duy nhất `uq_resident_identity`: `(identity_number) WHERE ((identity_number IS NOT NULL) AND (deleted_at IS NULL))`
+
+**7. `resident_movement` – Biến động cư trú** (Entity JPA `ResidentMovement`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `resident_id` | BIGINT | NOT NULL, FK → `resident` | Nhân khẩu có biến động |
+| `movement_type` | VARCHAR(30) | NOT NULL, CHECK ∈ {MOVE_IN, MOVE_OUT, TRANSFER, BIRTH, DEATH, TEMPORARY_ABSENCE, TEMPORARY_RESIDENCE, RETURN} | Loại biến động |
+| `old_household_id` | BIGINT | FK → `household` | Hộ cũ (khi chuyển hộ, chuyển đi) |
+| `new_household_id` | BIGINT | FK → `household` | Hộ mới (khi chuyển đến, chuyển hộ) |
+| `effective_date` | DATE | NOT NULL | Ngày hiệu lực |
+| `start_date` | DATE | — | Ngày bắt đầu tạm vắng / tạm trú |
+| `end_date` | DATE | — | Ngày kết thúc tạm vắng / tạm trú |
+| `note` | TEXT | — | Ghi chú |
+| `recorded_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản ghi nhận |
+| `recorded_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm ghi nhận |
+| `is_initial` | BOOLEAN | NOT NULL, DEFAULT false | Bản ghi sinh tự động khi tạo hộ / thêm nhân khẩu lần đầu |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(end_date IS NULL OR start_date IS NULL OR end_date >= start_date)`
+- CHECK `((movement_type <> ALL ('TEMPORARY_ABSENCE', 'TEMPORARY_RESIDENCE')) OR start_date IS NOT NULL)`
+- Index `idx_movement_resident_date`: `(resident_id, effective_date DESC)`
+
+**8. `resident_request` – Đề nghị của cư dân** (Entity JPA `ResidentRequest`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `request_type` | VARCHAR(30) | NOT NULL, CHECK ∈ {PROFILE_UPDATE, TEMPORARY_ABSENCE, TEMPORARY_RESIDENCE} | Loại đề nghị |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'PENDING', CHECK ∈ {PENDING, APPROVED, REJECTED, CANCELLED} | Trạng thái xử lý |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ của người gửi |
+| `resident_id` | BIGINT | FK → `resident` | Nhân khẩu được đề nghị (rỗng với khai báo tạm trú cho khách) |
+| `submitted_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản cư dân gửi |
+| `submitted_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm gửi |
+| `note` | VARCHAR(500) | — | Lời nhắn của cư dân |
+| `proposed` | JSONB | NOT NULL | Dữ liệu đề nghị (JSON) |
+| `before_values` | JSONB | — | Ảnh chụp dữ liệu hiện tại lúc gửi, chỉ có với `PROFILE_UPDATE` |
+| `decided_by` | BIGINT | FK → `app_user` | Tài khoản BQT xử lý |
+| `decided_at` | TIMESTAMPTZ | — | Thời điểm xử lý |
+| `decision_reason` | VARCHAR(500) | — | Lý do từ chối |
+| `decision_note` | VARCHAR(500) | — | Ghi chú khi duyệt |
+| `result_resident_id` | BIGINT | FK → `resident` | Nhân khẩu được tạo / cập nhật khi duyệt |
+| `result_movement_id` | BIGINT | FK → `resident_movement` | Biến động sinh ra khi duyệt |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `((request_type = 'PROFILE_UPDATE') = (before_values IS NOT NULL))`
+- CHECK `((status = 'PENDING') = (decided_at IS NULL))`
+- CHECK `(status = 'PENDING' OR decided_by IS NOT NULL)`
+- CHECK `(request_type <> 'TEMPORARY_RESIDENCE' OR resident_id IS NULL)`
+- CHECK `(status <> 'REJECTED' OR decision_reason IS NOT NULL AND btrim(decision_reason) <> '')`
+- CHECK `(request_type = 'TEMPORARY_RESIDENCE' OR resident_id IS NOT NULL)`
+- CHECK `(status = 'APPROVED' OR result_resident_id IS NULL AND result_movement_id IS NULL)`
+- CHECK `(decision_note IS NULL OR char_length(decision_note) <= 500)`
+- CHECK `(decision_reason IS NULL OR char_length(decision_reason) <= 500)`
+- CHECK `(note IS NULL OR char_length(note) <= 500)`
+- Index `idx_rr_household`: `(household_id, status)`
+- Index `idx_rr_status_submitted`: `(status, submitted_at)`
+- Index `idx_rr_submitter`: `(submitted_by, submitted_at DESC)`
+- Index duy nhất `uq_rr_pending_absence`: `(resident_id) WHERE (((status) = 'PENDING') AND ((request_type) = 'TEMPORARY_ABSENCE'))`
+- Index duy nhất `uq_rr_pending_guest_identity`: `(((proposed #>> '{person,identityNumber}'))) WHERE (((status) = 'PENDING') AND ((request_type) = 'TEMPORARY_RESIDENCE') AND ((proposed #>> '{person,identityNumber}') IS NOT NULL))`
+- Index duy nhất `uq_rr_pending_profile`: `(resident_id) WHERE (((status) = 'PENDING') AND ((request_type) = 'PROFILE_UPDATE'))`
+
+#### C. Thu phí và công nợ
+
+**9. `fee_category` – Danh mục khoản thu** (Entity JPA `FeeCategory`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã khoản thu |
+| `name` | VARCHAR(150) | NOT NULL | Tên khoản thu |
+| `description` | VARCHAR(1000) | — | Mô tả |
+| `fee_kind` | VARCHAR(20) | NOT NULL, CHECK ∈ {MANDATORY, VOLUNTARY} | Bắt buộc hay tự nguyện |
+| `calculation_method` | VARCHAR(20) | NOT NULL, CHECK ∈ {PER_AREA, FIXED, MANUAL} | Cách tính: theo diện tích, cố định theo hộ, nhập tay |
+| `unit_price` | NUMERIC(12,2) | NOT NULL, DEFAULT 0 | Đơn giá (VND) |
+| `billing_cycle` | VARCHAR(20) | NOT NULL, DEFAULT 'MONTHLY', CHECK ∈ {MONTHLY, ONE_TIME} | Chu kỳ thu |
+| `due_day` | INTEGER | — | Ngày đến hạn trong tháng (1–28) |
+| `is_active` | BOOLEAN | NOT NULL, DEFAULT true | Đang áp dụng |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(calculation_method = 'MANUAL' OR unit_price > 0)`
+- CHECK `(fee_kind = 'VOLUNTARY' OR due_day IS NOT NULL)`
+- CHECK `(due_day >= 1 AND due_day <= 28)`
+- CHECK `(unit_price >= 0)`
+
+**10. `billing_period` – Kỳ thu** (Entity JPA `BillingPeriod`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã kỳ thu (kỳ tự động có dạng `PERIOD-yyyyMM`) |
+| `name` | VARCHAR(100) | NOT NULL | Tên kỳ thu |
+| `start_date` | DATE | NOT NULL | Ngày bắt đầu |
+| `end_date` | DATE | NOT NULL | Ngày kết thúc |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'OPEN', CHECK ∈ {OPEN, CLOSED} | Trạng thái kỳ |
+| `generated_at` | TIMESTAMPTZ | — | Thời điểm lập danh sách khoản phải thu |
+| `generated_by` | BIGINT | FK → `app_user` | Tài khoản lập danh sách |
+| `closed_at` | TIMESTAMPTZ | — | Thời điểm đóng sổ |
+| `closed_by` | BIGINT | FK → `app_user` | Tài khoản đóng sổ |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(end_date >= start_date)`
+- Index `idx_billing_period_start`: `(start_date)`
+
+**11. `receivable` – Khoản phải thu** (Entity JPA `Receivable`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ phải nộp |
+| `fee_category_id` | BIGINT | NOT NULL, FK → `fee_category` | Khoản thu |
+| `billing_period_id` | BIGINT | NOT NULL, FK → `billing_period` | Kỳ thu |
+| `quantity` | NUMERIC(10,2) | — | Số lượng / diện tích tính phí |
+| `unit_price_applied` | NUMERIC(14,2) | NOT NULL | Đơn giá áp dụng lúc lập |
+| `amount_due` | NUMERIC(14,2) | NOT NULL | Số tiền phải nộp |
+| `due_date` | DATE | NOT NULL | Hạn nộp |
+| `description` | TEXT | — | Diễn giải |
+| `created_by` | BIGINT | FK → `app_user` | Tài khoản lập |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `version` | BIGINT | NOT NULL, DEFAULT 0 | Phiên bản cho khóa lạc quan (`@Version`) |
+| `paid_amount` | NUMERIC(14,2) | NOT NULL, DEFAULT 0 | Số tiền đã nộp |
+| `payment_status` | VARCHAR(20) | NOT NULL, DEFAULT 'UNPAID', CHECK ∈ {UNPAID, PARTIALLY_PAID, PAID} | Trạng thái thanh toán |
+
+Ràng buộc và chỉ mục khác:
+
+- UNIQUE (`household_id`, `fee_category_id`, `billing_period_id`)
+- CHECK `(amount_due >= 0)`
+- CHECK `(unit_price_applied >= 0)`
+- Index `idx_receivable_due_date`: `(due_date) WHERE ((payment_status) <> 'PAID')`
+- Index `idx_receivable_household`: `(household_id)`
+- Index `idx_receivable_period`: `(billing_period_id)`
+- Index `idx_receivable_period_status`: `(billing_period_id, payment_status)`
+
+**12. `payment_receipt` – Phiếu thu** (Entity JPA `PaymentReceipt`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `receipt_code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã phiếu thu, dạng `PT-yyyyMM-NNNN` (số thứ tự theo tháng) |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ nộp tiền |
+| `total_amount` | NUMERIC(14,2) | NOT NULL | Tổng tiền của phiếu |
+| `payment_method` | VARCHAR(20) | NOT NULL, DEFAULT 'CASH', CHECK ∈ {CASH, TRANSFER} | Hình thức nộp (luồng hiện có chỉ ghi `CASH`) |
+| `payment_date` | DATE | NOT NULL | Ngày thu |
+| `note` | VARCHAR(500) | — | Ghi chú |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản lập phiếu |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(total_amount > 0)`
+- Index `idx_receipt_date`: `(payment_date DESC)`
+- Index `idx_receipt_household`: `(household_id)`
+
+**13. `payment_receipt_detail` – Chi tiết phiếu thu** (Entity JPA `PaymentReceiptDetail`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `receipt_id` | BIGINT | NOT NULL, FK → `payment_receipt` (ON DELETE CASCADE) | Phiếu thu |
+| `receivable_id` | BIGINT | NOT NULL, FK → `receivable` | Khoản phải thu được thanh toán |
+| `amount_paid` | NUMERIC(14,2) | NOT NULL | Số tiền nộp cho khoản này |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(amount_paid > 0)`
+- Index `idx_receipt_detail_receivable`: `(receivable_id)`
+
+**14. `bank_payment_config` – Tài khoản nhận tiền và QR** (Entity JPA `BankPaymentConfig`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `account_holder` | VARCHAR(150) | NOT NULL | Tên chủ tài khoản |
+| `account_number` | VARCHAR(50) | NOT NULL | Số tài khoản |
+| `is_active` | BOOLEAN | NOT NULL | Cấu hình đang dùng |
+| `bank_code` | VARCHAR(30) | NOT NULL | Mã ngân hàng |
+| `bank_name` | VARCHAR(150) | NOT NULL | Tên ngân hàng |
+| `qr_image_url` | TEXT | NOT NULL | Ảnh mã QR tĩnh |
+| `syntax_template` | VARCHAR(100) | NOT NULL | Mẫu cú pháp nội dung chuyển khoản |
+| `updated_at` | TIMESTAMPTZ | NOT NULL | Thời điểm cập nhật gần nhất |
+| `updated_by` | BIGINT | FK → `app_user` | Tài khoản cập nhật gần nhất |
+
+#### D. Đóng góp tự nguyện
+
+**15. `donation_campaign` – Đợt vận động** (Entity JPA `DonationCampaign`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã đợt vận động |
+| `title` | VARCHAR(200) | NOT NULL | Tên đợt |
+| `description` | TEXT | — | Mô tả |
+| `target_amount` | NUMERIC(14,2) | DEFAULT 0 | Số tiền mục tiêu |
+| `start_date` | DATE | NOT NULL | Ngày bắt đầu |
+| `end_date` | DATE | NOT NULL | Ngày kết thúc |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'OPEN', CHECK ∈ {OPEN, CLOSED} | Trạng thái đợt |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản BQT tạo đợt |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(end_date >= start_date)`
+- CHECK `(target_amount >= 0)`
+
+**16. `donation_record` – Khoản đóng góp** (Entity JPA `DonationRecord`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `campaign_id` | BIGINT | NOT NULL, FK → `donation_campaign` | Đợt vận động |
+| `household_id` | BIGINT | FK → `household` | Hộ đóng góp (có thể rỗng) |
+| `resident_id` | BIGINT | FK → `resident` | Nhân khẩu đóng góp (có thể rỗng) |
+| `donor_name` | VARCHAR(150) | NOT NULL | Tên người / đơn vị đóng góp |
+| `amount` | NUMERIC(14,2) | NOT NULL | Số tiền đóng góp |
+| `donation_date` | DATE | NOT NULL | Ngày đóng góp |
+| `note` | VARCHAR(500) | — | Ghi chú |
+| `recorded_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản ghi nhận |
 | `recorded_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm ghi nhận |
 
-#### 7. Bảng `fee_category` (Danh mục khoản thu)
-Cấu hình các loại phí quản lý, phí vệ sinh và các quỹ vận động tự nguyện.
+Ràng buộc và chỉ mục khác:
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+- CHECK `(amount > 0)`
+- Index `idx_donation_campaign`: `(campaign_id)`
+- Index `idx_donation_household`: `(household_id)`
+
+**17. `donation_handover` – Biên bản giao nhận tiền đóng góp** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `DonationHandoverService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
-| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã khoản thu (vd: `PHI_QL`, `PHI_VS`) |
-| `name` | VARCHAR(150) | NOT NULL | Tên khoản thu |
-| `description` | TEXT | NULL | Mô tả chi tiết mục đích thu |
-| `fee_kind` | VARCHAR(20) | NOT NULL, CHECK IN ('MANDATORY', 'VOLUNTARY') | Bắt buộc hoặc Tự nguyện |
-| `calculation_method` | VARCHAR(20) | NOT NULL, CHECK IN ('PER_AREA', 'FIXED', 'MANUAL') | Theo diện tích, cố định hoặc nhập tay |
-| `unit_price` | NUMERIC(14,2) | NOT NULL, DEFAULT 0, CHECK (unit_price >= 0) | Đơn giá áp dụng (VNĐ) |
-| `billing_cycle` | VARCHAR(20) | NOT NULL, DEFAULT 'MONTHLY' | Chu kỳ thu: `MONTHLY`, `ONE_TIME` |
-| `due_day` | SMALLINT | NULL, CHECK (due_day BETWEEN 1 AND 28) | Ngày đến hạn trong tháng |
-| `is_active` | BOOLEAN | NOT NULL, DEFAULT TRUE | Đang áp dụng hay tạm ngừng |
-| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo |
-| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã biên bản giao nhận |
+| `campaign_id` | BIGINT | NOT NULL, FK → `donation_campaign` | Đợt vận động |
+| `handover_date` | DATE | NOT NULL | Ngày giao nhận |
+| `amount` | NUMERIC(14,2) | NOT NULL | Số tiền giao nhận |
+| `location` | VARCHAR(255) | NOT NULL | Địa điểm |
+| `deliverer_representative` | VARCHAR(150) | NOT NULL | Đại diện bên giao |
+| `deliverer_position` | VARCHAR(100) | NOT NULL | Chức vụ bên giao |
+| `receiver_organization` | VARCHAR(255) | NOT NULL | Đơn vị nhận |
+| `receiver_representative` | VARCHAR(150) | NOT NULL | Đại diện bên nhận |
+| `receiver_position` | VARCHAR(100) | NOT NULL | Chức vụ bên nhận |
+| `receiver_phone` | VARCHAR(20) | — | Điện thoại bên nhận |
+| `witnesses` | JSONB | NOT NULL, DEFAULT '[]' | Danh sách người chứng kiến (JSON) |
+| `stats_snapshot` | JSONB | NOT NULL | Ảnh chụp số liệu thống kê lúc lập biên bản (JSON) |
+| `note` | VARCHAR(500) | — | Ghi chú |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'ACTIVE', CHECK ∈ {ACTIVE, CANCELLED} | Trạng thái biên bản |
+| `cancel_reason` | VARCHAR(500) | — | Lý do hủy |
+| `cancelled_by` | BIGINT | FK → `app_user` | Tài khoản hủy |
+| `cancelled_at` | TIMESTAMPTZ | — | Thời điểm hủy |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản lập biên bản |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
 
-#### 8. Bảng `billing_period` (Kỳ thu phí)
-Quản lý các đợt phát động thu phí theo tháng/năm.
+Ràng buộc và chỉ mục khác:
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+- CHECK `(amount > 0)`
+- Index `idx_handover_campaign`: `(campaign_id)`
+
+#### E. Thu hộ và gửi xe
+
+**18. `utility_rate` – Cấu hình đơn giá thu hộ** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `UtilityRateService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
-| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã kỳ thu phí (vd: `T10-2026`, `T11-2026`) |
-| `name` | VARCHAR(100) | NOT NULL | Tên kỳ thu phí |
-| `start_date` | DATE | NOT NULL | Ngày bắt đầu kỳ thu |
-| `end_date` | DATE | NOT NULL, CHECK (end_date >= start_date) | Ngày kết thúc kỳ thu |
-| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'OPEN' CHECK IN ('OPEN', 'CLOSED') | Trạng thái kỳ: Mở hoặc Đã đóng sổ |
-| `generated_at` | TIMESTAMPTZ | NULL | Thời điểm lập danh sách công nợ chính thức |
-| `generated_by` | BIGINT | NULL, FK → app_user(id) | Người thực hiện lập danh sách |
-| `closed_at` | TIMESTAMPTZ | NULL | Thời điểm đóng sổ kỳ thu |
-| `closed_by` | BIGINT | NULL, FK → app_user(id) | Người thực hiện đóng sổ |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `service_type` | VARCHAR(30) | NOT NULL, UNIQUE, CHECK ∈ {ELECTRICITY, WATER, INTERNET, PARKING_CAR, PARKING_MOTORBIKE, PARKING_BICYCLE} | Dịch vụ thu hộ; mỗi dịch vụ một dòng cấu hình |
+| `fee_category_id` | BIGINT | NOT NULL, FK → `fee_category` | Khoản thu dùng để sinh khoản phải thu |
+| `provider_name` | VARCHAR(150) | — | Nhà cung cấp |
+| `input_mode` | VARCHAR(20) | NOT NULL, CHECK ∈ {FIXED_AMOUNT, METER_READING, QUANTITY} | Cách nhập: số tiền, chỉ số công tơ, số lượng |
+| `pricing_model` | VARCHAR(10) | CHECK ∈ {FLAT, TIERED} | Đơn giá phẳng hay bậc thang |
+| `unit_price` | NUMERIC(12,2) | — | Đơn giá (khi `FLAT`) |
+| `unit_label` | VARCHAR(20) | — | Đơn vị tính |
+| `vat_rate` | NUMERIC(5,2) | NOT NULL, DEFAULT 0 | Thuế suất VAT (%) |
+| `is_active` | BOOLEAN | NOT NULL, DEFAULT true | Đang áp dụng |
+| `updated_by` | BIGINT | FK → `app_user` | Tài khoản cập nhật gần nhất |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
 
-#### 9. Bảng `receivable` (Khoản phải thu / Công nợ)
-Bản ghi số tiền phải nộp cụ thể của từng hộ gia đình cho từng khoản thu trong một kỳ thu phí.
+Ràng buộc và chỉ mục khác:
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+- CHECK `(unit_price >= 0)`
+- CHECK `(vat_rate >= 0 AND vat_rate <= 100)`
+
+**19. `utility_rate_tier` – Bậc giá thu hộ** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `UtilityRateService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
-| `household_id` | BIGINT | NOT NULL, FK → household(id) | Hộ gia đình phải nộp |
-| `fee_category_id` | BIGINT | NOT NULL, FK → fee_category(id) | Thuộc khoản thu nào |
-| `billing_period_id` | BIGINT | NOT NULL, FK → billing_period(id) | Thuộc kỳ thu phí nào |
-| `quantity` | NUMERIC(10,2) | NULL | Số lượng/diện tích tính tiền (m²) |
-| `unit_price_applied`| NUMERIC(14,2) | NOT NULL, CHECK (unit_price_applied >= 0) | Đơn giá áp dụng tại thời điểm lập |
-| `amount_due` | NUMERIC(14,2) | NOT NULL, CHECK (amount_due >= 0) | Tổng tiền phải nộp (VNĐ) |
-| `due_date` | DATE | NOT NULL | Hạn chót thanh toán |
-| `description` | TEXT | NULL | Ghi chú diễn giải |
-| `created_by` | BIGINT | NULL, FK → app_user(id) | Cán bộ khởi tạo |
-| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm lập |
-| `version` | BIGINT | NOT NULL, DEFAULT 0 | Phiên bản (Optimistic Locking) |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `utility_rate_id` | BIGINT | NOT NULL, FK → `utility_rate` (ON DELETE CASCADE) | Cấu hình dịch vụ |
+| `tier_no` | SMALLINT | NOT NULL | Thứ tự bậc |
+| `from_unit` | NUMERIC(12,2) | NOT NULL | Từ mức |
+| `to_unit` | NUMERIC(12,2) | — | Đến mức (rỗng là bậc cuối) |
+| `unit_price` | NUMERIC(12,2) | NOT NULL | Đơn giá của bậc |
 
-> **Ràng buộc duy nhất:** `UNIQUE (household_id, fee_category_id, billing_period_id)` ngăn chặn hoàn toàn việc sinh trùng công nợ cho cùng một hộ trong một kỳ thu.
+Ràng buộc và chỉ mục khác:
 
-#### 10. Bảng `resident_request` (Đề nghị cư trú của cư dân)
-Hàng đợi tiếp nhận và xử lý các đề nghị nộp từ Cổng cư dân.
+- UNIQUE (`utility_rate_id`, `tier_no`)
+- CHECK `(from_unit >= 0)`
+- CHECK `(tier_no >= 1)`
+- CHECK `(unit_price >= 0)`
 
-| Tên cột | Kiểu dữ liệu | Ràng buộc | Mô tả |
+**20. `utility_charge` – Khoản thu hộ theo kỳ** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `UtilityChargeService, UtilityImportService, ParkingBillingService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | BIGINT | PK, GENERATED ALWAYS AS IDENTITY | Khóa chính |
-| `request_type` | VARCHAR(30) | NOT NULL, CHECK IN ('PROFILE_UPDATE', 'TEMPORARY_ABSENCE', 'TEMPORARY_RESIDENCE') | Loại đề nghị |
-| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'PENDING' CHECK IN ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED') | Trạng thái xử lý |
-| `household_id` | BIGINT | NOT NULL, FK → household(id) | Hộ gia đình của cư dân gửi |
-| `resident_id` | BIGINT | NULL, FK → resident(id) | Nhân khẩu liên quan |
-| `submitted_by` | BIGINT | NOT NULL, FK → app_user(id) | Cư dân gửi đề nghị |
-| `submitted_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm gửi |
-| `note` | TEXT | NULL | Lời nhắn của cư dân |
-| `proposed` | JSONB | NOT NULL | Dữ liệu đề nghị thay đổi (Payload JSON) |
-| `before_values` | JSONB | NULL | Dữ liệu nhân khẩu gốc trước khi thay đổi (Diff) |
-| `decided_by` | BIGINT | NULL, FK → app_user(id) | Cán bộ BQT phê duyệt/từ chối |
-| `decided_at` | TIMESTAMPTZ | NULL | Thời điểm ra quyết định |
-| `decision_reason` | TEXT | NULL | Lý do từ chối (bắt buộc khi REJECTED) |
-| `decision_note` | TEXT | NULL | Ghi chú phản hồi khi duyệt |
-| `result_resident_id`| BIGINT | NULL, FK → resident(id) | Nhân khẩu mới sinh ra (nếu có) |
-| `result_movement_id`| BIGINT | NULL, FK → resident_movement(id) | Bản ghi biến động cư trú sinh ra tự động |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `billing_period_id` | BIGINT | NOT NULL, FK → `billing_period` | Kỳ thu |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ gia đình liên quan |
+| `service_type` | VARCHAR(30) | NOT NULL | Dịch vụ thu hộ |
+| `input_mode` | VARCHAR(20) | NOT NULL | Cách nhập đã dùng |
+| `previous_index` | NUMERIC(12,2) | — | Chỉ số cũ |
+| `current_index` | NUMERIC(12,2) | — | Chỉ số mới |
+| `quantity` | NUMERIC(12,2) | — | Lượng tiêu thụ / số lượng |
+| `subtotal` | NUMERIC(14,2) | NOT NULL | Tiền trước thuế |
+| `vat_amount` | NUMERIC(14,2) | NOT NULL, DEFAULT 0 | Tiền VAT |
+| `amount` | NUMERIC(14,2) | NOT NULL | Tổng tiền |
+| `provider_reference` | VARCHAR(100) | — | Mã tham chiếu của nhà cung cấp |
+| `pricing_snapshot` | JSONB | NOT NULL, DEFAULT '{}' | Ảnh chụp đơn giá lúc tính (JSON) |
+| `receivable_id` | BIGINT | UNIQUE, FK → `receivable` | Khoản phải thu tương ứng (quan hệ 1–1) |
+| `note` | VARCHAR(500) | — | Ghi chú |
+| `version` | BIGINT | NOT NULL, DEFAULT 0 | Phiên bản cho kiểm tra xung đột cập nhật |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản nhập |
+| `updated_by` | BIGINT | FK → `app_user` | Tài khoản sửa gần nhất |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
 
----
+Ràng buộc và chỉ mục khác:
 
-### 7.4 Ràng buộc toàn vẹn & Quy tắc dữ liệu quan trọng
+- UNIQUE (`billing_period_id`, `household_id`, `service_type`)
+- CHECK `(amount >= 0)`
+- CHECK `(current_index IS NULL OR previous_index IS NULL OR current_index >= previous_index)`
+- CHECK `(quantity >= 0)`
+- CHECK `(subtotal >= 0)`
+- CHECK `(vat_amount >= 0)`
+- Index `idx_utility_charge_household`: `(household_id, service_type)`
+- Index `idx_utility_charge_period`: `(billing_period_id, service_type)`
 
-1. **Quan hệ 1 Căn hộ - 1 Hộ gia đình hoạt động:** Tại một thời điểm, một căn hộ chỉ có tối đa 1 hộ gia đình có `status = 'ACTIVE'`. Khi hộ chuyển đi, hộ được cập nhật `status = 'INACTIVE'`, sau đó mới gán hộ mới vào căn hộ.
-2. **Quy tắc Chủ hộ:** Mỗi hộ gia đình `ACTIVE` bắt buộc có đúng 1 chủ hộ (`is_head = TRUE`) có trạng thái cư trú thường trú (`residency_status = 'RESIDING'`).
-3. **Tính toàn vẹn biến động cư trú (Append-Only):** Bảng `resident_movement` có trigger chặn câu lệnh `UPDATE` và `DELETE`, đảm bảo dữ liệu lịch sử di biến động dân cư không thể bị chỉnh sửa hoặc tẩy xóa dưới bất kỳ hình thức nào.
-4. **Khóa dòng chống Race Condition khi lập công nợ:** Lệnh lập danh sách công nợ sử dụng `SELECT ... FOR UPDATE` trên bảng `billing_period` và `fee_category`, khóa cứng kỳ thu để đảm bảo không có hai tiến trình chạy song song gây sinh trùng dữ liệu.
-5. **Ràng buộc kiểm tra trạng thái phê duyệt đề nghị cư trú:**
-   * `status = 'PENDING'` tương đương `decided_at IS NULL`.
-   * `status = 'REJECTED'` bắt buộc `decision_reason` không được để trống.
-   * `result_resident_id` và `result_movement_id` chỉ được phép có giá trị khi `status = 'APPROVED'`.
+**21. `vehicle` – Phương tiện đăng ký gửi** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `VehicleService, ParkingBillingService`)
 
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ đăng ký |
+| `vehicle_type` | VARCHAR(20) | NOT NULL, CHECK ∈ {MOTORBIKE, CAR, BICYCLE} | Loại xe |
+| `license_plate` | VARCHAR(20) | — | Biển số (bắt buộc trừ xe đạp) |
+| `brand` | VARCHAR(100) | — | Hãng xe |
+| `color` | VARCHAR(50) | — | Màu xe |
+| `note` | VARCHAR(500) | — | Ghi chú của cư dân |
+| `parking_slot` | VARCHAR(30) | — | Chỗ để xe được xếp |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'PENDING', CHECK ∈ {PENDING, ACTIVE, REJECTED, CANCELLED} | Trạng thái đăng ký |
+| `review_note` | VARCHAR(500) | — | Ghi chú khi duyệt / từ chối |
+| `requested_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản cư dân đăng ký |
+| `reviewed_by` | BIGINT | FK → `app_user` | Tài khoản duyệt |
+| `reviewed_at` | TIMESTAMPTZ | — | Thời điểm duyệt |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(vehicle_type = 'BICYCLE' OR license_plate IS NOT NULL)`
+- Index `idx_vehicle_household`: `(household_id, status)`
+- Index `idx_vehicle_plate`: `(license_plate)`
+- Index duy nhất `uq_vehicle_plate_live`: `(license_plate) WHERE ((status) = ANY (('PENDING', 'ACTIVE')))`
+- Index duy nhất `uq_vehicle_slot_active`: `(lower((parking_slot))) WHERE (((status) = 'ACTIVE') AND (parking_slot IS NOT NULL))`
+
+#### F. Thông báo, góp ý, sửa chữa
+
+**22. `notification_batch` – Đợt gửi thông báo** (Entity JPA `NotificationBatch`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `content` | TEXT | NOT NULL | Nội dung |
+| `created_at` | TIMESTAMPTZ | NOT NULL | Thời điểm tạo bản ghi |
+| `failed_count` | INTEGER | NOT NULL | Số hộ gửi lỗi |
+| `priority` | VARCHAR(20) | NOT NULL, CHECK ∈ {IMPORTANT, NORMAL} | Mức quan trọng |
+| `sent_count` | INTEGER | NOT NULL | Số hộ đã gửi |
+| `skipped_count` | INTEGER | NOT NULL | Số hộ bỏ qua |
+| `status` | VARCHAR(20) | NOT NULL, CHECK ∈ {COMPLETED, PARTIAL_FAILURE, FAILED} | Kết quả đợt gửi |
+| `target_type` | VARCHAR(30) | NOT NULL, CHECK ∈ {SINGLE_HOUSEHOLD, HOUSEHOLD_GROUP, BY_FLOOR, ALL_HOUSEHOLDS} | Phạm vi người nhận |
+| `title` | VARCHAR(200) | NOT NULL | Tiêu đề |
+| `total_targets` | INTEGER | NOT NULL | Tổng số hộ nhận |
+| `type` | VARCHAR(30) | NOT NULL, CHECK ∈ {FEE_NOTICE, DEBT_REMINDER, MAINTENANCE, UTILITY, SECURITY, GENERAL} | Loại thông báo |
+| `billing_period_id` | BIGINT | FK → `billing_period` | Kỳ thu (với thông báo thu phí, nhắc nợ) |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản gửi |
+
+Ràng buộc và chỉ mục khác:
+
+- Index `idx_notif_batch_created`: `(created_at)`
+- Index `idx_notif_batch_period`: `(billing_period_id)`
+- Index duy nhất `uq_notif_batch_fee_period`: `(billing_period_id) WHERE (((type) = 'FEE_NOTICE') AND (billing_period_id IS NOT NULL))`
+
+**23. `household_notification` – Thông báo tới từng hộ** (Entity JPA `HouseholdNotification`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `amount_due` | NUMERIC(14,2) | — | Số tiền cần nộp (thông báo thu phí, nhắc nợ) |
+| `content` | TEXT | NOT NULL | Nội dung |
+| `created_at` | TIMESTAMPTZ | NOT NULL | Thời điểm tạo bản ghi |
+| `delivery_status` | VARCHAR(20) | NOT NULL, CHECK ∈ {SENT, FAILED, SKIPPED} | Kết quả gửi tới hộ |
+| `due_date` | DATE | — | Hạn nộp |
+| `failure_reason` | VARCHAR(255) | — | Lý do gửi lỗi |
+| `priority` | VARCHAR(20) | NOT NULL, CHECK ∈ {IMPORTANT, NORMAL} | Mức quan trọng |
+| `is_read` | BOOLEAN | NOT NULL | Hộ đã đọc |
+| `read_at` | TIMESTAMPTZ | — | Thời điểm đọc |
+| `sent_at` | TIMESTAMPTZ | — | Thời điểm gửi |
+| `title` | VARCHAR(200) | NOT NULL | Tiêu đề |
+| `type` | VARCHAR(30) | NOT NULL, CHECK ∈ {FEE_NOTICE, DEBT_REMINDER, MAINTENANCE, UTILITY, SECURITY, GENERAL} | Loại thông báo |
+| `batch_id` | BIGINT | NOT NULL, FK → `notification_batch` | Đợt gửi |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ nhận |
+
+Ràng buộc và chỉ mục khác:
+
+- UNIQUE (`batch_id`, `household_id`)
+- Index `idx_hn_household_created`: `(household_id, created_at)`
+- Index `idx_hn_household_unread`: `(household_id, is_read) WHERE ((delivery_status) = 'SENT')`
+
+**24. `feedback` – Góp ý, đánh giá dịch vụ** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `FeedbackService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `code` | VARCHAR(30) | NOT NULL, UNIQUE | Mã góp ý |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản gửi |
+| `sender_role` | VARCHAR(20) | NOT NULL, CHECK ∈ {RESIDENT, BQT, ACCOUNTANT} | Vai trò người gửi |
+| `household_id` | BIGINT | FK → `household` | Hộ của người gửi |
+| `resident_id` | BIGINT | FK → `resident` | Nhân khẩu của người gửi |
+| `feedback_type` | VARCHAR(20) | NOT NULL, CHECK ∈ {SUGGESTION, COMPLAINT, SERVICE_RATING} | Loại: góp ý, khiếu nại, đánh giá dịch vụ |
+| `category` | VARCHAR(30) | NOT NULL, CHECK ∈ {SECURITY, CLEANING, ELEVATOR, PARKING, ELECTRICITY_WATER, TECHNICAL, RECEPTION, FEE_BILLING, OTHER} | Nhóm dịch vụ |
+| `rating` | SMALLINT | — | Điểm đánh giá 1–5 (bắt buộc với `SERVICE_RATING`) |
+| `title` | VARCHAR(200) | — | Tiêu đề |
+| `content` | TEXT | NOT NULL | Nội dung |
+| `attachment_urls` | JSONB | NOT NULL, DEFAULT '[]' | Danh sách tệp đính kèm (JSON) |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'NEW', CHECK ∈ {NEW, IN_PROGRESS, RESOLVED, REJECTED} | Trạng thái xử lý |
+| `resolved_at` | TIMESTAMPTZ | — | Thời điểm kết thúc xử lý |
+| `sender_last_read_at` | TIMESTAMPTZ | — | Lần cuối người gửi xem; dùng để đếm phản hồi chưa đọc |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(feedback_type <> 'SERVICE_RATING' OR rating IS NOT NULL)`
+- CHECK `(sender_role <> 'RESIDENT' OR household_id IS NOT NULL)`
+- CHECK `(TRIM(BOTH FROM content) <> '')`
+- CHECK `(rating >= 1 AND rating <= 5)`
+- Index `idx_feedback_creator`: `(created_by, created_at DESC)`
+- Index `idx_feedback_household`: `(household_id, created_at DESC)`
+- Index `idx_feedback_status`: `(status, created_at DESC)`
+
+**25. `feedback_response` – Phản hồi góp ý** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `FeedbackService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `feedback_id` | BIGINT | NOT NULL, FK → `feedback` | Góp ý |
+| `responder_id` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản phản hồi |
+| `content` | TEXT | NOT NULL | Nội dung phản hồi |
+| `is_internal` | BOOLEAN | NOT NULL, DEFAULT false | Ghi chú nội bộ, không tính là phản hồi cho cư dân |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+
+Ràng buộc và chỉ mục khác:
+
+- Index `idx_feedback_response`: `(feedback_id, created_at)`
+
+**26. `repair_request` – Yêu cầu sửa chữa** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `RepairRequestService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `code` | VARCHAR(40) | NOT NULL, UNIQUE | Mã yêu cầu |
+| `created_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản gửi |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ gửi yêu cầu |
+| `resident_id` | BIGINT | FK → `resident` | Nhân khẩu của người gửi |
+| `category` | VARCHAR(20) | NOT NULL, CHECK ∈ {ELECTRICITY, WATER, ELEVATOR, STRUCTURE, EQUIPMENT, OTHER} | Nhóm sự cố |
+| `title` | VARCHAR(200) | NOT NULL | Tiêu đề |
+| `description` | TEXT | NOT NULL | Mô tả sự cố |
+| `location` | VARCHAR(200) | NOT NULL | Vị trí |
+| `occurred_at` | TIMESTAMPTZ | — | Thời điểm xảy ra |
+| `attachment_urls` | JSONB | NOT NULL, DEFAULT '[]' | Danh sách tệp đính kèm (JSON) |
+| `status` | VARCHAR(20) | NOT NULL, DEFAULT 'NEW', CHECK ∈ {NEW, IN_PROGRESS, DONE, REJECTED} | Trạng thái xử lý |
+| `resolved_at` | TIMESTAMPTZ | — | Thời điểm kết thúc xử lý |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm cập nhật gần nhất |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(TRIM(BOTH FROM description) <> '')`
+- Index `idx_repair_creator`: `(created_by, created_at DESC)`
+- Index `idx_repair_household`: `(household_id, created_at DESC)`
+- Index `idx_repair_status`: `(status, created_at DESC)`
+
+**27. `repair_request_history` – Lịch sử trạng thái yêu cầu sửa chữa** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `RepairRequestService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `repair_request_id` | BIGINT | NOT NULL, FK → `repair_request` (ON DELETE CASCADE) | Yêu cầu sửa chữa |
+| `from_status` | VARCHAR(20) | — | Trạng thái trước |
+| `to_status` | VARCHAR(20) | NOT NULL | Trạng thái sau |
+| `note` | VARCHAR(1000) | — | Ghi chú xử lý |
+| `changed_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản đổi trạng thái |
+| `changed_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm đổi |
+
+Ràng buộc và chỉ mục khác:
+
+- Index `idx_repair_history`: `(repair_request_id, changed_at)`
+
+**28. `repair_attachment` – Ảnh đính kèm yêu cầu sửa chữa** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `RepairRequestService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `repair_request_id` | BIGINT | FK → `repair_request` (ON DELETE CASCADE) | Yêu cầu sửa chữa (rỗng khi ảnh mới tải lên, chưa gắn yêu cầu) |
+| `household_id` | BIGINT | NOT NULL, FK → `household` | Hộ của người tải |
+| `uploaded_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản tải lên |
+| `file_name` | VARCHAR(200) | NOT NULL | Tên tệp |
+| `content_type` | VARCHAR(50) | NOT NULL, CHECK ∈ {image/jpeg, image/png, image/webp} | Kiểu tệp |
+| `size_bytes` | BIGINT | NOT NULL | Dung lượng (byte) |
+| `content` | BYTEA | NOT NULL | Nội dung ảnh lưu trực tiếp trong CSDL |
+| `created_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm tạo bản ghi |
+
+Ràng buộc và chỉ mục khác:
+
+- CHECK `(size_bytes > 0)`
+- Index `idx_repair_attachment_request`: `(repair_request_id)`
+- Index `idx_repair_attachment_uploader`: `(uploaded_by, repair_request_id)`
+
+#### G. Truy vết
+
+**29. `report_access_log` – Nhật ký truy cập báo cáo, tra cứu** (Không có entity; truy cập bằng SQL qua `support/Db.java` trong `ReportAccessLogService`)
+
+| Cột | Kiểu | Ràng buộc | Mô tả |
+| --- | --- | --- | --- |
+| `id` | BIGINT | PK, IDENTITY | Khóa chính tự tăng |
+| `report_code` | VARCHAR(50) | NOT NULL | Mã báo cáo / chức năng tra cứu |
+| `action` | VARCHAR(10) | NOT NULL, CHECK ∈ {VIEW, EXPORT} | Xem hay xuất file |
+| `format` | VARCHAR(10) | CHECK ∈ {XLSX, PDF, DOCX} | Định dạng xuất |
+| `detail_level` | VARCHAR(10) | CHECK ∈ {SUMMARY, PERSONAL} | Mức chi tiết: tổng hợp hay cá nhân |
+| `params` | JSONB | NOT NULL, DEFAULT '{}' | Tham số truy vấn (JSON) |
+| `row_count` | INTEGER | NOT NULL, DEFAULT 0 | Số dòng trả về |
+| `purpose` | VARCHAR(255) | — | Mục đích truy cập |
+| `request_reference` | VARCHAR(100) | — | Số văn bản yêu cầu |
+| `accessed_by` | BIGINT | NOT NULL, FK → `app_user` | Tài khoản truy cập |
+| `accessed_at` | TIMESTAMPTZ | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Thời điểm truy cập |
+
+Ràng buộc và chỉ mục khác:
+
+- Index `idx_access_log_personal`: `(accessed_at DESC) WHERE ((detail_level) = 'PERSONAL')`
+- Index `idx_access_log_user`: `(accessed_by, accessed_at DESC)`
+
+### 7.4 Ràng buộc toàn vẹn & quy tắc dữ liệu quan trọng
+
+1. **Một căn hộ – tối đa một hộ:** `HouseholdService` từ chối tạo hoặc chuyển hộ vào căn hộ đã có hộ (`existsByApartment_Id`). Hộ không bị xóa mà chuyển sang `INACTIVE`.
+2. **Chủ hộ:** chỉ mục duy nhất một phần `uq_resident_household_head` bảo đảm mỗi hộ có tối đa một chủ hộ chưa bị xóa mềm; khi chủ hộ rời hộ, service buộc chỉ định chủ hộ mới (`HEAD_REQUIRED`).
+3. **Định danh nhân khẩu:** `uq_resident_identity` bảo đảm số CCCD/CMND không trùng trong các nhân khẩu chưa xóa.
+4. **Lịch sử biến động:** ứng dụng chỉ thêm dòng vào `resident_movement`, không có API sửa hay xóa. Lược đồ V1 **không** có trigger chặn `UPDATE` / `DELETE` trên bảng này, nên tính "chỉ ghi thêm" được bảo đảm ở tầng ứng dụng.
+5. **Đề nghị của cư dân:** các `CHECK` `ck_rr_*` bảo đảm trạng thái `PENDING` tương đương chưa có `decided_at`; từ chối phải có lý do; kết quả (`result_*`) chỉ có khi đã duyệt; mỗi nhân khẩu chỉ có một đề nghị `PENDING` cho mỗi loại (các chỉ mục `uq_rr_pending_*`).
+6. **Không sinh trùng khoản phải thu:** `UNIQUE (household_id, fee_category_id, billing_period_id)` trên `receivable`; khi lập danh sách, kỳ thu được khóa bằng `PESSIMISTIC_WRITE`.
+7. **Thu tiền:** các khoản phải thu được khóa trước khi cập nhật; cột `version` phát hiện dữ liệu đã bị người khác thay đổi (`VERSION_CONFLICT`); `payment_receipt_detail.amount_paid > 0`.
+8. **Thu hộ:** `UNIQUE (billing_period_id, household_id, service_type)` trên `utility_charge`; mỗi khoản thu hộ gắn với đúng một khoản phải thu (`receivable_id` duy nhất).
+9. **Thông báo:** mỗi kỳ chỉ có một đợt thông báo thu phí (`uq_notif_batch_fee_period`); mỗi hộ nhận tối đa một thông báo trong một đợt (`uq_batch_household`).
+10. **Gửi xe:** một biển số chỉ có một đăng ký đang chờ hoặc đang gửi (`uq_vehicle_plate_live`); một chỗ để xe chỉ xếp cho một xe đang gửi (`uq_vehicle_slot_active`).
+11. **Góp ý:** nội dung góp ý không sửa được sau khi gửi (trigger `feedback_immutable` do `ReportingSchemaInitializer` tạo trên PostgreSQL); mỗi tài khoản gửi tối đa 10 góp ý mỗi ngày theo mặc định (`bluemoon.feedback.limit-per-day`).
+12. **Xóa dữ liệu:** hầu hết khóa ngoại là `ON DELETE RESTRICT`; chỉ `user_role`, `payment_receipt_detail`, `utility_rate_tier`, `repair_request_history`, `repair_attachment` xóa theo bản ghi cha (`CASCADE`).
 
 ---
 
@@ -854,102 +1762,199 @@ Hàng đợi tiếp nhận và xử lý các đề nghị nộp từ Cổng cư 
 
 ### 8.1 Danh sách màn hình
 
-Hệ thống frontend của BlueMoon (Sprint 1) bao gồm **15 màn hình giao diện**, tương ứng với 15 page component trong `frontend2/src/pages/`:
+`frontend/src/App.jsx` khai báo **48 route** (kể cả trang chủ) dùng **41 trang** trong `frontend/src/pages/`. Một số trang phục vụ cả cư dân lẫn người quản lý qua prop `management`.
 
-| Mã MH | Tên màn hình | Đường dẫn Route | Tệp mã nguồn | Người dùng phân quyền |
+| Mã MH | Màn hình | Route | Tệp mã nguồn | Vai trò |
 | --- | --- | --- | --- | --- |
-| **SC-01** | Đăng nhập | `/login` | `LoginPage.jsx` | Mọi người dùng (chưa đăng nhập) |
-| **SC-02** | Trang chủ & Điều hướng | `/` | `HomePage.jsx` | Tự động chuyển trang theo vai trò (`homeForRoles`) |
-| **SC-03** | Quản lý Hộ gia đình | `/ho-gia-dinh` | `HouseholdsPage.jsx` | BQT, Kế toán, Cơ quan chức năng |
-| **SC-04** | Chi tiết Hộ gia đình | `/ho-gia-dinh/:id` | `HouseholdDetailPage.jsx` | BQT, Kế toán, Cơ quan chức năng |
-| **SC-05** | Hộ gia đình của tôi | `/ho-cua-toi` | `MyHouseholdPage.jsx` | Cư dân (RESIDENT) |
-| **SC-06** | Quản lý Nhân khẩu | `/nhan-khau` | `ResidentsPage.jsx` | BQT, Cơ quan chức năng |
-| **SC-07** | Chi tiết Nhân khẩu & Biến động | `/nhan-khau/:id` | `ResidentDetailPage.jsx` | BQT, Cơ quan chức năng |
-| **SC-08** | Danh sách Yêu cầu cư dân | `/yeu-cau-cu-dan` | `ResidentRequestsPage.jsx` | BQT, Cư dân (RESIDENT) |
-| **SC-09** | Chi tiết & Xử lý Yêu cầu | `/yeu-cau-cu-dan/:id` | `ResidentRequestDetailPage.jsx` | BQT, Cư dân (RESIDENT) |
-| **SC-10** | Danh mục Khoản thu | `/khoan-thu` | `FeesPage.jsx` | BQT, Kế toán (ACCOUNTANT) |
-| **SC-11** | Danh sách Kỳ thu phí | `/ky-thu-phi` | `PeriodsPage.jsx` | BQT, Kế toán (ACCOUNTANT) |
-| **SC-12** | Chi tiết Kỳ thu & Lập công nợ | `/ky-thu-phi/:id` | `PeriodDetailPage.jsx` | BQT, Kế toán (ACCOUNTANT) |
-| **SC-13** | Tra cứu tổng hợp | `/tra-cuu` | `SearchPage.jsx` | BQT, Kế toán, Cơ quan chức năng |
-| **SC-14** | Quản lý Tài khoản | `/tai-khoan` | `UsersPage.jsx` | Ban quản trị (BQT), Cơ quan chức năng |
-| **SC-15** | Hồ sơ cá nhân & Đổi mật khẩu | `/ho-so` | `ProfilePage.jsx` | Mọi người dùng đã đăng nhập |
+| **SC-01** | Đăng nhập | `/dang-nhap` | `LoginPage.jsx` | Chưa đăng nhập |
+| **SC-02** | Trang chủ (dashboard theo vai trò) | `/` | `HomePage.jsx`, `dashboards/*Dashboard.jsx` | Tất cả |
+| **SC-03** | Hồ sơ cá nhân, đổi mật khẩu | `/ho-so` | `ProfilePage.jsx` | Tất cả |
+| **SC-04** | Tài khoản & phân quyền | `/tai-khoan` | `UsersPage.jsx` | BQT |
+| **SC-05** | Danh mục căn hộ | `/can-ho` | `ApartmentsPage.jsx` | BQT, Kế toán |
+| **SC-06** | Danh sách hộ gia đình | `/ho-gia-dinh` | `HouseholdsPage.jsx` | BQT, Kế toán |
+| **SC-07** | Chi tiết hộ gia đình | `/ho-gia-dinh/:id` | `HouseholdDetailPage.jsx` | BQT, Kế toán |
+| **SC-08** | Danh sách nhân khẩu | `/nhan-khau` | `ResidentsPage.jsx` | BQT, Kế toán |
+| **SC-09** | Chi tiết nhân khẩu, biến động | `/nhan-khau/:id` | `ResidentDetailPage.jsx` | BQT, Kế toán |
+| **SC-10** | Tìm kiếm nhanh | `/tim-kiem` | `SearchPage.jsx` | BQT, Kế toán |
+| **SC-11** | Duyệt đề nghị | `/duyet-de-nghi`, `/duyet-de-nghi/:id` | `ResidentRequestsPage.jsx`, `ResidentRequestDetailPage.jsx` (`management`) | BQT |
+| **SC-12** | Hộ của tôi | `/ho-cua-toi` | `MyHouseholdPage.jsx` | Cư dân |
+| **SC-13** | Đề nghị của tôi | `/de-nghi`, `/de-nghi/:id` | `ResidentRequestsPage.jsx`, `ResidentRequestDetailPage.jsx` | Cư dân |
+| **SC-14** | Tra cứu cư trú | `/tra-cuu-cu-tru` | `AuthorityLookupPage.jsx` | CQCN |
+| **SC-15** | Hồ sơ hộ (chỉ đọc) | `/tra-cuu-cu-tru/ho/:id` | `AuthorityHouseholdPage.jsx` | CQCN |
+| **SC-16** | Hồ sơ nhân khẩu (chỉ đọc) | `/tra-cuu-cu-tru/nhan-khau/:id` | `AuthorityResidentPage.jsx` | CQCN |
+| **SC-17** | Danh mục khoản thu | `/khoan-thu` | `FeesPage.jsx` | BQT, Kế toán |
+| **SC-18** | Danh sách kỳ thu | `/ky-thu` | `PeriodsPage.jsx` | BQT, Kế toán |
+| **SC-19** | Chi tiết kỳ thu, lập danh sách phải thu, thông báo của kỳ | `/ky-thu/:id` | `PeriodDetailPage.jsx` | BQT, Kế toán |
+| **SC-20** | Thu hộ điện, nước, internet, gửi xe | `/thu-ho` | `UtilityChargesPage.jsx` | BQT, Kế toán |
+| **SC-21** | Thu tiền mặt | `/thu-tien` | `CashPaymentPage.jsx` | BQT, Kế toán |
+| **SC-22** | Danh sách phiếu thu | `/phieu-thu` | `ReceiptsPage.jsx` | BQT, Kế toán |
+| **SC-23** | Chi tiết phiếu thu | `/phieu-thu/:id` | `ReceiptDetailPage.jsx` | BQT, Kế toán |
+| **SC-24** | Theo dõi công nợ | `/cong-no` | `DebtTrackingPage.jsx` | BQT, Kế toán |
+| **SC-25** | Tài khoản ngân hàng nhận tiền | `/tai-khoan-ngan-hang` | `BankConfigPage.jsx` | BQT (sửa), Kế toán (xem) |
+| **SC-26** | Công nợ & nộp phí của hộ | `/cong-no-cua-toi` | `MyFinancePage.jsx` | Cư dân |
+| **SC-27** | Chuyển khoản & mã QR | `/chuyen-khoan` | `PaymentInfoPage.jsx` | Cư dân |
+| **SC-28** | Danh sách đợt vận động | `/van-dong` | `DonationCampaignsPage.jsx` | BQT, Kế toán, Cư dân |
+| **SC-29** | Chi tiết đợt vận động, đóng góp | `/van-dong/:id` | `DonationCampaignDetailPage.jsx` | BQT, Kế toán, Cư dân |
+| **SC-30** | Thống kê đợt vận động, biên bản giao nhận | `/van-dong/:id/thong-ke` | `DonationStatisticsPage.jsx` | BQT, Kế toán |
+| **SC-31** | Thông báo đã gửi, soạn thông báo chung | `/thong-bao-da-gui` | `NotificationsPage.jsx` | BQT, Kế toán |
+| **SC-32** | Chi tiết đợt gửi thông báo | `/thong-bao-da-gui/:id` | `NotificationBatchDetailPage.jsx` | BQT, Kế toán |
+| **SC-33** | Thông báo của tôi | `/thong-bao` | `MyNotificationsPage.jsx` | Cư dân |
+| **SC-34** | Góp ý & đánh giá | `/gop-y`, `/gop-y/:id` | `FeedbackPage.jsx`, `FeedbackDetailPage.jsx` | Cư dân |
+| **SC-35** | Quản lý góp ý & đánh giá | `/quan-ly-gop-y`, `/quan-ly-gop-y/:id` | `FeedbackPage.jsx`, `FeedbackDetailPage.jsx` (`management`) | BQT |
+| **SC-36** | Yêu cầu sửa chữa của hộ | `/sua-chua`, `/sua-chua/:id` | `RepairRequestsPage.jsx`, `RepairRequestDetailPage.jsx` | Cư dân |
+| **SC-37** | Quản lý yêu cầu sửa chữa | `/quan-ly-sua-chua`, `/quan-ly-sua-chua/:id` | `RepairRequestsPage.jsx`, `RepairRequestDetailPage.jsx` (`management`) | BQT, Kế toán |
+| **SC-38** | Gửi xe của hộ | `/gui-xe` | `VehiclesPage.jsx` | Cư dân |
+| **SC-39** | Quản lý đăng ký gửi xe | `/quan-ly-gui-xe` | `VehiclesPage.jsx` (`management`) | BQT, Kế toán |
+| **SC-40** | Tổng quan thu phí | `/tong-quan-thu-phi` | `FeeDashboardPage.jsx` | BQT, Kế toán |
+| **SC-41** | Báo cáo thu phí | `/bao-cao-thu-phi` | `FeeReportPage.jsx` | BQT, Kế toán |
+| **SC-42** | Báo cáo dân cư (cư trú, biến động, PCCC) | `/bao-cao-cu-tru` | `ResidenceReportPage.jsx` | CQCN, BQT |
 
----
+Đường dẫn không khớp route nào được chuyển về `/` (đã đăng nhập) hoặc `/dang-nhap` (chưa đăng nhập).
 
 ### 8.2 Quy ước giao diện chung
 
-* **Bố cục khung (Layout):** Khung giao diện bao gồm thanh Sidebar cố định bên trái (hiển thị menu mục theo vai trò người dùng), Header phía trên cùng (hiển thị thông tin người dùng, vai trò và nút Đăng xuất), và Vùng nội dung chính (Content Container) có thanh cuộn độc lập.
-* **Quy tắc điều hướng mặc định sau đăng nhập (`homeForRoles`):**
-  * `BQT` hoặc `ACCOUNTANT`: Chuyển hướng tới `/ho-gia-dinh`.
-  * `RESIDENT`: Chuyển hướng tới `/ho-cua-toi`.
-  * Các vai trò khác (`AUTHORITY`): Chuyển hướng tới `/ho-so`.
-* **Phân trang & Tìm kiếm:** Bảng dữ liệu có phân trang chuẩn (mặc định 20 dòng/trang), hỗ trợ tìm kiếm tức thời và lọc đa tiêu chí.
-* **Định dạng tiền tệ & Ngày tháng:** Số tiền luôn định dạng có dấu chấm phân cách hàng nghìn kèm hậu tố "đ" (vd: `150.000 đ`). Ngày tháng hiển thị theo định dạng `dd/MM/yyyy`.
-* **Trạng thái & Màu sắc nhận diện:**
-  * Xanh lục (`ACTIVE`, `APPROVED`, `OPEN`): Trạng thái hoạt động, tích cực.
-  * Vàng cam (`PENDING`, `TEMPORARY_RESIDENCE`): Đang chờ duyệt, tạm thời.
-  * Đỏ (`INACTIVE`, `REJECTED`, `CLOSED`, `MOVED_OUT`): Đã đóng, từ chối, chuyển đi.
+* **Bố cục (`Layout.jsx`):** sidebar bên trái hiển thị menu theo vai trò, thanh trên và vùng nội dung. Menu lấy từ `components/navigation.js`: mục "Trang chủ" đứng riêng, các mục còn lại chia nhóm có thể thu gọn (trạng thái thu gọn lưu trong `localStorage`); nhóm "CÁ NHÂN" (Hồ sơ cá nhân, Đăng xuất) luôn ở cuối. Tài khoản nhiều vai trò được gộp menu của các vai trò, không lặp mục.
 
----
+  | Vai trò | Nhóm menu |
+  | --- | --- |
+  | BQT | Quản lý dân cư · Quản lý tài chính · Tương tác cư dân · Quản trị hệ thống |
+  | Kế toán | Tra cứu thông tin · Quản lý khoản thu · Quản lý thanh toán · Công nợ & báo cáo · Tương tác cư dân |
+  | Cư dân | Thông tin cư dân · Tài chính & thanh toán · Tương tác & thông tin |
+  | Cơ quan chức năng | Tra cứu dân cư · Quản lý cư trú · Báo cáo & thống kê |
+
+* **Điều hướng sau đăng nhập (`homeForRoles`):** tài khoản có ít nhất một trong bốn vai trò được đưa về `/` (trang chủ hiển thị dashboard của vai trò); tài khoản chưa có vai trò về `/ho-so`.
+* **Buộc đổi mật khẩu:** khi `mustChangePassword = true`, mọi route đều chuyển về `/ho-so`.
+* **Phiên hết hạn:** khi API trả 401 cho token đang dùng, `http.js` phát sự kiện để `AuthContext` đăng xuất và đưa người dùng về trang đăng nhập.
+* **Giao diện sáng / tối:** `ThemeToggle`, biến màu trong `theme.css`; lựa chọn lưu trong `localStorage` (`bluemoon_theme`) và được áp dụng sớm bởi `public/theme-init.js`.
+* **Phân trang:** danh sách dùng component `Pagination`, dữ liệu phân trang từ backend.
+* **Định dạng:** ngày giờ, số và diện tích hiển thị theo `vi-VN` (`utils/format.js`, `utils/finance.js`).
+* **Thành phần dùng chung (`UI.jsx`):** `Modal`, `Confirm`, `Alert`, `StatusBadge`, `PillStatus`, `PageHeader`, `EmptyState`, `LoadState`, `PageError`, `Panel`.
+* **Xuất tệp:** component `ExportButtons` gọi các endpoint `/export` và tải tệp về máy.
+
+Ảnh chụp màn hình thực tế của các chức năng Sprint 2 (desktop và điện thoại) nằm trong [`ux-ui_design/sprint2/screens/`](ux-ui_design/sprint2/screens/); báo cáo thiết kế và các điểm giao diện cần sửa xem [`ux-ui_design/sprint2/README.md`](ux-ui_design/sprint2/README.md).
 
 ### 8.3 Đặc tả các màn hình chức năng chính
 
-#### SC-01 – Đăng nhập (`LoginPage.jsx`)
-* **Người dùng:** Mọi người dùng truy cập hệ thống.
-* **Chức năng:** Nhập tên đăng nhập và mật khẩu; kiểm tra tính hợp lệ dữ liệu tại client trước khi gọi `POST /auth/login`; lưu token và thời hạn vào `sessionStorage`; gọi tiếp `GET /me` lấy hồ sơ đầy đủ; chuyển hướng thông minh theo vai trò.
-* **Xử lý lỗi:** Hiển thị thông báo "Sai tài khoản hoặc mật khẩu" đồng nhất khi không tìm thấy user, sai password hoặc tài khoản bị khóa để bảo mật tuyệt đối.
+#### Nhóm tài khoản và trang chủ (SC-01 – SC-04)
 
-#### SC-03 & SC-04 – Quản lý & Chi tiết Hộ gia đình (`HouseholdsPage.jsx`, `HouseholdDetailPage.jsx`)
-* **Người dùng:** BQT, Kế toán, Cơ quan chức năng.
-* **Chức năng:**
-  * Danh sách: Xem bảng hộ gia đình, lọc theo tầng, số phòng, trạng thái hoạt động; nút "Thêm hộ mới" mở modal khai báo số căn hộ, diện tích và thông tin chủ hộ ban đầu.
-  * Chi tiết: Xem thông tin căn hộ (số phòng, tầng, diện tích), thông tin chủ hộ, danh sách toàn bộ nhân khẩu trong hộ, lịch sử các khoản công nợ của hộ; nút "Đổi chủ hộ" (chỉ BQT) cho phép chọn một nhân khẩu thường trú khác làm chủ hộ mới.
+* **Đăng nhập:** nhập tên đăng nhập, mật khẩu; gọi `POST /auth/login`, lưu token vào `sessionStorage`, gọi `GET /me` rồi mở trang chủ. Sai thông tin hoặc tài khoản bị khóa đều hiện cùng một thông báo lỗi.
+* **Trang chủ:** mỗi vai trò có một dashboard riêng (`ManagerDashboard`, `AccountantDashboard`, `ResidentDashboard`, `AuthorityDashboard`).
 
-#### SC-05 – Hộ gia đình của tôi (`MyHouseholdPage.jsx`)
-* **Người dùng:** Cư dân (RESIDENT).
-* **Chức năng:** Cung cấp cổng thông tin riêng biệt cho cư dân xem thông tin hộ gia đình mình đang sinh sống, danh sách thành viên trong gia đình, lịch sử công nợ các kỳ thu phí; cung cấp các nút thao tác nhanh: "Yêu cầu sửa thông tin", "Khai báo tạm vắng", "Khai báo tạm trú cho khách".
+  ![Dashboard Ban quản trị](ux-ui_design/sprint2/screens/bqt__01-dashboard.png)
 
-#### SC-06 & SC-07 – Quản lý & Chi tiết Nhân khẩu (`ResidentsPage.jsx`, `ResidentDetailPage.jsx`)
-* **Người dùng:** BQT, Cơ quan chức năng.
-* **Chức năng:**
-  * Danh sách: Xem danh sách nhân khẩu toàn tòa nhà, lọc theo tình trạng cư trú (`RESIDING`, `TEMPORARILY_ABSENT`, `TEMPORARY_RESIDENCE`, `MOVED_OUT`), tìm kiếm theo họ tên, CCCD/CMND; nút "Tiếp nhận nhân khẩu" mở form thêm cư dân mới vào hộ.
-  * Chi tiết: Xem hồ sơ cá nhân hoàn chỉnh, lịch sử toàn bộ các lần biến động cư trú (chuyển đến, tạm vắng, tạm trú, chuyển đi); nút "Ghi nhận biến động" (dành riêng cho BQT) để cập nhật trạng thái cư trú.
+  *Hình 8.1 – Trang chủ của Ban quản trị. Các vai trò khác: [Kế toán](ux-ui_design/sprint2/screens/ketoan__01-dashboard.png), [Cư dân](ux-ui_design/sprint2/screens/cudan__01-dashboard.png), [Cơ quan chức năng](ux-ui_design/sprint2/screens/coquan__01-dashboard.png)*
 
-#### SC-08 & SC-09 – Danh sách & Chi tiết Yêu cầu cư dân (`ResidentRequestsPage.jsx`, `ResidentRequestDetailPage.jsx`)
-* **Người dùng:** BQT, Cư dân (RESIDENT).
-* **Chức năng:**
-  * Cư dân: Nộp yêu cầu thay đổi thông tin cá nhân, tạm trú, tạm vắng; theo dõi trạng thái đề nghị (`PENDING`, `APPROVED`, `REJECTED`); có thể hủy yêu cầu khi đang ở trạng thái `PENDING`.
-  * Ban quản trị: Tiếp nhận hàng đợi đề nghị cư trú; mở trang chi tiết xem giao diện so sánh đối chiếu (Diff Viewer) dữ liệu trước và sau thay đổi; thực hiện "Phê duyệt" (hệ thống tự động cập nhật vào hồ sơ nhân khẩu và sinh biến động cư trú) hoặc "Từ chối" (bắt buộc nhập lý do từ chối để phản hồi cư dân).
+* **Hồ sơ cá nhân:** xem và sửa họ tên, email, số điện thoại (`PUT /me`); đổi mật khẩu (`PATCH /me/password`: mật khẩu cũ, mật khẩu mới 8 – 128 ký tự, xác nhận).
+* **Tài khoản & phân quyền:** danh sách tài khoản có lọc; tạo tài khoản, đổi vai trò, khóa / mở khóa, đặt lại mật khẩu (hệ thống trả mật khẩu tạm để BQT chuyển cho người dùng).
 
-#### SC-10 – Danh mục Khoản thu (`FeesPage.jsx`)
-* **Người dùng:** BQT, Kế toán (ACCOUNTANT).
-* **Chức năng:** Xem danh sách các khoản thu bắt buộc và quỹ tự nguyện; nút "Tạo khoản thu mới" mở modal nhập mã, tên, loại khoản thu (`MANDATORY`/`VOLUNTARY`), phương thức tính (`PER_AREA`, `FIXED`, `MANUAL`), đơn giá, ngày đến hạn; bật/tắt trạng thái hoạt động; chặn sửa phương thức tính hoặc loại phí nếu khoản thu đã phát sinh dữ liệu trong kỳ thu phí.
+#### Nhóm cư trú (SC-05 – SC-16)
 
-#### SC-11 & SC-12 – Quản lý Kỳ thu phí & Lập công nợ (`PeriodsPage.jsx`, `PeriodDetailPage.jsx`)
-* **Người dùng:** BQT, Kế toán (ACCOUNTANT).
-* **Chức năng:**
-  * Danh sách: Xem các đợt phát động thu phí theo tháng/năm, trạng thái `OPEN` hoặc `CLOSED`.
-  * Chi tiết & Lập công nợ: Xem thống kê tổng nợ, danh sách chi tiết từng hộ gia đình; nút "Xem trước" (Dry-run) mở modal `FeeCalculationPreviewModal` hiển thị bảng tổng hợp dự kiến số tiền, số hộ nộp và cảnh báo các hộ bị bỏ qua (vd: thiếu diện tích); nút "Lập danh sách" chính thức khóa dòng CSDL và sinh hàng loạt bản ghi công nợ vào bảng `receivable`; nút "Đóng sổ" (dành riêng cho BQT) khi kỳ đã hoàn tất.
+* **Căn hộ:** danh sách có tìm kiếm; BQT thêm, sửa số căn hộ, tầng, diện tích; Kế toán chỉ xem.
+* **Hộ gia đình:** danh sách có lọc trạng thái và tìm kiếm; tạo hộ bằng cách chọn căn hộ từ danh mục và khai báo chủ hộ. Trang chi tiết hiển thị căn hộ, chủ hộ, danh sách nhân khẩu; BQT đổi chủ hộ, ngừng / kích hoạt lại hộ, thêm nhân khẩu.
+* **Nhân khẩu:** danh sách toàn chung cư có lọc theo tình trạng cư trú; trang chi tiết hiển thị hồ sơ và lịch sử biến động; BQT sửa, xóa mềm, ghi nhận biến động (`MovementPanel`).
+* **Tìm kiếm nhanh:** một ô tìm kiếm cho hộ và nhân khẩu, hỗ trợ gõ không dấu; kết quả dẫn tới trang chi tiết.
+* **Hộ của tôi / Đề nghị của tôi:** cư dân xem căn hộ và thành viên của hộ, gửi đề nghị cập nhật hồ sơ, tạm vắng, tạm trú; theo dõi và hủy đề nghị đang chờ.
+* **Duyệt đề nghị:** BQT xem hàng đợi (sidebar có số đề nghị đang chờ), đối chiếu dữ liệu trước / sau, duyệt hoặc từ chối kèm lý do.
+* **Tra cứu cư trú (cơ quan chức năng):** tra theo CCCD, mã hộ, số căn hộ hoặc họ tên; mở hồ sơ hộ, nhân khẩu ở chế độ chỉ đọc.
 
-#### SC-13 – Tra cứu tổng hợp (`SearchPage.jsx`)
-* **Người dùng:** BQT, Kế toán, Cơ quan chức năng.
-* **Chức năng:** Ô tìm kiếm tức thời hỗ trợ tiếng Việt có dấu/không dấu; cho phép tìm kiếm linh hoạt theo số căn hộ, mã hộ, tên cư dân, số CCCD/CMND; hiển thị kết quả phân tách rõ ràng theo nhóm Hộ gia đình và nhóm Nhân khẩu kèm liên kết điều hướng trực tiếp tới trang chi tiết.
+  ![Tra cứu cư trú](ux-ui_design/sprint2/screens/coquan__US07-tra-cuu-ket-qua.png)
 
-#### SC-14 – Quản lý Tài khoản & Phân quyền (`UsersPage.jsx`)
-* **Người dùng:** Ban quản trị (BQT), Cơ quan chức năng (chỉ xem).
-* **Chức năng:** Xem bảng tài khoản người dùng, lọc theo vai trò (`BQT`, `ACCOUNTANT`, `AUTHORITY`, `RESIDENT`), tìm kiếm theo username, họ tên, email; chức năng "Tạo tài khoản" gán vai trò tương ứng; thao tác "Khóa/Kích hoạt tài khoản"; chức năng "Đặt lại mật khẩu" cấp mật khẩu mặc định và bật cờ `mustChangePassword = true`.
+  *Hình 8.2 – Kết quả tra cứu cư trú. Xem thêm [hồ sơ hộ](ux-ui_design/sprint2/screens/coquan__US07-ho-chi-tiet.png), [hồ sơ nhân khẩu](ux-ui_design/sprint2/screens/coquan__US07-nhan-khau-chi-tiet.png)*
 
-#### SC-15 – Hồ sơ cá nhân & Đổi mật khẩu (`ProfilePage.jsx`)
-* **Người dùng:** Mọi người dùng đã đăng nhập.
-* **Chức năng:** Xem thông tin tài khoản hiện tại, vai trò, thông tin nhân khẩu liên kết; form "Đổi mật khẩu" yêu cầu nhập mật khẩu hiện tại, mật khẩu mới (tối thiểu 6 ký tự) và xác nhận mật khẩu; sau khi đổi thành công tự động cập nhật token và tắt cờ `mustChangePassword`.
+#### Nhóm thu phí và công nợ (SC-17 – SC-27)
 
+* **Danh mục khoản thu:** tạo, sửa, bật / tắt khoản thu; tính thử phí cho một hộ (`FeePreview`).
+* **Kỳ thu:** danh sách kỳ, tạo / sửa / xóa kỳ chưa lập danh sách. Trang chi tiết: chạy thử và lập danh sách khoản phải thu, xem các khoản phải thu, gửi thông báo thu phí và nhắc nợ (`PeriodNotifications`); BQT đóng / mở lại kỳ.
+
+  ![Chi tiết kỳ thu](ux-ui_design/sprint2/screens/ketoan__US24-25-ky-thu-chi-tiet.png)
+
+  *Hình 8.3 – Chi tiết kỳ thu với khối thông báo tới cư dân*
+
+* **Thu hộ:** chọn kỳ và dịch vụ, nhập chỉ số / số lượng / số tiền theo hộ, nhập từ tệp Excel, lập phí gửi xe từ xe đang gửi; BQT cấu hình đơn giá. Ảnh: [bảng thu hộ](ux-ui_design/sprint2/screens/bqt__US29-thu-ho.png), [cấu hình đơn giá](ux-ui_design/sprint2/screens/bqt__US29-cau-hinh-thu-ho-modal.png).
+* **Thu tiền mặt, phiếu thu:** chọn hộ, chọn khoản còn nợ, nhập số tiền; sau khi lưu mở phiếu thu. Ảnh: [thu tiền mặt](ux-ui_design/sprint2/screens/ketoan__US15-thu-tien-mat.png), [danh sách phiếu thu](ux-ui_design/sprint2/screens/ketoan__US15-phieu-thu.png), [chi tiết phiếu thu](ux-ui_design/sprint2/screens/ketoan__US15-phieu-thu-chi-tiet.png).
+* **Theo dõi công nợ:** bảng công nợ theo kỳ, lọc theo trạng thái nộp; xem chi tiết công nợ của một hộ. Ảnh: [công nợ](ux-ui_design/sprint2/screens/bqt__US16-cong-no.png).
+* **Tài khoản ngân hàng:** BQT cấu hình ngân hàng, số tài khoản, chủ tài khoản, ảnh QR, mẫu cú pháp; Kế toán chỉ xem. Ảnh: [cấu hình](ux-ui_design/sprint2/screens/bqt__US21-tai-khoan-ngan-hang.png).
+* **Công nợ của tôi, Chuyển khoản & mã QR:** cư dân xem khoản phải nộp, lịch sử nộp, thông tin chuyển khoản và mã QR tĩnh kèm cú pháp. Ảnh: [công nợ của tôi](ux-ui_design/sprint2/screens/cudan__US17-cong-no-cua-toi.png), [chuyển khoản QR](ux-ui_design/sprint2/screens/cudan__US21-chuyen-khoan-qr.png).
+
+#### Nhóm đóng góp và gửi xe (SC-28 – SC-30, SC-38, SC-39)
+
+* **Đợt vận động:** BQT tạo, sửa, đóng / mở đợt; BQT và Kế toán ghi nhận đóng góp; cư dân xem đợt vận động và đóng góp của hộ mình. Ảnh: [danh sách](ux-ui_design/sprint2/screens/bqt__US18-van-dong.png), [chi tiết](ux-ui_design/sprint2/screens/bqt__US18-van-dong-chi-tiet.png).
+* **Thống kê đợt vận động:** số liệu theo đợt, xuất tệp; BQT lập, hủy biên bản giao nhận. Ảnh: [thống kê](ux-ui_design/sprint2/screens/bqt__US36-thong-ke-van-dong.png).
+* **Gửi xe:** cư dân đăng ký xe, xem trạng thái và chỗ để xe, hủy đăng ký; BQT và Kế toán duyệt, từ chối, xếp chỗ.
+
+#### Nhóm thông báo, góp ý, sửa chữa (SC-31 – SC-37)
+
+* **Thông báo đã gửi:** lịch sử các đợt gửi, chi tiết từng hộ nhận, gửi lại phần lỗi; BQT soạn thông báo chung (`BroadcastForm`) tới một hộ, nhóm hộ, theo tầng hoặc toàn bộ. Ảnh: [danh sách](ux-ui_design/sprint2/screens/bqt__US26-thong-bao-da-gui.png), [chi tiết đợt gửi](ux-ui_design/sprint2/screens/bqt__US26-thong-bao-chi-tiet.png).
+* **Thông báo của tôi:** cư dân xem thông báo của hộ, lọc, đánh dấu đã đọc (sidebar có số thông báo chưa đọc). Ảnh: [thông báo](ux-ui_design/sprint2/screens/cudan__US27-thong-bao.png).
+* **Góp ý & đánh giá:** cư dân gửi góp ý, khiếu nại hoặc đánh giá dịch vụ và xem phản hồi; BQT xem toàn bộ, phản hồi, đổi trạng thái. Ảnh: [cư dân](ux-ui_design/sprint2/screens/cudan__US33-gop-y.png), [BQT](ux-ui_design/sprint2/screens/bqt__US33-quan-ly-gop-y.png).
+* **Yêu cầu sửa chữa:** cư dân gửi yêu cầu kèm ảnh và theo dõi tiến độ; BQT và Kế toán tiếp nhận, cập nhật trạng thái.
+
+#### Nhóm báo cáo (SC-40 – SC-42)
+
+* **Tổng quan thu phí:** số đã thu, còn thiếu, tỷ lệ hoàn thành, thống kê theo tháng / năm, các hộ nợ nhiều nhất.
+
+  ![Tổng quan thu phí](ux-ui_design/sprint2/screens/bqt__US34-tong-quan-thu-phi.png)
+
+  *Hình 8.4 – Tổng quan thu phí*
+
+* **Báo cáo thu phí:** chọn loại báo cáo (`FEE_SUMMARY`, `HOUSEHOLD_DETAIL`, `RECEIPT_LIST`, `DEBT_LIST`) và khoảng thời gian; xem kết quả, xuất XLSX / PDF. Ảnh: [điều kiện](ux-ui_design/sprint2/screens/bqt__US35-bao-cao-thu-phi.png), [kết quả](ux-ui_design/sprint2/screens/bqt__US35-bao-cao-thu-phi-ket-qua.png).
+* **Báo cáo dân cư:** báo cáo cư trú, biến động, PCCC theo hộ hoặc theo tầng; xuất XLSX / PDF. Mức chi tiết cá nhân yêu cầu nêu mục đích và số văn bản. Ảnh: [BQT](ux-ui_design/sprint2/screens/bqt__US37-bao-cao-dan-cu.png), [cơ quan chức năng](ux-ui_design/sprint2/screens/coquan__US37-bao-cao-dan-cu.png).
 
 ---
 
 ## 9. ACTIVITY DIAGRAM
 
-Phần này mô tả chi tiết luồng hoạt động (Activity Diagrams) cho 19 ca sử dụng và nghiệp vụ trọng yếu của hệ thống BlueMoon (Sprint 1), được mô hình hóa bằng Mermaid Flowchart.
-Mỗi sơ đồ thể hiện rõ luồng chính, các nhánh kiểm tra điều kiện tại giao diện và máy chủ, luồng ngoại lệ và mã trạng thái HTTP trả về.
+Chương này gồm **40 sơ đồ hoạt động** (9.1 – 9.39, trong đó 9.10 tách thành 9.10a và 9.10b), bao quát các luồng nghiệp vụ của cả hai sprint. Nguồn gốc của toàn bộ sơ đồ là tệp [UML/05_Activity/ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md); ảnh PNG nằm trong [UML/05_Activity/png/](UML/05_Activity/png/).
+
+* Các sơ đồ 9.1 – 9.19 (tài khoản, cư trú, đề nghị, khoản thu, kỳ thu) được nhúng dạng Mermaid ngay trong tài liệu.
+* Các sơ đồ 9.20 – 9.39 (căn hộ, thu tiền, công nợ, đóng góp, thu hộ, thông báo, góp ý, báo cáo, tự động lập kỳ thu, sửa chữa, gửi xe) được trình bày bằng mô tả và ảnh PNG; mã Mermaid xem trong tệp nguồn.
+* Quy ước màu: xanh dương = người dùng, xanh lá = Frontend, vàng = Backend, đỏ = lỗi hoặc kết thúc bất thường.
+* Đường dẫn API trong sơ đồ không ghi tiền tố `/api/v1`.
+
+### Danh mục sơ đồ hoạt động
+
+| Mã | Luồng | Trong tài liệu này | Ảnh PNG |
+| --- | --- | --- | --- |
+| [9.1](#91-đăng-nhập-và-khởi-tạo-phiên) | Đăng nhập và khởi tạo phiên | Sơ đồ Mermaid | [9.1.png](UML/05_Activity/png/9.1.png) |
+| [9.2](#92-xác-thực-jwt-và-phân-quyền-cho-mỗi-request) | Xác thực JWT và phân quyền cho mỗi request | Sơ đồ Mermaid | [9.2.png](UML/05_Activity/png/9.2.png) |
+| [9.3](#93-tạo-tài-khoản-người-dùng) | Tạo tài khoản người dùng | Sơ đồ Mermaid | [9.3.png](UML/05_Activity/png/9.3.png) |
+| [9.4](#94-quản-trị-tài-khoản-đổi-vai-trò-khóa--mở-khóa-đặt-lại-mật-khẩu) | Quản trị tài khoản: đổi vai trò, khóa / mở khóa, đặt lại mật khẩu | Sơ đồ Mermaid | [9.4.png](UML/05_Activity/png/9.4.png) |
+| [9.5](#95-đổi-mật-khẩu) | Đổi mật khẩu | Sơ đồ Mermaid | [9.5.png](UML/05_Activity/png/9.5.png) |
+| [9.6](#96-tạo-hộ-gia-đình-kèm-chủ-hộ) | Tạo hộ gia đình kèm chủ hộ | Sơ đồ Mermaid | [9.6.png](UML/05_Activity/png/9.6.png) |
+| [9.7](#97-đổi-chủ-hộ) | Đổi chủ hộ | Sơ đồ Mermaid | [9.7.png](UML/05_Activity/png/9.7.png) |
+| [9.8](#98-thêm-nhân-khẩu-vào-hộ) | Thêm nhân khẩu vào hộ | Sơ đồ Mermaid | [9.8.png](UML/05_Activity/png/9.8.png) |
+| [9.9](#99-xóa-nhân-khẩu-xóa-mềm) | Xóa nhân khẩu (xóa mềm) | Sơ đồ Mermaid | [9.9.png](UML/05_Activity/png/9.9.png) |
+| [9.10a](#910a-ghi-nhận-biến-động-nhân-khẩu--phần-1-kiểm-tra-hợp-lệ) | Ghi nhận biến động nhân khẩu — phần 1: kiểm tra hợp lệ | Sơ đồ Mermaid | [9.10a.png](UML/05_Activity/png/9.10a.png) |
+| [9.10b](#910b-ghi-nhận-biến-động-nhân-khẩu--phần-2-xử-lý-chủ-hộ-và-ghi-dữ-liệu) | Ghi nhận biến động nhân khẩu — phần 2: xử lý chủ hộ và ghi dữ liệu | Sơ đồ Mermaid | [9.10b.png](UML/05_Activity/png/9.10b.png) |
+| [9.11](#911-tìm-kiếm-nhanh-hộ-gia-đình-và-nhân-khẩu) | Tìm kiếm nhanh hộ gia đình và nhân khẩu | Sơ đồ Mermaid | [9.11.png](UML/05_Activity/png/9.11.png) |
+| [9.12](#912-cư-dân-gửi-đề-nghị-cập-nhật-hồ-sơ-tạm-vắng-tạm-trú) | Cư dân gửi đề nghị (cập nhật hồ sơ, tạm vắng, tạm trú) | Sơ đồ Mermaid | [9.12.png](UML/05_Activity/png/9.12.png) |
+| [9.13](#913-ban-quản-trị-duyệt-đề-nghị) | Ban quản trị duyệt đề nghị | Sơ đồ Mermaid | [9.13.png](UML/05_Activity/png/9.13.png) |
+| [9.14](#914-từ-chối-đề-nghị-bqt-và-hủy-đề-nghị-cư-dân) | Từ chối đề nghị (BQT) và hủy đề nghị (cư dân) | Sơ đồ Mermaid | [9.14.png](UML/05_Activity/png/9.14.png) |
+| [9.15](#915-tạo-và-cập-nhật-khoản-thu) | Tạo và cập nhật khoản thu | Sơ đồ Mermaid | [9.15.png](UML/05_Activity/png/9.15.png) |
+| [9.16](#916-tính-thử-phí-cho-một-hộ) | Tính thử phí cho một hộ | Sơ đồ Mermaid | [9.16.png](UML/05_Activity/png/9.16.png) |
+| [9.17](#917-quản-lý-kỳ-thu-tạo-sửa-xóa) | Quản lý kỳ thu: tạo, sửa, xóa | Sơ đồ Mermaid | [9.17.png](UML/05_Activity/png/9.17.png) |
+| [9.18](#918-lập-danh-sách-khoản-phải-thu-cho-kỳ-thu) | Lập danh sách khoản phải thu cho kỳ thu | Sơ đồ Mermaid | [9.18.png](UML/05_Activity/png/9.18.png) |
+| [9.19](#919-đóng-sổ-và-mở-lại-kỳ-thu) | Đóng sổ và mở lại kỳ thu | Sơ đồ Mermaid | [9.19.png](UML/05_Activity/png/9.19.png) |
+| [9.20](#920-quản-lý-danh-mục-căn-hộ-us-38) | Quản lý danh mục căn hộ (US-38) | Mô tả + ảnh | [9.20.png](UML/05_Activity/png/9.20.png) |
+| [9.21](#921-thu-tiền-mặt-và-lập-phiếu-thu-us-15) | Thu tiền mặt và lập phiếu thu (US-15) | Mô tả + ảnh | [9.21.png](UML/05_Activity/png/9.21.png) |
+| [9.22](#922-theo-dõi-công-nợ-theo-kỳ-thu-us-16) | Theo dõi công nợ theo kỳ thu (US-16) | Mô tả + ảnh | [9.22.png](UML/05_Activity/png/9.22.png) |
+| [9.23](#923-cư-dân-xem-công-nợ-và-lịch-sử-thanh-toán-us-17) | Cư dân xem công nợ và lịch sử thanh toán (US-17) | Mô tả + ảnh | [9.23.png](UML/05_Activity/png/9.23.png) |
+| [9.24](#924-cấu-hình-tài-khoản-nhận-tiền-và-xem-thông-tin-chuyển-khoản--qr-us-21) | Cấu hình tài khoản nhận tiền và xem thông tin chuyển khoản / QR (US-21) | Mô tả + ảnh | [9.24.png](UML/05_Activity/png/9.24.png) |
+| [9.25](#925-đợt-vận-động-và-ghi-nhận-đóng-góp-us-18) | Đợt vận động và ghi nhận đóng góp (US-18) | Mô tả + ảnh | [9.25.png](UML/05_Activity/png/9.25.png) |
+| [9.26](#926-thống-kê-đóng-góp-và-lập-biên-bản-bàn-giao-us-36) | Thống kê đóng góp và lập biên bản bàn giao (US-36) | Mô tả + ảnh | [9.26.png](UML/05_Activity/png/9.26.png) |
+| [9.27](#927-cấu-hình-đơn-giá-và-nhập-khoản-thu-hộ-điện-nước-internet-us-29) | Cấu hình đơn giá và nhập khoản thu hộ điện, nước, internet (US-29) | Mô tả + ảnh | [9.27.png](UML/05_Activity/png/9.27.png) |
+| [9.28](#928-gửi-thông-báo-thu-phí-cho-một-kỳ-us-24) | Gửi thông báo thu phí cho một kỳ (US-24) | Mô tả + ảnh | [9.28.png](UML/05_Activity/png/9.28.png) |
+| [9.29](#929-nhắc-nợ-và-gửi-lại-thông-báo-lỗi-us-25) | Nhắc nợ và gửi lại thông báo lỗi (US-25) | Mô tả + ảnh | [9.29.png](UML/05_Activity/png/9.29.png) |
+| [9.30](#930-gửi-thông-báo-chung-us-26) | Gửi thông báo chung (US-26) | Mô tả + ảnh | [9.30.png](UML/05_Activity/png/9.30.png) |
+| [9.31](#931-cư-dân-xem-thông-báo-us-27) | Cư dân xem thông báo (US-27) | Mô tả + ảnh | [9.31.png](UML/05_Activity/png/9.31.png) |
+| [9.32](#932-cư-dân-gửi-góp-ý--phản-ánh-us-33) | Cư dân gửi góp ý / phản ánh (US-33) | Mô tả + ảnh | [9.32.png](UML/05_Activity/png/9.32.png) |
+| [9.33](#933-ban-quản-trị-xử-lý-góp-ý) | Ban quản trị xử lý góp ý | Mô tả + ảnh | [9.33.png](UML/05_Activity/png/9.33.png) |
+| [9.34](#934-tổng-quan-và-báo-cáo-thu-phí-us-34-us-35) | Tổng quan và báo cáo thu phí (US-34, US-35) | Mô tả + ảnh | [9.34.png](UML/05_Activity/png/9.34.png) |
+| [9.35](#935-cơ-quan-chức-năng-tra-cứu-xác-thực-cư-trú-us-07) | Cơ quan chức năng tra cứu xác thực cư trú (US-07) | Mô tả + ảnh | [9.35.png](UML/05_Activity/png/9.35.png) |
+| [9.36](#936-báo-cáo-cư-trú-biến-động-và-phòng-cháy-chữa-cháy-us-37) | Báo cáo cư trú, biến động và phòng cháy chữa cháy (US-37) | Mô tả + ảnh | [9.36.png](UML/05_Activity/png/9.36.png) |
+| [9.37](#937-tự-động-lập-kỳ-thu-và-danh-sách-phải-thu-hằng-tháng) | Tự động lập kỳ thu và danh sách phải thu hằng tháng | Mô tả + ảnh | [9.37.png](UML/05_Activity/png/9.37.png) |
+| [9.38](#938-yêu-cầu-sửa-chữa-us-31-us-32) | Yêu cầu sửa chữa (US-31, US-32) | Mô tả + ảnh | [9.38.png](UML/05_Activity/png/9.38.png) |
+| [9.39](#939-đăng-ký-gửi-xe-us-30-us-28) | Đăng ký gửi xe (US-30, US-28) | Mô tả + ảnh | [9.39.png](UML/05_Activity/png/9.39.png) |
 
 ### 9.1 Đăng nhập và khởi tạo phiên
 
@@ -983,11 +1988,9 @@ flowchart TD
     D6 -- "Lỗi khác" --> X4("signOut: xóa phiên,<br/>LoginPage hiển thị lỗi"):::err
     A9b --> A9
     A9 --> D7{"homeForRoles(roles)"}
-    D7 -- "BQT hoặc ACCOUNTANT" --> P1["Chuyển tới /ho-gia-dinh"]:::fe
-    D7 -- "RESIDENT" --> P2["Chuyển tới /ho-cua-toi"]:::fe
-    D7 -- "Vai trò khác" --> P3["Chuyển tới /ho-so"]:::fe
+    D7 -- "Có vai trò BQT / ACCOUNTANT /<br/>RESIDENT / AUTHORITY" --> P1["Chuyển tới / : HomePage hiển thị<br/>dashboard theo vai trò"]:::fe
+    D7 -- "Không có vai trò hợp lệ" --> P3["Chuyển tới /ho-so"]:::fe
     P1 --> E(((" "))):::stop
-    P2 --> E
     P3 --> E
     classDef start fill:#1f2937,stroke:#1f2937,color:#ffffff
     classDef stop fill:#ffffff,stroke:#1f2937,stroke-width:3px
@@ -996,6 +1999,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.1 – Đăng nhập và khởi tạo phiên. Ảnh PNG: [9.1.png](UML/05_Activity/png/9.1.png)*
 
 ### 9.2 Xác thực JWT và phân quyền cho mỗi request
 
@@ -1040,6 +2045,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.2 – Xác thực JWT và phân quyền cho mỗi request. Ảnh PNG: [9.2.png](UML/05_Activity/png/9.2.png)*
+
 ### 9.3 Tạo tài khoản người dùng
 
 *Mã nguồn:* UserForm.jsx · UserController.createUser() · UserService.createUser() — chỉ vai trò BQT
@@ -1082,10 +2089,13 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.3 – Tạo tài khoản người dùng. Ảnh PNG: [9.3.png](UML/05_Activity/png/9.3.png)*
+
 ### 9.4 Quản trị tài khoản: đổi vai trò, khóa / mở khóa, đặt lại mật khẩu
 
 *Mã nguồn:* UsersPage.jsx · UserController · UserService.updateUserRoles() / updateUserStatus() / resetPassword() — chỉ vai trò BQT
 
+Lưu ý khi đối chiếu với code: trước commit c30a7fb, ba kiểm tra "chính mình" dùng SecurityContext.getAuthentication().getName() trong khi principal do JwtAuthenticationFilter đặt là đối tượng AppUser, nên các nhánh SELF_LOCKOUT và SELF_RESET_NOT_ALLOWED không bao giờ xảy ra. Đã sửa: UserService lấy username từ AppUser (có test đơn vị); phía FE vẫn chặn thêm bằng isSelf() và canAssignRoles().
 
 ```mermaid
 flowchart TD
@@ -1137,6 +2147,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.4 – Quản trị tài khoản: đổi vai trò, khóa / mở khóa, đặt lại mật khẩu. Ảnh PNG: [9.4.png](UML/05_Activity/png/9.4.png)*
+
 ### 9.5 Đổi mật khẩu
 
 *Mã nguồn:* ProfilePage.jsx · MeController.changePassword() · MeService.changePassword()
@@ -1173,6 +2185,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.5 – Đổi mật khẩu. Ảnh PNG: [9.5.png](UML/05_Activity/png/9.5.png)*
+
 ### 9.6 Tạo hộ gia đình kèm chủ hộ
 
 *Mã nguồn:* HouseholdForm.jsx · HouseholdController.createHousehold() · HouseholdService.createHousehold() — chỉ vai trò BQT
@@ -1181,16 +2195,19 @@ Ba bản ghi (household, resident chủ hộ, resident_movement MOVE_IN ban đ�
 
 ```mermaid
 flowchart TD
-    S((" ")):::start --> A1["BQT nhập mã hộ, số căn hộ, tầng, diện tích<br/>và thông tin chủ hộ"]:::user
+    S((" ")):::start --> A0["HouseholdForm tải danh mục căn hộ<br/>GET /apartments (xem 9.20)"]:::fe
+    A0 --> A1["BQT nhập mã hộ, chọn căn hộ từ danh mục<br/>và nhập thông tin chủ hộ"]:::user
     A1 --> D1{"validateHousehold<br/>ở FE đạt?"}
     D1 -- "Không" --> X1("Hiển thị lỗi từng trường<br/>(không gọi API)"):::err
     D1 -- "Đạt" --> A2["POST /households"]:::fe
     A2 --> D2{"CreateHouseholdRequest<br/>qua được @Valid?"}
     D2 -- "Không" --> X2("400 VALIDATION_ERROR"):::err
-    D2 -- "Có" --> A3["Chuẩn hóa: trim + IN HOA mã hộ và số căn hộ,<br/>CCCD / SĐT rỗng thành null"]:::be
+    D2 -- "Có" --> A3["Chuẩn hóa: trim + IN HOA mã hộ,<br/>CCCD / SĐT rỗng thành null"]:::be
     A3 --> D3{"Ngày sinh chủ hộ<br/>trước 01/01/1900?"}
     D3 -- "Có" --> X3("400 VALIDATION_ERROR"):::err
-    D3 -- "Không" --> A4["Kiểm tra trùng và gom lỗi:<br/>householdCode, apartmentNo, head.identityNumber"]:::be
+    D3 -- "Không" --> D3b{"Căn hộ apartmentId<br/>tồn tại?"}
+    D3b -- "Không" --> X3b("404 NOT_FOUND<br/>Không tìm thấy căn hộ"):::err
+    D3b -- "Có" --> A4["Kiểm tra trùng và gom lỗi: householdCode,<br/>căn hộ đã có hộ sinh sống, head.identityNumber"]:::be
     A4 --> D4{"Có trường<br/>bị trùng?"}
     D4 -- "Có" --> X4("409 DUPLICATE<br/>kèm errors theo từng trường"):::err
     D4 -- "Không" --> A5["Tạo Household: status = ACTIVE<br/>(saveAndFlush)"]:::be
@@ -1206,6 +2223,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.6 – Tạo hộ gia đình kèm chủ hộ. Ảnh PNG: [9.6.png](UML/05_Activity/png/9.6.png)*
 
 ### 9.7 Đổi chủ hộ
 
@@ -1243,6 +2262,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.7 – Đổi chủ hộ. Ảnh PNG: [9.7.png](UML/05_Activity/png/9.7.png)*
 
 ### 9.8 Thêm nhân khẩu vào hộ
 
@@ -1284,6 +2305,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.8 – Thêm nhân khẩu vào hộ. Ảnh PNG: [9.8.png](UML/05_Activity/png/9.8.png)*
+
 ### 9.9 Xóa nhân khẩu (xóa mềm)
 
 *Mã nguồn:* ResidentDetailPage.jsx · ResidentController.deleteResident() · ResidentService.deleteResident() — chỉ vai trò BQT
@@ -1313,6 +2336,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.9 – Xóa nhân khẩu (xóa mềm). Ảnh PNG: [9.9.png](UML/05_Activity/png/9.9.png)*
 
 ### 9.10a Ghi nhận biến động nhân khẩu — phần 1: kiểm tra hợp lệ
 
@@ -1358,6 +2383,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.10a – Ghi nhận biến động nhân khẩu — phần 1: kiểm tra hợp lệ. Ảnh PNG: [9.10a.png](UML/05_Activity/png/9.10a.png)*
 
 ### 9.10b Ghi nhận biến động nhân khẩu — phần 2: xử lý chủ hộ và ghi dữ liệu
 
@@ -1410,6 +2437,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.10b – Ghi nhận biến động nhân khẩu — phần 2: xử lý chủ hộ và ghi dữ liệu. Ảnh PNG: [9.10b.png](UML/05_Activity/png/9.10b.png)*
+
 ### 9.11 Tìm kiếm nhanh hộ gia đình và nhân khẩu
 
 *Mã nguồn:* SearchPage.jsx · SearchController.search() · SearchService.search() — vai trò BQT, ACCOUNTANT
@@ -1446,6 +2475,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.11 – Tìm kiếm nhanh hộ gia đình và nhân khẩu. Ảnh PNG: [9.11.png](UML/05_Activity/png/9.11.png)*
 
 ### 9.12 Cư dân gửi đề nghị (cập nhật hồ sơ, tạm vắng, tạm trú)
 
@@ -1515,6 +2546,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.12 – Cư dân gửi đề nghị (cập nhật hồ sơ, tạm vắng, tạm trú). Ảnh PNG: [9.12.png](UML/05_Activity/png/9.12.png)*
+
 ### 9.13 Ban quản trị duyệt đề nghị
 
 *Mã nguồn:* ResidentRequestDetailPage.jsx · ResidentRequestController.approveRequest() · ResidentRequestService.approve() · ResidentService.recordMovement() / createResident() — chỉ vai trò BQT
@@ -1568,6 +2601,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.13 – Ban quản trị duyệt đề nghị. Ảnh PNG: [9.13.png](UML/05_Activity/png/9.13.png)*
+
 ### 9.14 Từ chối đề nghị (BQT) và hủy đề nghị (cư dân)
 
 *Mã nguồn:* ResidentRequestDetailPage.jsx · ResidentRequestService.reject() / cancel()
@@ -1608,6 +2643,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.14 – Từ chối đề nghị (BQT) và hủy đề nghị (cư dân). Ảnh PNG: [9.14.png](UML/05_Activity/png/9.14.png)*
 
 ### 9.15 Tạo và cập nhật khoản thu
 
@@ -1664,6 +2701,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.15 – Tạo và cập nhật khoản thu. Ảnh PNG: [9.15.png](UML/05_Activity/png/9.15.png)*
+
 ### 9.16 Tính thử phí cho một hộ
 
 *Mã nguồn:* FeePreview.jsx · FeeCalculationController.preview() · FeeCalculationService.preview() — vai trò ACCOUNTANT, BQT
@@ -1705,6 +2744,8 @@ flowchart TD
     classDef be fill:#fff6dd,stroke:#b7791f,color:#4a3204
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
+
+*Hình 9.16 – Tính thử phí cho một hộ. Ảnh PNG: [9.16.png](UML/05_Activity/png/9.16.png)*
 
 ### 9.17 Quản lý kỳ thu: tạo, sửa, xóa
 
@@ -1762,6 +2803,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.17 – Quản lý kỳ thu: tạo, sửa, xóa. Ảnh PNG: [9.17.png](UML/05_Activity/png/9.17.png)*
+
 ### 9.18 Lập danh sách khoản phải thu cho kỳ thu
 
 *Mã nguồn:* PeriodDetailPage.jsx perform() · BillingGenerationController.generate() · BillingGenerationService.generate() · ReceivableRepository — vai trò ACCOUNTANT, BQT
@@ -1808,6 +2851,8 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.18 – Lập danh sách khoản phải thu cho kỳ thu. Ảnh PNG: [9.18.png](UML/05_Activity/png/9.18.png)*
+
 ### 9.19 Đóng sổ và mở lại kỳ thu
 
 *Mã nguồn:* PeriodDetailPage.jsx · BillingPeriodController.updateStatus() · BillingPeriodService.updateStatus() — chỉ vai trò BQT
@@ -1840,17 +2885,250 @@ flowchart TD
     classDef err fill:#fdeceb,stroke:#c0392b,color:#6e1710
 ```
 
+*Hình 9.19 – Đóng sổ và mở lại kỳ thu. Ảnh PNG: [9.19.png](UML/05_Activity/png/9.19.png)*
+
+### 9.20 Quản lý danh mục căn hộ (US-38)
+
+*Mã nguồn:* ApartmentsPage.jsx · ApartmentForm.jsx · ApartmentController · ApartmentService — BQT ghi, BQT/ACCOUNTANT xem
+
+Căn hộ là danh mục độc lập. Hộ gia đình chọn căn hộ từ danh mục này khi được tạo (xem 9.6), nên mỗi số căn hộ chỉ tồn tại một lần.
+
+![Sơ đồ hoạt động 9.20 – Quản lý danh mục căn hộ (US-38)](UML/05_Activity/png/9.20.png)
+
+*Hình 9.20 – Quản lý danh mục căn hộ (US-38). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.20*
+
+### 9.21 Thu tiền mặt và lập phiếu thu (US-15)
+
+*Mã nguồn:* CashPaymentPage.jsx · PaymentController.payCash() · PaymentService.payCash() — ACCOUNTANT, BQT
+
+Các khoản phải thu được khóa theo thứ tự id tăng dần (SELECT … FOR UPDATE) để hai người thu không thu trùng cùng một khoản. Mỗi khoản gửi kèm expectedVersion để phát hiện dữ liệu đã bị người khác thay đổi. Màn hình liệt kê mọi khoản còn nợ của hộ ở tất cả các kỳ, không chọn kỳ riêng.
+
+![Sơ đồ hoạt động 9.21 – Thu tiền mặt và lập phiếu thu (US-15)](UML/05_Activity/png/9.21.png)
+
+*Hình 9.21 – Thu tiền mặt và lập phiếu thu (US-15). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.21*
+
+### 9.22 Theo dõi công nợ theo kỳ thu (US-16)
+
+*Mã nguồn:* DebtTrackingPage.jsx · DebtTrackingController · DebtTrackingService — ACCOUNTANT, BQT
+
+![Sơ đồ hoạt động 9.22 – Theo dõi công nợ theo kỳ thu (US-16)](UML/05_Activity/png/9.22.png)
+
+*Hình 9.22 – Theo dõi công nợ theo kỳ thu (US-16). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.22*
+
+### 9.23 Cư dân xem công nợ và lịch sử thanh toán (US-17)
+
+*Mã nguồn:* MyFinancePage.jsx · MeController (/me/receivables, /me/receivables/summary, /me/payments) · MeFinanceService (resolveLinkedHousehold) — RESIDENT
+
+Hộ luôn được xác định từ tài khoản đăng nhập (residentId → household), không nhận householdId từ client.
+
+![Sơ đồ hoạt động 9.23 – Cư dân xem công nợ và lịch sử thanh toán (US-17)](UML/05_Activity/png/9.23.png)
+
+*Hình 9.23 – Cư dân xem công nợ và lịch sử thanh toán (US-17). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.23*
+
+### 9.24 Cấu hình tài khoản nhận tiền và xem thông tin chuyển khoản / QR (US-21)
+
+*Mã nguồn:* BankConfigPage.jsx · PaymentInfoPage.jsx · PaymentConfigController · MePaymentController · PaymentInfoService
+
+Hệ thống chỉ hiển thị thông tin để cư dân tự chuyển khoản. Việc xác nhận một giao dịch chuyển khoản (US-22) chưa được làm, kế toán vẫn ghi nhận bằng phiếu thu.
+
+![Sơ đồ hoạt động 9.24 – Cấu hình tài khoản nhận tiền và xem thông tin chuyển khoản / QR (US-21)](UML/05_Activity/png/9.24.png)
+
+*Hình 9.24 – Cấu hình tài khoản nhận tiền và xem thông tin chuyển khoản / QR (US-21). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.24*
+
+### 9.25 Đợt vận động và ghi nhận đóng góp (US-18)
+
+*Mã nguồn:* DonationCampaignsPage.jsx · DonationCampaignDetailPage.jsx · DonationForm.jsx · DonationCampaignController · DonationCampaignService — BQT, ACCOUNTANT
+
+![Sơ đồ hoạt động 9.25 – Đợt vận động và ghi nhận đóng góp (US-18)](UML/05_Activity/png/9.25.png)
+
+*Hình 9.25 – Đợt vận động và ghi nhận đóng góp (US-18). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.25*
+
+### 9.26 Thống kê đóng góp và lập biên bản bàn giao (US-36)
+
+*Mã nguồn:* DonationStatisticsPage.jsx · DonationStatisticsController · DonationHandoverController · DonationHandoverService
+
+![Sơ đồ hoạt động 9.26 – Thống kê đóng góp và lập biên bản bàn giao (US-36)](UML/05_Activity/png/9.26.png)
+
+*Hình 9.26 – Thống kê đóng góp và lập biên bản bàn giao (US-36). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.26*
+
+### 9.27 Cấu hình đơn giá và nhập khoản thu hộ điện, nước, internet (US-29)
+
+*Mã nguồn:* UtilityChargesPage.jsx · UtilityRateController · UtilityChargeController · UtilityChargeService · UtilityImportService — ACCOUNTANT, BQT (chỉ BQT cấu hình đơn giá)
+
+Nhập tay (PUT, cả lô một transaction) và nhập Excel (POST .../import) xử lý lỗi khác nhau: nhập tay gặp lỗi ở bất kỳ dòng nào thì cả lô thất bại; nhập Excel ghi lỗi theo từng dòng, các dòng hợp lệ vẫn được lưu.
+
+![Sơ đồ hoạt động 9.27 – Cấu hình đơn giá và nhập khoản thu hộ điện, nước, internet (US-29)](UML/05_Activity/png/9.27.png)
+
+*Hình 9.27 – Cấu hình đơn giá và nhập khoản thu hộ điện, nước, internet (US-29). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.27*
+
+### 9.28 Gửi thông báo thu phí cho một kỳ (US-24)
+
+*Mã nguồn:* PeriodNotifications.jsx · BillingNotificationController.sendFeeNotices() · NotificationService (dispatch, attemptDelivery) · NotificationChannel (InAppNotificationChannel)
+
+Thông báo được ghi vào hệ thống qua kênh trong ứng dụng (InAppNotificationChannel). Một hộ được coi là không liên lạc được khi không có tài khoản cư dân đang hoạt động và chủ hộ không có số điện thoại. Đối tượng nhận là các hộ ACTIVE có tổng phải thu bắt buộc của kỳ > 0 (kể cả hộ đã nộp đủ).
+
+![Sơ đồ hoạt động 9.28 – Gửi thông báo thu phí cho một kỳ (US-24)](UML/05_Activity/png/9.28.png)
+
+*Hình 9.28 – Gửi thông báo thu phí cho một kỳ (US-24). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.28*
+
+### 9.29 Nhắc nợ và gửi lại thông báo lỗi (US-25)
+
+*Mã nguồn:* PeriodNotifications.jsx · NotificationBatchDetailPage.jsx · BillingNotificationController.sendDebtReminders() · NotificationController.retry()
+
+![Sơ đồ hoạt động 9.29 – Nhắc nợ và gửi lại thông báo lỗi (US-25)](UML/05_Activity/png/9.29.png)
+
+*Hình 9.29 – Nhắc nợ và gửi lại thông báo lỗi (US-25). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.29*
+
+### 9.30 Gửi thông báo chung (US-26)
+
+*Mã nguồn:* NotificationsPage.jsx · BroadcastForm.jsx · NotificationController.broadcast() — BQT
+
+![Sơ đồ hoạt động 9.30 – Gửi thông báo chung (US-26)](UML/05_Activity/png/9.30.png)
+
+*Hình 9.30 – Gửi thông báo chung (US-26). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.30*
+
+### 9.31 Cư dân xem thông báo (US-27)
+
+*Mã nguồn:* MyNotificationsPage.jsx · MeNotificationController · ResidentNotificationService — RESIDENT
+
+![Sơ đồ hoạt động 9.31 – Cư dân xem thông báo (US-27)](UML/05_Activity/png/9.31.png)
+
+*Hình 9.31 – Cư dân xem thông báo (US-27). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.31*
+
+### 9.32 Cư dân gửi góp ý / phản ánh (US-33)
+
+*Mã nguồn:* FeedbackPage.jsx · MeFeedbackController · FeedbackService.create() · CurrentHouseholdResolver — RESIDENT
+
+Service có hỗ trợ người gửi là BQT/ACCOUNTANT nhưng SecurityConfig chỉ mở /me/feedbacks cho RESIDENT, nên hiện chỉ cư dân gửi được.
+
+![Sơ đồ hoạt động 9.32 – Cư dân gửi góp ý / phản ánh (US-33)](UML/05_Activity/png/9.32.png)
+
+*Hình 9.32 – Cư dân gửi góp ý / phản ánh (US-33). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.32*
+
+### 9.33 Ban quản trị xử lý góp ý
+
+*Mã nguồn:* FeedbackDetailPage.jsx · FeedbackController · FeedbackService.respond() / updateStatus() — chỉ BQT
+
+![Sơ đồ hoạt động 9.33 – Ban quản trị xử lý góp ý](UML/05_Activity/png/9.33.png)
+
+*Hình 9.33 – Ban quản trị xử lý góp ý. Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.33*
+
+### 9.34 Tổng quan và báo cáo thu phí (US-34, US-35)
+
+*Mã nguồn:* FeeDashboardPage.jsx · FeeReportPage.jsx · DashboardController · FeeReportController · FeeStatisticsService · FeeReportService
+
+![Sơ đồ hoạt động 9.34 – Tổng quan và báo cáo thu phí (US-34, US-35)](UML/05_Activity/png/9.34.png)
+
+*Hình 9.34 – Tổng quan và báo cáo thu phí (US-34, US-35). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.34*
+
+### 9.35 Cơ quan chức năng tra cứu xác thực cư trú (US-07)
+
+*Mã nguồn:* AuthorityLookupPage.jsx · AuthorityHouseholdPage.jsx · AuthorityResidentPage.jsx · AuthorityController · AuthorityService · ReportAccessLogService — AUTHORITY
+
+Mỗi lượt tra cứu hoặc xem chi tiết thành công đều ghi một dòng report_access_log (US-07 AC4) trước khi trả dữ liệu, kể cả khi tra cứu không có kết quả; ghi nhật ký lỗi thì yêu cầu thất bại.
+
+![Sơ đồ hoạt động 9.35 – Cơ quan chức năng tra cứu xác thực cư trú (US-07)](UML/05_Activity/png/9.35.png)
+
+*Hình 9.35 – Cơ quan chức năng tra cứu xác thực cư trú (US-07). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.35*
+
+### 9.36 Báo cáo cư trú, biến động và phòng cháy chữa cháy (US-37)
+
+*Mã nguồn:* ResidenceReportPage.jsx · AuthorityReportController · AuthorityReportService · ReportAccessLogService — AUTHORITY, BQT
+
+![Sơ đồ hoạt động 9.36 – Báo cáo cư trú, biến động và phòng cháy chữa cháy (US-37)](UML/05_Activity/png/9.36.png)
+
+*Hình 9.36 – Báo cáo cư trú, biến động và phòng cháy chữa cháy (US-37). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.36*
+
+### 9.37 Tự động lập kỳ thu và danh sách phải thu hằng tháng
+
+*Mã nguồn:* MonthlyAutoBillingScheduler (cron 0 0 0 1 * *, Asia/Ho_Chi_Minh) · MonthlyAutoBillingService · ParkingBillingService.generateLenient() · NotificationService.sendFeeNotices()
+
+Phí gửi xe (US-28) được lập ngay sau khi lập khoản phải thu và trước khi gửi thông báo thu phí, cùng transaction với việc lập kỳ thu, nên số tiền trong thông báo đã gồm phí gửi xe (bản sửa sau commit b638120). Bước này chỉ chạy khi lượt chạy này vừa lập được khoản phải thu; lỗi nghiệp vụ của một hộ chỉ ghi log và đếm vào failedCount.
+
+![Sơ đồ hoạt động 9.37 – Tự động lập kỳ thu và danh sách phải thu hằng tháng](UML/05_Activity/png/9.37.png)
+
+*Hình 9.37 – Tự động lập kỳ thu và danh sách phải thu hằng tháng. Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.37*
+
+### 9.38 Yêu cầu sửa chữa (US-31, US-32)
+
+*Mã nguồn:* RepairRequestsPage.jsx · RepairRequestDetailPage.jsx · ServiceBits.jsx (RepairForm, RepairAttachment) · MeRepairRequestController · RepairRequestController · RepairRequestService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT gửi và theo dõi; BQT, ACCOUNTANT xử lý
+
+Hộ và người gửi lấy từ tài khoản đăng nhập. Nội dung yêu cầu chỉ ghi một lần lúc tạo; mỗi lần đổi trạng thái thêm một dòng vào repair_request_history. DONE và REJECTED là trạng thái kết thúc. Ảnh sự cố được tải lên trước (bảng repair_attachment), tối đa 5 ảnh cho một yêu cầu; mọi tài khoản cư dân cùng hộ xem được yêu cầu và ảnh của hộ.
+
+![Sơ đồ hoạt động 9.38 – Yêu cầu sửa chữa (US-31, US-32)](UML/05_Activity/png/9.38.png)
+
+*Hình 9.38 – Yêu cầu sửa chữa (US-31, US-32). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.38*
+
+### 9.39 Đăng ký gửi xe (US-30, US-28)
+
+*Mã nguồn:* VehiclesPage.jsx · ServiceBits.jsx (VehicleForm, VehicleReviewModal) · UtilityChargesPage.jsx · MeVehicleController · VehicleController · VehicleService · UtilityChargeController · ParkingBillingService · CurrentHouseholdResolver · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt, đổi chỗ để xe, lập phí gửi xe
+
+Mức phí tháng của từng loại xe đọc từ utility_rate (PARKING_MOTORBIKE, PARKING_CAR, PARKING_BICYCLE đang bật, đã cộng VAT); tổng phí tháng của hộ chỉ tính xe ACTIVE. Cư dân tự hủy thì không gửi thông báo và không ghi đè người duyệt. Phí gửi xe của kỳ được lập từ các xe ACTIVE (US-28) khi BQT / Kế toán bấm “Lấy từ đăng ký gửi xe” ở /thu-ho; tác vụ đầu tháng (9.37) cũng chạy bước này.
+
+![Sơ đồ hoạt động 9.39 – Đăng ký gửi xe (US-30, US-28)](UML/05_Activity/png/9.39.png)
+
+*Hình 9.39 – Đăng ký gửi xe (US-30, US-28). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.39*
+
 ---
 
 ## 10. SEQUENCE DIAGRAM
 
-Phần này mô tả thứ tự trao đổi thông điệp (Sequence Diagrams) giữa Người dùng, Tầng Giao diện (React components/Context), Tầng Điều khiển (REST Controllers), Tầng Nghiệp vụ (Services), Tầng Bảo mật (Spring Security / JWT / PasswordEncoder) và Tầng Cơ sở dữ liệu (Spring Data JPA / PostgreSQL) cho 19 luồng nghiệp vụ trọng yếu của hệ thống BlueMoon (Sprint 1).
+Chương này gồm **40 sơ đồ tuần tự** (10.1 – 10.40) mô tả tương tác giữa trình duyệt, các lớp backend và CSDL. Nguồn gốc của toàn bộ sơ đồ là tệp [UML/06_Sequence/SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md); ảnh PNG nằm trong [UML/06_Sequence/png/](UML/06_Sequence/png/).
+
+* Các sơ đồ 10.1 – 10.19 được nhúng dạng Mermaid; các sơ đồ 10.20 – 10.40 được trình bày bằng mô tả và ảnh PNG.
+* Sơ đồ 10.2 là luồng xác thực JWT dùng chung; các sơ đồ khác không vẽ lại bước này.
+* Số thứ tự 10.1 – 10.37 tương ứng với sơ đồ hoạt động 9.1 – 9.37 (10.10 ứng với 9.10a và 9.10b); 10.38 ứng với phần tổng quan của 9.34; 10.39 và 10.40 ứng với 9.38 và 9.39.
+
+### Danh mục sơ đồ tuần tự
+
+| Mã | Luồng | Trong tài liệu này | Ảnh PNG |
+| --- | --- | --- | --- |
+| [10.1](#101-đăng-nhập-và-khởi-tạo-phiên) | Đăng nhập và khởi tạo phiên | Sơ đồ Mermaid | [10.1.png](UML/06_Sequence/png/10.1.png) |
+| [10.2](#102-xác-thực-jwt-và-phân-quyền-cho-mỗi-request) | Xác thực JWT và phân quyền cho mỗi request | Sơ đồ Mermaid | [10.2.png](UML/06_Sequence/png/10.2.png) |
+| [10.3](#103-tạo-tài-khoản-người-dùng) | Tạo tài khoản người dùng | Sơ đồ Mermaid | [10.3.png](UML/06_Sequence/png/10.3.png) |
+| [10.4](#104-quản-trị-tài-khoản-đổi-vai-trò-khóa--mở-khóa-đặt-lại-mật-khẩu) | Quản trị tài khoản: đổi vai trò, khóa / mở khóa, đặt lại mật khẩu | Sơ đồ Mermaid | [10.4.png](UML/06_Sequence/png/10.4.png) |
+| [10.5](#105-đổi-mật-khẩu) | Đổi mật khẩu | Sơ đồ Mermaid | [10.5.png](UML/06_Sequence/png/10.5.png) |
+| [10.6](#106-tạo-hộ-gia-đình-kèm-chủ-hộ) | Tạo hộ gia đình kèm chủ hộ | Sơ đồ Mermaid | [10.6.png](UML/06_Sequence/png/10.6.png) |
+| [10.7](#107-đổi-chủ-hộ) | Đổi chủ hộ | Sơ đồ Mermaid | [10.7.png](UML/06_Sequence/png/10.7.png) |
+| [10.8](#108-thêm-nhân-khẩu-vào-hộ) | Thêm nhân khẩu vào hộ | Sơ đồ Mermaid | [10.8.png](UML/06_Sequence/png/10.8.png) |
+| [10.9](#109-xóa-nhân-khẩu-xóa-mềm) | Xóa nhân khẩu (xóa mềm) | Sơ đồ Mermaid | [10.9.png](UML/06_Sequence/png/10.9.png) |
+| [10.10](#1010-ghi-nhận-biến-động-nhân-khẩu) | Ghi nhận biến động nhân khẩu | Sơ đồ Mermaid | [10.10.png](UML/06_Sequence/png/10.10.png) |
+| [10.11](#1011-tìm-kiếm-nhanh-hộ-gia-đình-và-nhân-khẩu) | Tìm kiếm nhanh hộ gia đình và nhân khẩu | Sơ đồ Mermaid | [10.11.png](UML/06_Sequence/png/10.11.png) |
+| [10.12](#1012-cư-dân-gửi-đề-nghị-cập-nhật-hồ-sơ-tạm-vắng-tạm-trú) | Cư dân gửi đề nghị (cập nhật hồ sơ, tạm vắng, tạm trú) | Sơ đồ Mermaid | [10.12.png](UML/06_Sequence/png/10.12.png) |
+| [10.13](#1013-ban-quản-trị-duyệt-đề-nghị) | Ban quản trị duyệt đề nghị | Sơ đồ Mermaid | [10.13.png](UML/06_Sequence/png/10.13.png) |
+| [10.14](#1014-từ-chối-đề-nghị-bqt-và-hủy-đề-nghị-cư-dân) | Từ chối đề nghị (BQT) và hủy đề nghị (cư dân) | Sơ đồ Mermaid | [10.14.png](UML/06_Sequence/png/10.14.png) |
+| [10.15](#1015-tạo-và-cập-nhật-khoản-thu) | Tạo và cập nhật khoản thu | Sơ đồ Mermaid | [10.15.png](UML/06_Sequence/png/10.15.png) |
+| [10.16](#1016-tính-thử-phí-cho-một-hộ) | Tính thử phí cho một hộ | Sơ đồ Mermaid | [10.16.png](UML/06_Sequence/png/10.16.png) |
+| [10.17](#1017-quản-lý-kỳ-thu-tạo-sửa-xóa) | Quản lý kỳ thu: tạo, sửa, xóa | Sơ đồ Mermaid | [10.17.png](UML/06_Sequence/png/10.17.png) |
+| [10.18](#1018-lập-danh-sách-khoản-phải-thu-cho-kỳ-thu) | Lập danh sách khoản phải thu cho kỳ thu | Sơ đồ Mermaid | [10.18.png](UML/06_Sequence/png/10.18.png) |
+| [10.19](#1019-đóng-sổ-và-mở-lại-kỳ-thu) | Đóng sổ và mở lại kỳ thu | Sơ đồ Mermaid | [10.19.png](UML/06_Sequence/png/10.19.png) |
+| [10.20](#1020-quản-lý-danh-mục-căn-hộ-us-38) | Quản lý danh mục căn hộ (US-38) | Mô tả + ảnh | [10.20.png](UML/06_Sequence/png/10.20.png) |
+| [10.21](#1021-thu-tiền-mặt-và-lập-phiếu-thu-us-15) | Thu tiền mặt và lập phiếu thu (US-15) | Mô tả + ảnh | [10.21.png](UML/06_Sequence/png/10.21.png) |
+| [10.22](#1022-theo-dõi-công-nợ-theo-kỳ-thu-us-16) | Theo dõi công nợ theo kỳ thu (US-16) | Mô tả + ảnh | [10.22.png](UML/06_Sequence/png/10.22.png) |
+| [10.23](#1023-cư-dân-xem-công-nợ-và-lịch-sử-thanh-toán-us-17) | Cư dân xem công nợ và lịch sử thanh toán (US-17) | Mô tả + ảnh | [10.23.png](UML/06_Sequence/png/10.23.png) |
+| [10.24](#1024-xem-thông-tin-chuyển-khoản--qr-us-21) | Xem thông tin chuyển khoản / QR (US-21) | Mô tả + ảnh | [10.24.png](UML/06_Sequence/png/10.24.png) |
+| [10.25](#1025-ghi-nhận-đóng-góp-cho-đợt-vận-động-us-18) | Ghi nhận đóng góp cho đợt vận động (US-18) | Mô tả + ảnh | [10.25.png](UML/06_Sequence/png/10.25.png) |
+| [10.26](#1026-lập-biên-bản-bàn-giao-tiền-đóng-góp-us-36) | Lập biên bản bàn giao tiền đóng góp (US-36) | Mô tả + ảnh | [10.26.png](UML/06_Sequence/png/10.26.png) |
+| [10.27](#1027-nhập-khoản-thu-hộ-bằng-file-excel-us-29) | Nhập khoản thu hộ bằng file Excel (US-29) | Mô tả + ảnh | [10.27.png](UML/06_Sequence/png/10.27.png) |
+| [10.28](#1028-gửi-thông-báo-thu-phí-us-24) | Gửi thông báo thu phí (US-24) | Mô tả + ảnh | [10.28.png](UML/06_Sequence/png/10.28.png) |
+| [10.29](#1029-nhắc-nợ-và-gửi-lại-us-25) | Nhắc nợ và gửi lại (US-25) | Mô tả + ảnh | [10.29.png](UML/06_Sequence/png/10.29.png) |
+| [10.30](#1030-gửi-thông-báo-chung-us-26) | Gửi thông báo chung (US-26) | Mô tả + ảnh | [10.30.png](UML/06_Sequence/png/10.30.png) |
+| [10.31](#1031-cư-dân-xem-và-đánh-dấu-đã-đọc-thông-báo-us-27) | Cư dân xem và đánh dấu đã đọc thông báo (US-27) | Mô tả + ảnh | [10.31.png](UML/06_Sequence/png/10.31.png) |
+| [10.32](#1032-cư-dân-gửi-góp-ý-us-33) | Cư dân gửi góp ý (US-33) | Mô tả + ảnh | [10.32.png](UML/06_Sequence/png/10.32.png) |
+| [10.33](#1033-ban-quản-trị-phản-hồi-và-đổi-trạng-thái-góp-ý) | Ban quản trị phản hồi và đổi trạng thái góp ý | Mô tả + ảnh | [10.33.png](UML/06_Sequence/png/10.33.png) |
+| [10.34](#1034-xuất-báo-cáo-thu-phí-us-35) | Xuất báo cáo thu phí (US-35) | Mô tả + ảnh | [10.34.png](UML/06_Sequence/png/10.34.png) |
+| [10.35](#1035-cơ-quan-chức-năng-tra-cứu-xác-thực-cư-trú-us-07) | Cơ quan chức năng tra cứu xác thực cư trú (US-07) | Mô tả + ảnh | [10.35.png](UML/06_Sequence/png/10.35.png) |
+| [10.36](#1036-báo-cáo-cư-trú-biến-động-pccc-us-37) | Báo cáo cư trú, biến động, PCCC (US-37) | Mô tả + ảnh | [10.36.png](UML/06_Sequence/png/10.36.png) |
+| [10.37](#1037-tự-động-lập-kỳ-thu-hằng-tháng) | Tự động lập kỳ thu hằng tháng | Mô tả + ảnh | [10.37.png](UML/06_Sequence/png/10.37.png) |
+| [10.38](#1038-tổng-quan-thu-phí-us-34) | Tổng quan thu phí (US-34) | Mô tả + ảnh | [10.38.png](UML/06_Sequence/png/10.38.png) |
+| [10.39](#1039-yêu-cầu-sửa-chữa-us-31-us-32) | Yêu cầu sửa chữa (US-31, US-32) | Mô tả + ảnh | [10.39.png](UML/06_Sequence/png/10.39.png) |
+| [10.40](#1040-đăng-ký-gửi-xe-us-30-us-28) | Đăng ký gửi xe (US-30, US-28) | Mô tả + ảnh | [10.40.png](UML/06_Sequence/png/10.40.png) |
 
 ### 10.1 Đăng nhập và khởi tạo phiên
 
 *Mã nguồn:* LoginPage.jsx · AuthContext.login() · AuthController.login() · AuthService.login() · JwtService.generateToken() · MeController.getMe() · UserService.getMe()
 
-POST /auth/login là endpoint duy nhất permitAll. Sau khi nhận token, FE gọi thêm GET /me để lấy hồ sơ đầy đủ (kèm householdId) trước khi coi là đăng nhập thành công.
+POST /auth/login là endpoint nghiệp vụ duy nhất permitAll (ngoài GET /health và các request OPTIONS). Sau khi nhận token, FE gọi thêm GET /me để lấy hồ sơ đầy đủ (kèm householdId) trước khi coi là đăng nhập thành công.
 
 ```mermaid
 sequenceDiagram
@@ -1912,8 +3190,11 @@ sequenceDiagram
     AC->>AC: Kiểm tra id, roles, active rồi lưu bluemoon_user, setUser, setToken
     AC-->>-LP: user
     LP->>LP: navigate(homeForRoles(user.roles))
-    LP-->>U: Trang chủ theo vai trò
+    Note over LP: Có vai trò BQT / ACCOUNTANT / RESIDENT / AUTHORITY → "/" (HomePage hiển thị dashboard theo vai trò), còn lại → "/ho-so"
+    LP-->>U: Dashboard theo vai trò
 ```
+
+*Hình 10.1 – Đăng nhập và khởi tạo phiên. Ảnh PNG: [10.1.png](UML/06_Sequence/png/10.1.png)*
 
 ### 10.2 Xác thực JWT và phân quyền cho mỗi request
 
@@ -1987,6 +3268,8 @@ sequenceDiagram
     end
     deactivate H
 ```
+
+*Hình 10.2 – Xác thực JWT và phân quyền cho mỗi request. Ảnh PNG: [10.2.png](UML/06_Sequence/png/10.2.png)*
 
 ### 10.3 Tạo tài khoản người dùng
 
@@ -2072,6 +3355,8 @@ sequenceDiagram
     C-->>-FE: 201 ApiResponse (Tạo tài khoản thành công)
     FE-->>U: Đóng form, tải lại danh sách tài khoản
 ```
+
+*Hình 10.3 – Tạo tài khoản người dùng. Ảnh PNG: [10.3.png](UML/06_Sequence/png/10.3.png)*
 
 ### 10.4 Quản trị tài khoản: đổi vai trò, khóa / mở khóa, đặt lại mật khẩu
 
@@ -2164,6 +3449,8 @@ sequenceDiagram
     FE-->>U: Tải lại danh sách, thông báo kết quả
 ```
 
+*Hình 10.4 – Quản trị tài khoản: đổi vai trò, khóa / mở khóa, đặt lại mật khẩu. Ảnh PNG: [10.4.png](UML/06_Sequence/png/10.4.png)*
+
 ### 10.5 Đổi mật khẩu
 
 *Mã nguồn:* ProfilePage.jsx · MeController.changePassword() · MeService.changePassword()
@@ -2224,6 +3511,8 @@ sequenceDiagram
     Note over AC,UR: Token cũ có iat trước passwordChangedAt nên không còn dùng được
 ```
 
+*Hình 10.5 – Đổi mật khẩu. Ảnh PNG: [10.5.png](UML/06_Sequence/png/10.5.png)*
+
 ### 10.6 Tạo hộ gia đình kèm chủ hộ
 
 *Mã nguồn:* HouseholdForm.jsx · HouseholdController.createHousehold() · HouseholdService.createHousehold() — chỉ vai trò BQT
@@ -2241,25 +3530,32 @@ sequenceDiagram
         participant GEH as Global<br/>ExceptionHandler
     end
     box rgb(241,245,249) Spring Data JPA / PostgreSQL
+        participant AR as ApartmentRepository
         participant HR as HouseholdRepository
         participant RR as ResidentRepository
         participant MR as ResidentMovement<br/>Repository
     end
 
-    U->>FE: Nhập thông tin hộ và chủ hộ, bấm Lưu
+    Note over FE: Tải danh mục căn hộ để chọn: GET /apartments<br/>(ApartmentController, xem SD 10.20)
+    U->>FE: Nhập mã hộ, chọn căn hộ, nhập thông tin chủ hộ, bấm Lưu
     FE->>FE: validateHousehold(form, creating = true)
     FE->>+C: POST /households
     Note over FE,C: Bearer JWT, hasRole(BQT) — xem SD-02. @Valid CreateHouseholdRequest, sai thì 400
     C->>+S: createHousehold(request, currentUser)
-    S->>S: Chuẩn hóa: trim + IN HOA householdCode, apartmentNo
+    S->>S: Chuẩn hóa: trim + IN HOA householdCode
     break Ngày sinh chủ hộ trước 01/01/1900
         S--xGEH: throw IllegalArgumentException
         GEH-->>FE: 400 VALIDATION_ERROR
     end
-    S->>HR: existsByHouseholdCodeAndDeletedAtIsNull(code)
+    S->>AR: findById(apartmentId)
+    break Không có căn hộ
+        S--xGEH: throw ResourceNotFoundException
+        GEH-->>FE: 404 NOT_FOUND (Không tìm thấy căn hộ)
+    end
+    S->>HR: existsByHouseholdCode(code)
     HR-->>S: boolean
-    S->>HR: existsByApartmentNoAndDeletedAtIsNull(apartmentNo)
-    HR-->>S: boolean
+    S->>HR: existsByApartment_Id(apartmentId)
+    HR-->>S: boolean (trùng → "Căn hộ này đã có hộ gia đình sinh sống")
     opt Chủ hộ có CCCD/CMND
         S->>RR: existsByIdentityNumberAndDeletedAtIsNull(identityNumber)
         RR-->>S: boolean
@@ -2282,6 +3578,8 @@ sequenceDiagram
     C-->>-FE: 201 ApiResponse (Tạo hộ gia đình thành công)
     FE-->>U: Chuyển tới /ho-gia-dinh/{id}
 ```
+
+*Hình 10.6 – Tạo hộ gia đình kèm chủ hộ. Ảnh PNG: [10.6.png](UML/06_Sequence/png/10.6.png)*
 
 ### 10.7 Đổi chủ hộ
 
@@ -2336,6 +3634,8 @@ sequenceDiagram
     C-->>FE: Chi tiết hộ và danh sách nhân khẩu
     FE-->>U: Đã đổi chủ hộ thành công
 ```
+
+*Hình 10.7 – Đổi chủ hộ. Ảnh PNG: [10.7.png](UML/06_Sequence/png/10.7.png)*
 
 ### 10.8 Thêm nhân khẩu vào hộ
 
@@ -2401,6 +3701,8 @@ sequenceDiagram
     FE-->>U: Đóng form, tải lại danh sách nhân khẩu
 ```
 
+*Hình 10.8 – Thêm nhân khẩu vào hộ. Ảnh PNG: [10.8.png](UML/06_Sequence/png/10.8.png)*
+
 ### 10.9 Xóa nhân khẩu (xóa mềm)
 
 *Mã nguồn:* ResidentDetailPage.jsx · ResidentController.deleteResident() · ResidentService.deleteResident() — chỉ vai trò BQT
@@ -2455,6 +3757,8 @@ sequenceDiagram
     C-->>-FE: 204 No Content
     FE-->>U: Chuyển về /ho-gia-dinh/{householdId}
 ```
+
+*Hình 10.9 – Xóa nhân khẩu (xóa mềm). Ảnh PNG: [10.9.png](UML/06_Sequence/png/10.9.png)*
 
 ### 10.10 Ghi nhận biến động nhân khẩu
 
@@ -2569,6 +3873,8 @@ sequenceDiagram
     FE-->>U: Cập nhật trạng thái nhân khẩu và lịch sử biến động
 ```
 
+*Hình 10.10 – Ghi nhận biến động nhân khẩu. Ảnh PNG: [10.10.png](UML/06_Sequence/png/10.10.png)*
+
 ### 10.11 Tìm kiếm nhanh hộ gia đình và nhân khẩu
 
 *Mã nguồn:* SearchPage.jsx · SearchController.search() · SearchService.search() — vai trò BQT, ACCOUNTANT
@@ -2619,6 +3925,8 @@ sequenceDiagram
     C-->>-FE: 200 ApiResponse(data = SearchResponse)
     FE-->>U: Hiển thị hai nhóm kết quả hoặc thông báo không tìm thấy
 ```
+
+*Hình 10.11 – Tìm kiếm nhanh hộ gia đình và nhân khẩu. Ảnh PNG: [10.11.png](UML/06_Sequence/png/10.11.png)*
 
 ### 10.12 Cư dân gửi đề nghị (cập nhật hồ sơ, tạm vắng, tạm trú)
 
@@ -2741,6 +4049,8 @@ sequenceDiagram
     FE-->>U: Chuyển tới /de-nghi/{id}
 ```
 
+*Hình 10.12 – Cư dân gửi đề nghị (cập nhật hồ sơ, tạm vắng, tạm trú). Ảnh PNG: [10.12.png](UML/06_Sequence/png/10.12.png)*
+
 ### 10.13 Ban quản trị duyệt đề nghị
 
 *Mã nguồn:* ResidentRequestDetailPage.jsx · ResidentRequestController.approveRequest() · ResidentRequestService.approve() · ResidentService.recordMovement() / createResident() — chỉ vai trò BQT
@@ -2833,6 +4143,8 @@ sequenceDiagram
     FE-->>U: Hiển thị trạng thái Đã duyệt
 ```
 
+*Hình 10.13 – Ban quản trị duyệt đề nghị. Ảnh PNG: [10.13.png](UML/06_Sequence/png/10.13.png)*
+
 ### 10.14 Từ chối đề nghị (BQT) và hủy đề nghị (cư dân)
 
 *Mã nguồn:* ResidentRequestDetailPage.jsx · ResidentRequestController.rejectRequest() / cancelMyRequest() · ResidentRequestService.reject() / cancel()
@@ -2896,6 +4208,8 @@ sequenceDiagram
         C-->>FE: Trạng thái do bên kia vừa quyết định
     end
 ```
+
+*Hình 10.14 – Từ chối đề nghị (BQT) và hủy đề nghị (cư dân). Ảnh PNG: [10.14.png](UML/06_Sequence/png/10.14.png)*
 
 ### 10.15 Tạo và cập nhật khoản thu
 
@@ -2974,6 +4288,8 @@ sequenceDiagram
     FE-->>U: Đóng form, tải lại danh mục khoản thu
 ```
 
+*Hình 10.15 – Tạo và cập nhật khoản thu. Ảnh PNG: [10.15.png](UML/06_Sequence/png/10.15.png)*
+
 ### 10.16 Tính thử phí cho một hộ
 
 *Mã nguồn:* FeePreview.jsx · FeeCalculationController.preview() · FeeCalculationService.preview() — vai trò ACCOUNTANT, BQT
@@ -3037,6 +4353,8 @@ sequenceDiagram
     Note over S,FR: Transaction readOnly, không ghi dữ liệu
     FE-->>U: Hiển thị công thức và số tiền
 ```
+
+*Hình 10.16 – Tính thử phí cho một hộ. Ảnh PNG: [10.16.png](UML/06_Sequence/png/10.16.png)*
 
 ### 10.17 Quản lý kỳ thu: tạo, sửa, xóa
 
@@ -3139,6 +4457,8 @@ sequenceDiagram
     end
 ```
 
+*Hình 10.17 – Quản lý kỳ thu: tạo, sửa, xóa. Ảnh PNG: [10.17.png](UML/06_Sequence/png/10.17.png)*
+
 ### 10.18 Lập danh sách khoản phải thu cho kỳ thu
 
 *Mã nguồn:* PeriodDetailPage.jsx perform() · BillingGenerationController.generate() · BillingGenerationService.generate() · ReceivableRepository — vai trò ACCOUNTANT, BQT
@@ -3225,6 +4545,8 @@ sequenceDiagram
     end
 ```
 
+*Hình 10.18 – Lập danh sách khoản phải thu cho kỳ thu. Ảnh PNG: [10.18.png](UML/06_Sequence/png/10.18.png)*
+
 ### 10.19 Đóng sổ và mở lại kỳ thu
 
 *Mã nguồn:* PeriodDetailPage.jsx · BillingPeriodController.updateStatus() · BillingPeriodService.updateStatus() — chỉ vai trò BQT
@@ -3274,6 +4596,175 @@ sequenceDiagram
     FE-->>U: Hiển thị trạng thái mới của kỳ thu
 ```
 
+*Hình 10.19 – Đóng sổ và mở lại kỳ thu. Ảnh PNG: [10.19.png](UML/06_Sequence/png/10.19.png)*
+
+### 10.20 Quản lý danh mục căn hộ (US-38)
+
+*Mã nguồn:* ApartmentsPage.jsx · ApartmentController · ApartmentService — BQT
+
+![Sơ đồ tuần tự 10.20 – Quản lý danh mục căn hộ (US-38)](UML/06_Sequence/png/10.20.png)
+
+*Hình 10.20 – Quản lý danh mục căn hộ (US-38). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.20*
+
+### 10.21 Thu tiền mặt và lập phiếu thu (US-15)
+
+*Mã nguồn:* CashPaymentPage.jsx · PaymentController.payCash() · PaymentService.payCash() — ACCOUNTANT, BQT
+
+![Sơ đồ tuần tự 10.21 – Thu tiền mặt và lập phiếu thu (US-15)](UML/06_Sequence/png/10.21.png)
+
+*Hình 10.21 – Thu tiền mặt và lập phiếu thu (US-15). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.21*
+
+### 10.22 Theo dõi công nợ theo kỳ thu (US-16)
+
+*Mã nguồn:* DebtTrackingPage.jsx · DebtTrackingController · DebtTrackingService — ACCOUNTANT, BQT
+
+![Sơ đồ tuần tự 10.22 – Theo dõi công nợ theo kỳ thu (US-16)](UML/06_Sequence/png/10.22.png)
+
+*Hình 10.22 – Theo dõi công nợ theo kỳ thu (US-16). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.22*
+
+### 10.23 Cư dân xem công nợ và lịch sử thanh toán (US-17)
+
+*Mã nguồn:* MyFinancePage.jsx · MeController · MeFinanceService (resolveLinkedHousehold) — RESIDENT
+
+![Sơ đồ tuần tự 10.23 – Cư dân xem công nợ và lịch sử thanh toán (US-17)](UML/06_Sequence/png/10.23.png)
+
+*Hình 10.23 – Cư dân xem công nợ và lịch sử thanh toán (US-17). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.23*
+
+### 10.24 Xem thông tin chuyển khoản / QR (US-21)
+
+*Mã nguồn:* PaymentInfoPage.jsx · MePaymentController · PaymentInfoService · HouseholdDueService — RESIDENT
+
+![Sơ đồ tuần tự 10.24 – Xem thông tin chuyển khoản / QR (US-21)](UML/06_Sequence/png/10.24.png)
+
+*Hình 10.24 – Xem thông tin chuyển khoản / QR (US-21). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.24*
+
+### 10.25 Ghi nhận đóng góp cho đợt vận động (US-18)
+
+*Mã nguồn:* DonationForm.jsx · DonationCampaignController.recordDonation() · DonationCampaignService — BQT, ACCOUNTANT
+
+![Sơ đồ tuần tự 10.25 – Ghi nhận đóng góp cho đợt vận động (US-18)](UML/06_Sequence/png/10.25.png)
+
+*Hình 10.25 – Ghi nhận đóng góp cho đợt vận động (US-18). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.25*
+
+### 10.26 Lập biên bản bàn giao tiền đóng góp (US-36)
+
+*Mã nguồn:* DonationStatisticsPage.jsx · DonationStatisticsController.createHandover() · DonationHandoverController.export() · DonationHandoverService · ExportService (POI / OpenPDF)
+
+![Sơ đồ tuần tự 10.26 – Lập biên bản bàn giao tiền đóng góp (US-36)](UML/06_Sequence/png/10.26.png)
+
+*Hình 10.26 – Lập biên bản bàn giao tiền đóng góp (US-36). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.26*
+
+### 10.27 Nhập khoản thu hộ bằng file Excel (US-29)
+
+*Mã nguồn:* UtilityChargesPage.jsx · UtilityChargeController.importFile() · UtilityImportService · UtilityChargeService
+
+![Sơ đồ tuần tự 10.27 – Nhập khoản thu hộ bằng file Excel (US-29)](UML/06_Sequence/png/10.27.png)
+
+*Hình 10.27 – Nhập khoản thu hộ bằng file Excel (US-29). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.27*
+
+### 10.28 Gửi thông báo thu phí (US-24)
+
+*Mã nguồn:* PeriodNotifications.jsx · BillingNotificationController · NotificationService · NotificationChannel (InAppNotificationChannel)
+
+![Sơ đồ tuần tự 10.28 – Gửi thông báo thu phí (US-24)](UML/06_Sequence/png/10.28.png)
+
+*Hình 10.28 – Gửi thông báo thu phí (US-24). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.28*
+
+### 10.29 Nhắc nợ và gửi lại (US-25)
+
+*Mã nguồn:* PeriodNotifications.jsx · NotificationBatchDetailPage.jsx · BillingNotificationController.sendDebtReminders() · NotificationController.retry() · NotificationService
+
+![Sơ đồ tuần tự 10.29 – Nhắc nợ và gửi lại (US-25)](UML/06_Sequence/png/10.29.png)
+
+*Hình 10.29 – Nhắc nợ và gửi lại (US-25). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.29*
+
+### 10.30 Gửi thông báo chung (US-26)
+
+*Mã nguồn:* BroadcastForm.jsx · NotificationController.broadcast() · NotificationService — BQT
+
+![Sơ đồ tuần tự 10.30 – Gửi thông báo chung (US-26)](UML/06_Sequence/png/10.30.png)
+
+*Hình 10.30 – Gửi thông báo chung (US-26). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.30*
+
+### 10.31 Cư dân xem và đánh dấu đã đọc thông báo (US-27)
+
+*Mã nguồn:* MyNotificationsPage.jsx · MeNotificationController · ResidentNotificationService — RESIDENT
+
+![Sơ đồ tuần tự 10.31 – Cư dân xem và đánh dấu đã đọc thông báo (US-27)](UML/06_Sequence/png/10.31.png)
+
+*Hình 10.31 – Cư dân xem và đánh dấu đã đọc thông báo (US-27). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.31*
+
+### 10.32 Cư dân gửi góp ý (US-33)
+
+*Mã nguồn:* FeedbackPage.jsx · MeFeedbackController · FeedbackService — RESIDENT
+
+![Sơ đồ tuần tự 10.32 – Cư dân gửi góp ý (US-33)](UML/06_Sequence/png/10.32.png)
+
+*Hình 10.32 – Cư dân gửi góp ý (US-33). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.32*
+
+### 10.33 Ban quản trị phản hồi và đổi trạng thái góp ý
+
+*Mã nguồn:* FeedbackDetailPage.jsx · FeedbackController · FeedbackService · NotificationService.notifyHousehold()
+
+![Sơ đồ tuần tự 10.33 – Ban quản trị phản hồi và đổi trạng thái góp ý](UML/06_Sequence/png/10.33.png)
+
+*Hình 10.33 – Ban quản trị phản hồi và đổi trạng thái góp ý. Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.33*
+
+### 10.34 Xuất báo cáo thu phí (US-35)
+
+*Mã nguồn:* FeeReportPage.jsx · ExportButtons.jsx · FeeReportController · FeeReportService · ReportAccessLogService
+
+![Sơ đồ tuần tự 10.34 – Xuất báo cáo thu phí (US-35)](UML/06_Sequence/png/10.34.png)
+
+*Hình 10.34 – Xuất báo cáo thu phí (US-35). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.34*
+
+### 10.35 Cơ quan chức năng tra cứu xác thực cư trú (US-07)
+
+*Mã nguồn:* AuthorityLookupPage.jsx · AuthorityController · AuthorityService · ReportAccessLogService — AUTHORITY
+
+![Sơ đồ tuần tự 10.35 – Cơ quan chức năng tra cứu xác thực cư trú (US-07)](UML/06_Sequence/png/10.35.png)
+
+*Hình 10.35 – Cơ quan chức năng tra cứu xác thực cư trú (US-07). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.35*
+
+### 10.36 Báo cáo cư trú, biến động, PCCC (US-37)
+
+*Mã nguồn:* ResidenceReportPage.jsx · AuthorityReportController · AuthorityReportService · ReportAccessLogService — AUTHORITY, BQT
+
+![Sơ đồ tuần tự 10.36 – Báo cáo cư trú, biến động, PCCC (US-37)](UML/06_Sequence/png/10.36.png)
+
+*Hình 10.36 – Báo cáo cư trú, biến động, PCCC (US-37). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.36*
+
+### 10.37 Tự động lập kỳ thu hằng tháng
+
+*Mã nguồn:* MonthlyAutoBillingScheduler.runMonthlyBilling() · MonthlyAutoBillingService · ReceivableRepository · NotificationService · ParkingBillingService
+
+![Sơ đồ tuần tự 10.37 – Tự động lập kỳ thu hằng tháng](UML/06_Sequence/png/10.37.png)
+
+*Hình 10.37 – Tự động lập kỳ thu hằng tháng. Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.37*
+
+### 10.38 Tổng quan thu phí (US-34)
+
+*Mã nguồn:* FeeDashboardPage.jsx · DashboardController · FeeStatisticsService — BQT, ACCOUNTANT
+
+![Sơ đồ tuần tự 10.38 – Tổng quan thu phí (US-34)](UML/06_Sequence/png/10.38.png)
+
+*Hình 10.38 – Tổng quan thu phí (US-34). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.38*
+
+### 10.39 Yêu cầu sửa chữa (US-31, US-32)
+
+*Mã nguồn:* RepairRequestsPage.jsx · RepairRequestDetailPage.jsx · MeRepairRequestController · RepairRequestController · RepairRequestService · NotificationService.notifyHousehold() — RESIDENT gửi và theo dõi; BQT, ACCOUNTANT xử lý
+
+![Sơ đồ tuần tự 10.39 – Yêu cầu sửa chữa (US-31, US-32)](UML/06_Sequence/png/10.39.png)
+
+*Hình 10.39 – Yêu cầu sửa chữa (US-31, US-32). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.39*
+
+### 10.40 Đăng ký gửi xe (US-30, US-28)
+
+*Mã nguồn:* VehiclesPage.jsx · UtilityChargesPage.jsx · MeVehicleController · VehicleController · VehicleService · UtilityChargeController · ParkingBillingService · NotificationService.notifyHousehold() — RESIDENT đăng ký và hủy; BQT, ACCOUNTANT duyệt, đổi chỗ để xe, lập phí gửi xe
+
+![Sơ đồ tuần tự 10.40 – Đăng ký gửi xe (US-30, US-28)](UML/06_Sequence/png/10.40.png)
+
+*Hình 10.40 – Đăng ký gửi xe (US-30, US-28). Mã nguồn sơ đồ (Mermaid): [SequenceDiagram_DayDu.md](UML/06_Sequence/SequenceDiagram_DayDu.md), mục 10.40*
 
 ---
 
@@ -3281,145 +4772,211 @@ sequenceDiagram
 
 ### 11.1 Tổng quan kiến trúc bảo mật
 
-Hệ thống BlueMoon được bảo mật toàn diện theo mô hình nhiều lớp (Defense in Depth), dựa trên nền tảng **Spring Security 6** và thư viện **JJWT 0.12.6**:
+Bảo mật của BlueMoon dựa trên Spring Security (phiên bản do Spring Boot 4.1.2 quản lý) và thư viện JJWT 0.12.6. Mã nguồn nằm trong `backend/src/main/java/com/example/bluemoon/security/` và `config/PasswordConfig.java`.
 
-* **Mã hóa một chiều mật khẩu:** Toàn bộ mật khẩu người dùng được băm bằng thuật toán **BCrypt** với hệ số chi phí (strength) là 10 thông qua `BCryptPasswordEncoder`. Hệ thống tuyệt đối không lưu trữ hoặc ghi log mật khẩu dưới dạng văn bản rõ (plain-text).
-* **Kiến trúc xác thực không trạng thái (Stateless Session):** Backend hoàn toàn không lưu trữ phiên (session) trong bộ nhớ server (`SessionCreationPolicy.STATELESS`). Trạng thái xác thực được duy trì thông qua **JSON Web Token (JWT)** được cấp phát sau khi đăng nhập thành công.
-* **Thời hạn token & Thu hồi:** Token có thời hạn hiệu lực mặc định là **8 giờ** (28.800 giây). Bộ lọc bảo mật `JwtAuthenticationFilter` kiểm tra chữ ký HMAC-SHA256, thời hạn sống, và truy vấn nhanh CSDL để kiểm tra trạng thái kích hoạt tài khoản (`active = true`) cũng như so khớp thời điểm cấp token với thời điểm đổi mật khẩu lần cuối (`passwordChangedAt`) để lập tức vô hiệu hóa token khi mật khẩu bị thay đổi.
-* **Phân quyền vai trò (Role-Based Access Control - RBAC):** Kiểm soát quyền truy cập chặt chẽ ở cấp độ endpoint URL trong `SecurityConfig` và kiểm soát phương thức bằng `@PreAuthorize("hasRole(...)")`.
-* **Cô lập dữ liệu cư dân (Data Isolation):** Cư dân (`RESIDENT`) chỉ được phép truy vấn và nộp yêu cầu cho đúng hộ gia đình của mình. Tầng Service luôn đối chiếu `residentId` và `householdId` lấy từ thông tin xác thực đáng tin cậy của token với tài nguyên được yêu cầu.
-
----
+* **Mật khẩu:** băm bằng `BCryptPasswordEncoder` với độ mạnh mặc định của Spring Security. CSDL chỉ lưu `password_hash`; không DTO phản hồi nào chứa trường này.
+* **Xác thực không trạng thái:** `SessionCreationPolicy.STATELESS`. Sau khi đăng nhập, client gửi JWT trong header `Authorization: Bearer <token>`.
+* **JWT (`JwtService`):** claim `sub` = tên đăng nhập, `userId`, `roles`, `iat`, `exp`. Khóa ký HMAC lấy từ `jwt.secret` (biến môi trường `JWT_SECRET`); thời hạn lấy từ `jwt.expiration-seconds` (`JWT_EXPIRATION_SECONDS`), mặc định 28.800 giây (8 giờ). Không có refresh token.
+* **Kiểm tra lại ở mỗi request (`JwtAuthenticationFilter`):** ngoài chữ ký và hạn dùng, bộ lọc đọc lại tài khoản từ CSDL và từ chối khi tài khoản không còn tồn tại, đã bị khóa, hoặc token được cấp trước lần đổi mật khẩu gần nhất (`iat < passwordChangedAt`). Vai trò được nạp lại từ CSDL chứ không lấy từ claim, nên việc đổi vai trò có hiệu lực ngay ở request kế tiếp.
+* **Phân quyền theo vai trò:** toàn bộ quy tắc nằm trong `SecurityConfig` theo mẫu URL và phương thức HTTP. Mã nguồn **không dùng** `@PreAuthorize`.
+* **Cô lập dữ liệu cư dân:** các endpoint `/me/**` không nhận mã hộ từ client. `CurrentHouseholdResolver` xác định hộ từ tài khoản đang đăng nhập (`app_user.resident_id` → nhân khẩu → hộ); tài khoản chưa gắn nhân khẩu hoặc nhân khẩu đã rời hộ bị từ chối.
+* **Đăng xuất:** `POST /auth/logout` yêu cầu đã đăng nhập và trả 204; backend không lưu danh sách token thu hồi, frontend xóa token khỏi `sessionStorage`.
 
 ### 11.2 Sơ đồ luồng xác thực và phân quyền JWT
-
-Mỗi yêu cầu từ trình duyệt được chặn và thẩm định qua `JwtAuthenticationFilter` trước khi chuyển tiếp tới Controller:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as Trình duyệt (React SPA)
-    participant Filter as JwtAuthenticationFilter
-    participant JwtSvc as JwtService
-    participant UserRepo as AppUserRepository
-    participant SecCtx as SecurityContextHolder
-    participant Ctrl as REST Controller
+    participant C as Trình duyệt (React)
+    participant F as JwtAuthenticationFilter
+    participant J as JwtService
+    participant DB as PostgreSQL
+    participant S as Quy tắc SecurityConfig
+    participant K as Controller
 
-    Client->>Filter: HTTP Request + Header Authorization: Bearer <token>
-    alt Endpoint công khai (/auth/login)
-        Filter->>Ctrl: Cho phép đi qua (permitAll)
-    else Endpoint yêu cầu xác thực
-        Filter->>Filter: Trích xuất Bearer token từ header
-        alt Không có token hoặc sai định dạng
-            Filter->>Client: 401 UNAUTHORIZED (Thiếu Bearer token)
-        else Có token
-            Filter->>JwtSvc: validateToken(token)
-            alt Token hết hạn hoặc sai chữ ký HMAC-SHA256
-                Filter->>Client: 401 UNAUTHORIZED (Token không hợp lệ / hết hạn)
-            else Token hợp lệ
-                Filter->>JwtSvc: extractUsername(token)
-                JwtSvc-->>Filter: username
-                Filter->>UserRepo: findByUsernameIgnoreCase(username)
-                UserRepo-->>Filter: Optional<AppUser>
-                alt User không tồn tại hoặc is_active = false
-                    Filter->>Client: 401 UNAUTHORIZED (Tài khoản đã bị khóa)
-                else Token cấp trước thời điểm đổi mật khẩu (iat < passwordChangedAt)
-                    Filter->>Client: 401 UNAUTHORIZED (Mật khẩu đã thay đổi, vui lòng đăng nhập lại)
-                else Thông tin hợp lệ
-                    Filter->>SecCtx: Đặt Authentication (UsernamePasswordAuthenticationToken + Roles)
-                    Filter->>Ctrl: Chuyển tiếp request tới Controller xử lý
-                    Ctrl-->>Client: 200 OK + Dữ liệu JSON
+    C->>F: HTTP request (Authorization: Bearer token)
+    alt Không có header Bearer
+        F->>S: Chuyển tiếp, chưa xác thực
+        alt Endpoint công khai (OPTIONS, /auth/login, GET /health)
+            S->>K: Cho qua
+        else Endpoint cần đăng nhập
+            S-->>C: 401 UNAUTHORIZED
+        end
+    else Có token
+        F->>J: Kiểm tra chữ ký, hạn dùng, đọc username
+        alt Token sai hoặc hết hạn
+            F-->>C: 401 TOKEN_INVALID
+        else Token hợp lệ
+            F->>DB: Tìm tài khoản kèm vai trò
+            alt Không có tài khoản, bị khóa, hoặc iat < passwordChangedAt
+                F-->>C: 401 TOKEN_INVALID
+            else Tài khoản hợp lệ
+                F->>S: Đặt Authentication (ROLE_* từ CSDL)
+                alt Vai trò không khớp quy tắc của URL
+                    S-->>C: 403 FORBIDDEN
+                else Được phép
+                    S->>K: Gọi controller
+                    K-->>C: Phản hồi nghiệp vụ
                 end
             end
         end
     end
 ```
 
----
+*Hình 11.1 – Luồng xác thực và phân quyền cho mỗi request. Bản chi tiết: mục [10.2](#102-xác-thực-jwt-và-phân-quyền-cho-mỗi-request).*
 
-### 11.3 Chính sách mật khẩu & Đổi mật khẩu lần đầu
+Phản hồi lỗi bảo mật dùng cùng khuôn `{ "success": false, "code": …, "message": … }`:
 
-* **Độ phức tạp mật khẩu:** Mật khẩu bắt buộc có độ dài tối thiểu 6 ký tự.
-* **Cờ `mustChangePassword`:** Khi Ban quản trị tạo mới tài khoản hoặc thực hiện đặt lại mật khẩu (`POST /users/{id}/reset-password`), hệ thống tự động gán mật khẩu tạm thời và bật cờ `mustChangePassword = true`. Khi người dùng đăng nhập, giao diện người dùng hiển thị cảnh báo yêu cầu đổi mật khẩu ngay lập tức tại màn hình Hồ sơ cá nhân (`/ho-so`).
-* **Đổi mật khẩu an toàn:** Endpoint `PUT /me/password` yêu cầu cung cấp mật khẩu cũ (`currentPassword`) để so khớp qua `passwordEncoder.matches()`. Khi đổi mật khẩu thành công, trường `passwordChangedAt` được cập nhật thời điểm hiện tại và `mustChangePassword` chuyển về `false`.
+| Tình huống | HTTP | `code` |
+| --- | :---: | --- |
+| Sai tên đăng nhập, sai mật khẩu hoặc tài khoản bị khóa khi đăng nhập | 401 | `INVALID_CREDENTIALS` |
+| Không gửi token tới endpoint cần đăng nhập | 401 | `UNAUTHORIZED` |
+| Token sai, hết hạn, tài khoản bị khóa, token cấp trước lần đổi mật khẩu | 401 | `TOKEN_INVALID` |
+| Đã đăng nhập nhưng vai trò không được phép | 403 | `FORBIDDEN` |
 
----
+### 11.3 Chính sách mật khẩu
 
-### 11.4 Ma trận bảo vệ Endpoint theo vai trò (RBAC)
+| Thao tác | Endpoint | Quy tắc (theo DTO và service) |
+| --- | --- | --- |
+| BQT tạo tài khoản | `POST /users` | Mật khẩu ban đầu 6 – 128 ký tự; tài khoản mới có `mustChangePassword = true` |
+| Người dùng đổi mật khẩu | `PATCH /me/password` | Phải nhập đúng mật khẩu hiện tại; mật khẩu mới 8 – 128 ký tự, không trùng tên đăng nhập, phải khớp ô xác nhận; cập nhật `passwordChangedAt` nên các token cũ mất hiệu lực |
+| BQT đặt lại mật khẩu | `POST /users/{id}/password-reset` | Mật khẩu tạm 8 – 128 ký tự; nếu không nhập, hệ thống sinh ngẫu nhiên 10 ký tự bằng `SecureRandom`; đặt `mustChangePassword = true`, cập nhật `passwordChangedAt` |
 
-| Nhóm Endpoint | Endpoint Pattern | HTTP Method | BQT | ACCOUNTANT | RESIDENT | AUTHORITY | Ghi chú bảo mật |
-| --- | --- | --- | :---: | :---: | :---: | :---: | --- |
-| Xác thực | `/auth/login` | POST | ✓ | ✓ | ✓ | ✓ | Endpoint PUBLIC duy nhất |
-| Cá nhân | `/me`, `/me/password` | GET, PUT | ✓ | ✓ | ✓ | ✓ | Yêu cầu đăng nhập hợp lệ |
-| Tài khoản | `/users/**` | GET, POST, PUT, PATCH | ✓ | ✗ | ✗ | Xem (GET) | Chỉ BQT có quyền tạo/khóa/reset |
-| Vai trò | `/roles` | GET | ✓ | ✗ | ✗ | ✓ | Danh mục vai trò |
-| Hộ gia đình | `/households` | GET, POST, PUT | ✓ | Xem (GET) | ✗ | Xem (GET) | Chỉ BQT được thêm/sửa/đổi chủ hộ |
-| | `/households/my` | GET | ✗ | ✗ | ✓ | ✗ | Cư dân xem thông tin hộ của mình |
-| Nhân khẩu | `/residents/**` | GET, POST, PUT | ✓ | ✗ | ✗ | Xem (GET) | BQT quản lý nhân khẩu & biến động |
-| Yêu cầu cư dân | `/resident-requests` | GET, POST | ✓ | ✗ | ✓ | ✗ | Cư dân gửi/hủy, BQT duyệt/từ chối |
-| | `/resident-requests/{id}/approve` | POST | ✓ | ✗ | ✗ | ✗ | Chỉ BQT có quyền phê duyệt |
-| | `/resident-requests/{id}/reject` | POST | ✓ | ✗ | ✗ | ✗ | Chỉ BQT có quyền từ chối |
-| Khoản thu | `/fee-categories/**` | GET, POST, PUT, PATCH | ✓ | ✓ | ✗ | ✗ | BQT và Kế toán quản trị danh mục thu |
-| Kỳ thu phí | `/billing-periods/**` | GET, POST | ✓ | ✓ | ✗ | ✗ | BQT và Kế toán quản lý kỳ thu |
-| | `/billing-periods/{id}/status` | PATCH | ✓ | ✗ | ✗ | ✗ | Chỉ BQT có quyền đóng sổ kỳ thu |
-| Lập công nợ | `/billing-periods/{id}/generate` | POST | ✓ | ✓ | ✗ | ✗ | Hỗ trợ tính thử nghiệm và chốt chính thức |
-| Tra cứu | `/search` | GET | ✓ | ✓ | ✗ | ✓ | Tìm kiếm nhanh toàn hệ thống |
+* Không có quy tắc bắt buộc chữ hoa, chữ số hay ký tự đặc biệt.
+* `mustChangePassword` được trả trong thông tin người dùng; việc buộc đổi mật khẩu trước khi dùng chức năng khác do frontend thực hiện (`Protected` trong `App.jsx` chuyển mọi route về `/ho-so`). Backend không chặn các API khác khi cờ này còn bật.
+* BQT không thể tự khóa tài khoản, tự bỏ vai trò BQT hay tự đặt lại mật khẩu của chính mình qua chức năng quản trị (`SelfLockoutException`, `SelfResetNotAllowedException` trong `UserService`).
 
+### 11.4 Ma trận bảo vệ endpoint
+
+Các quy tắc được Spring Security xét theo thứ tự khai báo; quy tắc khớp đầu tiên quyết định. Bảng dưới gom theo mẫu URL của `SecurityConfig` (đường dẫn không gồm tiền tố `/api/v1` do reverse proxy cắt bỏ).
+
+| Mẫu URL | Phương thức | Vai trò được phép |
+| --- | --- | --- |
+| `/**` | OPTIONS | Công khai |
+| `/auth/login` | Mọi phương thức | Công khai |
+| `/health` (chỉ có ở profile `docker`) | GET | Công khai |
+| `/auth/logout`, `/me`, `/me/password` và các URL không có quy tắc riêng | Mọi phương thức | Mọi tài khoản đã đăng nhập |
+| `/users/**`, `/roles/**` | Mọi phương thức | BQT |
+| `/apartments/**` | GET | BQT, Kế toán |
+| | POST, PUT | BQT |
+| `/households/**` | GET | BQT, Kế toán |
+| | Phương thức khác | BQT |
+| `/residents/**` | GET | BQT, Kế toán |
+| | POST, PUT, DELETE | BQT |
+| `/search` | GET | BQT, Kế toán |
+| `/me/household`, `/me/resident-requests/**` | — | Cư dân |
+| `/resident-requests/**` | Mọi phương thức | BQT |
+| `/authority/reports/**` | GET | Cơ quan chức năng, BQT |
+| `/authority/**` (còn lại) | GET | Cơ quan chức năng |
+| `/fee-categories/**`, `/fee-calculation/preview` | GET, POST, PUT, PATCH | BQT, Kế toán |
+| `/billing-periods/**` | GET, POST, PUT, DELETE | BQT, Kế toán |
+| `/billing-periods/{id}/status` | PATCH | BQT |
+| `/billing-periods/{id}/utility-charges/**` | Mọi phương thức | BQT, Kế toán |
+| `/billing-periods/{id}/notifications/fee-notices`, `…/debt-reminders` | POST | BQT, Kế toán |
+| `/utility-rates` | GET | BQT, Kế toán |
+| `/utility-rates/{serviceType}` | PUT | BQT |
+| `/payments/cash` | POST | BQT, Kế toán |
+| `/payments/receipts/**` | GET | BQT, Kế toán |
+| `/payment-settings/bank-transfer` | GET | BQT, Kế toán |
+| | PUT | BQT |
+| `/me/receivables/**`, `/me/payments/**`, `/me/payment-info`, `/me/donations` | GET | Cư dân |
+| `/donation-campaigns`, `/donation-campaigns/{id}` | GET | BQT, Kế toán, Cư dân |
+| | POST, PUT; PATCH `…/status` | BQT |
+| `/donation-campaigns/{id}/donations` | GET, POST | BQT, Kế toán |
+| `/donation-campaigns/{id}/statistics`, `…/statistics/export`, `…/handovers` | GET | BQT, Kế toán |
+| `/donation-campaigns/{id}/handovers` | POST | BQT |
+| `/donation-campaigns/{id}/handover-draft/export` | GET | BQT |
+| `/donation-handovers/{id}`, `…/export` | GET | BQT, Kế toán |
+| `/donation-handovers/{id}/cancel` | PATCH | BQT |
+| `/notifications/broadcast` | POST | BQT |
+| `/notifications/batches/**` | GET; POST `…/retry` | BQT, Kế toán |
+| `/me/notifications/**` | Mọi phương thức | Cư dân |
+| `/me/feedbacks/**` | Mọi phương thức | Cư dân |
+| `/feedbacks/**` | Mọi phương thức | BQT |
+| `/me/repair-requests/**` | Mọi phương thức | Cư dân |
+| `/repair-requests/**` | Mọi phương thức | BQT, Kế toán |
+| `/me/vehicles/**` | Mọi phương thức | Cư dân |
+| `/vehicles/**` | Mọi phương thức | BQT, Kế toán |
+| `/dashboard/**`, `/reports/**` | GET | BQT, Kế toán |
+
+Các nhóm `/utility-rates/**`, `/dashboard/**`, `/reports/**`, `/donation-handovers/**`, `/payment-settings/**`, `/notifications/**`, `/authority/reports/**` có thêm quy tắc `denyAll()` cho mọi phương thức và đường dẫn ngoài những dòng nêu trên.
+
+Phía frontend, `App.jsx` bọc từng route bằng `Protected` với danh sách vai trò tương ứng (`auth/permissions.js`) và menu chỉ hiện mục phù hợp vai trò. Đây là lớp hỗ trợ trải nghiệm; quyền thực sự do backend quyết định.
+
+### 11.5 Các cơ chế bảo vệ khác
+
+* **Kiểm tra dữ liệu đầu vào:** DTO dùng Bean Validation (`@Valid`); `GlobalExceptionHandler` chuyển các ngoại lệ nghiệp vụ đã định nghĩa về một khuôn phản hồi có mã lỗi.
+* **Truy vấn có tham số:** JPA / JPQL và SQL với tham số đặt tên qua `NamedParameterJdbcTemplate` (lớp `Db`); không ghép giá trị người dùng vào câu SQL.
+* **Tải tệp:** giới hạn 5 MB mỗi tệp, 6 MB mỗi request (`spring.servlet.multipart.*`); ảnh sự cố chỉ nhận JPEG, PNG, WebP và tối đa 5 ảnh cho một yêu cầu; ảnh được trả qua API có kiểm tra quyền theo hộ.
+* **Giới hạn tần suất góp ý:** mặc định 10 góp ý mỗi tài khoản mỗi ngày (`429 FEEDBACK_LIMIT_EXCEEDED`).
+* **Nhật ký truy cập dữ liệu dân cư:** `ReportAccessLogService` ghi vào `report_access_log` các lượt tra cứu của cơ quan chức năng, lượt xem báo cáo mức cá nhân và lượt xuất báo cáo dân cư (ai, lúc nào, loại báo cáo, bộ lọc, mục đích, số văn bản).
+* **CSRF:** tắt, vì API không dùng cookie phiên mà dùng Bearer token.
+* **CORS:** `allowedOriginPatterns("*")`, cho phép credentials, công khai các header `Content-Disposition`, `X-Export-Id`, `X-Document-Status`. Khi chạy bằng Docker Compose, trình duyệt gọi API cùng origin qua Nginx nên không cần CORS.
+* **Triển khai:** container backend chạy bằng người dùng không phải root; cổng web chỉ gắn vào `127.0.0.1`; trong `compose.yaml` backend và PostgreSQL không mở cổng ra máy chủ; bí mật (`JWT_SECRET`, mật khẩu CSDL) truyền qua biến môi trường trong tệp `.env`.
+
+### 11.6 Hạn chế bảo mật đã biết
+
+1. Hệ thống không có chức năng khóa tạm hay giới hạn tần suất khi đăng nhập sai nhiều lần; yêu cầu NFR-07 đã loại khỏi phạm vi.
+2. Việc buộc đổi mật khẩu lần đầu chỉ được thực thi ở frontend.
+3. Không có refresh token và không thu hồi được từng token riêng lẻ; token chỉ mất hiệu lực khi hết hạn, khi đổi / đặt lại mật khẩu hoặc khi tài khoản bị khóa.
+4. Token lưu trong `sessionStorage`, nên có thể bị đọc nếu ứng dụng dính lỗi XSS.
+5. CORS đang cho phép mọi origin kèm credentials; cần thu hẹp khi triển khai thật.
+6. Chưa có bảng audit chung cho các thao tác thêm, sửa, xóa dữ liệu nghiệp vụ; mới có nhật ký cho tra cứu và báo cáo dân cư.
+7. HTTPS chưa được cấu hình trong kho mã; `nginx.conf` chỉ lắng nghe HTTP, việc kết thúc TLS thuộc về hạ tầng triển khai.
 
 ---
 
 ## 12. KẾT LUẬN
 
-### 12.1 Tóm tắt kết quả thiết kế (Sprint 1)
+### 12.1 Tóm tắt thiết kế hệ thống
 
-Tài liệu Mô tả Thiết kế Phần mềm (Software Design Description - SDD) phiên bản Sprint 1 đã đặc tả đầy đủ, chi tiết và đồng bộ tuyệt đối với mã nguồn thực tế của dự án BlueMoon:
+Tài liệu mô tả thiết kế của hệ thống BlueMoon ở trạng thái mã nguồn nhánh `sprint_2`:
 
-1. **4 Tác nhân (Actors) chuẩn mực:** Ban quản trị (`BQT`), Kế toán (`ACCOUNTANT`), Cư dân (`RESIDENT`), và Cơ quan chức năng (`AUTHORITY`).
-2. **7 Phân hệ chức năng chính (Modules M1 - M7):**
-   * M1: Quản lý Tài khoản, Xác thực & Hồ sơ cá nhân.
-   * M2: Quản lý Hộ gia đình & Căn hộ.
-   * M3: Quản lý Nhân khẩu & Biến động cư trú (Append-only).
-   * M4: Cổng Cư dân & Đề nghị cư trú trực tuyến (Diff & Approval).
-   * M5: Quản lý Danh mục Khoản thu (Bắt buộc & Đóng góp tự nguyện).
-   * M6: Quản lý Kỳ thu phí, Tính thử nghiệm & Lập danh sách công nợ tự động.
-   * M7: Tra cứu nhanh toàn hệ thống.
-3. **Kiến trúc công nghệ 3 tầng hiện đại:**
-   * Frontend: React 18.3.1 SPA, Vite 6.0.5, Lucide React, Design Tokens CSS thuần.
-   * Backend: Java 21/25, Spring Boot 4.x, Spring Data JPA, Spring Security, JJWT 0.12.6.
-   * Database: PostgreSQL 14+, tiện ích `pg_trgm`, `unaccent`, trigger append-only.
-4. **10 Bảng cơ sở dữ liệu quan hệ** được chuẩn hóa 3NF, kiểm soát toàn vẹn khóa ngoại, chỉ mục tìm kiếm và khóa dòng chống xung đột ghi (`SELECT ... FOR UPDATE`).
-5. **15 Màn hình giao diện React** đồng bộ hoàn chỉnh với luồng điều hướng theo vai trò người dùng.
-6. **19 Sơ đồ hoạt động (Activity Diagrams)** và **19 Sơ đồ tuần tự (Sequence Diagrams)** được kiểm chứng thực tế và tích hợp trực tiếp từ thư mục tài liệu `docs/UML/`.
+* **Kiến trúc:** ứng dụng web ba tầng. Frontend React 18 + Vite 6 (SPA, phục vụ bằng Nginx); backend Spring Boot 4.1.2 trên Java 25 theo lớp Controller – Service – Repository; CSDL PostgreSQL 17; đóng gói bằng Docker Compose.
+* **Backend:** 36 controller với 141 endpoint REST, 36 lớp service nghiệp vụ cùng các lớp xuất tệp và thông báo, 17 entity JPA và 17 repository; 11 bảng còn lại truy cập bằng SQL qua lớp `Db`.
+* **Cơ sở dữ liệu:** 29 bảng, tạo bằng migration Flyway `V1__initial_database_setup.sql`, bổ sung chỉ mục và trigger bằng các lớp khởi tạo trong `config/`.
+* **Frontend:** 41 trang, 48 route, menu và dashboard theo bốn vai trò, hỗ trợ giao diện sáng / tối.
+* **Bảo mật:** JWT không trạng thái, BCrypt, phân quyền theo vai trò tại `SecurityConfig`, cô lập dữ liệu theo hộ cho cư dân.
+* **Tài liệu thiết kế đi kèm:** 7 sơ đồ use case, 11 sơ đồ lớp, sơ đồ thành phần, sơ đồ triển khai, 40 sơ đồ hoạt động và 40 sơ đồ tuần tự (chương 4 – 6, 9, 10).
 
----
+### 12.2 Mức độ đáp ứng yêu cầu
 
-### 12.2 Mức độ đáp ứng yêu cầu (Compliance Matrix)
+Đánh giá dưới đây dựa trên việc đối chiếu mã nguồn với SRS, **không** dựa trên số liệu đo hiệu năng hay kết quả nghiệm thu. Kết quả kiểm thử xem [testing/TEST_REPORT.md](testing/TEST_REPORT.md).
 
-Hệ thống đáp ứng 100% các yêu cầu chức năng (từ FR-01 đến FR-42) và yêu cầu phi chức năng (từ NFR-01 đến NFR-10) đã cam kết trong phạm vi Sprint 1:
+| Nhóm yêu cầu | User story | Trạng thái trong mã nguồn |
+| --- | --- | --- |
+| Tài khoản, phân quyền | US-08, US-09, US-10 | Đã có đủ API và màn hình |
+| Căn hộ, hộ, nhân khẩu, biến động, tìm kiếm | US-38, US-01, US-02, US-03, US-04 | Đã có đủ API và màn hình |
+| Đề nghị của cư dân, tra cứu của cơ quan chức năng | US-05, US-06, US-07 | Đã có đủ API và màn hình |
+| Khoản thu, tính phí, kỳ thu | US-12, US-13, US-14 | Đã có; thêm tác vụ tự động lập kỳ thu đầu tháng |
+| Thu tiền, công nợ, chuyển khoản QR | US-15, US-16, US-17, US-21 | Đã có. Chỉ ghi nhận thu tiền mặt; chuyển khoản mới dừng ở hiển thị thông tin và QR tĩnh, chưa đối soát |
+| Đóng góp tự nguyện | US-18, US-36 | Đã có đủ API và màn hình |
+| Thu hộ, gửi xe | US-29, US-28, US-30 | Đã có đủ API và màn hình |
+| Thông báo | US-24, US-25, US-26, US-27 | Đã có; kênh gửi là thông báo trong ứng dụng |
+| Sửa chữa, góp ý | US-31, US-32, US-33 | Đã có đủ API và màn hình |
+| Thống kê, báo cáo | US-34, US-35, US-37 | Đã có; xuất XLSX / PDF |
 
-| Nhóm yêu cầu | Mã yêu cầu | Trạng thái thiết kế & Triển khai | Minh chứng kỹ thuật trong SDD |
-| --- | --- | :---: | --- |
-| Xác thực & Tài khoản | FR-01 đến FR-07 | Hoàn thành | Mục 3.2 (M1), Mục 5.6, Sơ đồ 9.1, 9.2, 10.1, 10.2 |
-| Hộ gia đình & Căn hộ | FR-08 đến FR-13 | Hoàn thành | Mục 3.2 (M2), Bảng `household`, Sơ đồ 9.4, 9.5, 10.4, 10.5 |
-| Nhân khẩu & Cư trú | FR-14 đến FR-20 | Hoàn thành | Mục 3.2 (M3), Bảng `resident`, `resident_movement`, Sơ đồ 9.6-9.9 |
-| Cổng cư dân & Yêu cầu | FR-21 đến FR-28 | Hoàn thành | Mục 3.2 (M4), Bảng `resident_request`, Sơ đồ 9.10-9.14 |
-| Danh mục khoản thu | FR-29 đến FR-34 | Hoàn thành | Mục 3.2 (M5), Bảng `fee_category`, Sơ đồ 9.15, 9.16, 10.15, 10.16 |
-| Kỳ thu & Lập công nợ | FR-35 đến FR-40 | Hoàn thành | Mục 3.2 (M6), Bảng `billing_period`, `receivable`, Sơ đồ 9.17-9.19 |
-| Tra cứu tổng hợp | FR-41 đến FR-42 | Hoàn thành | Mục 3.2 (M7), Endpoint `/search`, Sơ đồ 9.3, 10.3 |
-| Phi chức năng | NFR-01 đến NFR-10 | Hoàn thành | Kiến trúc 3-tier, stateless JWT, bảo mật BCrypt, PostgreSQL indexes |
+Mức đáp ứng yêu cầu phi chức năng xem bảng ở mục [3.4](#34-yêu-cầu-phi-chức-năng-non-functional-requirements). Các yêu cầu về hiệu năng (NFR-01 … NFR-04) có biện pháp thiết kế tương ứng nhưng chưa có số đo.
 
----
+### 12.3 Hạn chế đã biết và hướng phát triển
 
-### 12.3 Phạm vi ranh giới Sprint 1 & Định hướng phát triển Sprint 2
+**Hạn chế của phiên bản hiện tại**
 
-Để đảm bảo chất lượng kiểm thử và sự ổn định cao nhất cho hệ thống lõi trong giai đoạn đầu, các tính năng mở rộng sau được phân định rõ ràng làm cơ sở phát triển cho **Sprint 2**:
+1. **Khởi tạo CSDL:** V1 gộp chung lược đồ và dữ liệu mẫu; hàm `f_unaccent` mà V1 cần được tạo riêng bởi callback `beforeMigrate.sql` (đã chạy thử trên PostgreSQL 17.2 trống ngày 22/12/2026).
+2. **Ràng buộc ở CSDL còn thiếu:** chưa có `UNIQUE` cho `household.household_code`, `apartment.apartment_no`; lịch sử biến động chưa được bảo vệ bằng trigger; bảng `household` còn cột cũ `area`, `floor`; ràng buộc `CHECK` giới tính cho phép `OTHER` trong khi enum `Gender` chỉ có `MALE`, `FEMALE`.
+3. **Thanh toán:** chưa ghi nhận và đối soát thanh toán chuyển khoản (`PaymentMethod.TRANSFER` đã khai báo nhưng chưa có luồng sử dụng); chưa có chức năng hủy phiếu thu.
+4. **Thông báo:** chưa gửi qua email, SMS hay ứng dụng nhắn tin.
+5. **Bảo mật:** các điểm ở mục [11.6](#116-hạn-chế-bảo-mật-đã-biết).
+6. **Vận hành:** chưa có kịch bản sao lưu CSDL định kỳ, chưa có cấu hình HTTPS và giám sát.
 
-1. **Thu tiền mặt tại quầy & Biên lai thu tiền:** Quản lý giao dịch thu nợ thực tế (`payment_receipt`), đối soát công nợ đã nộp và nợ đọng theo hộ gia đình.
-2. **Tích hợp Cổng thanh toán trực tuyến (VNPay / VietQR):** Sinh mã QR động cho từng khoản công nợ của hộ gia đình, tự động gạch nợ qua IPN webhook khi cư dân chuyển khoản thành công.
-3. **Trung tâm thông báo & Nhắc nợ:** Gửi thông báo tự động (qua email, SMS hoặc thông báo đẩy trong ứng dụng) khi phát động kỳ thu phí mới, khi đề nghị cư trú được duyệt, hoặc khi khoản thu sắp đến hạn.
-4. **Xuất báo cáo thống kê chuyên sâu:** Xuất sổ bộ cư dân, báo cáo thu chi, danh sách nợ đọng ra định dạng Excel và PDF có chữ ký số.
+**Hướng phát triển**
+
+* Tách migration lược đồ khỏi dữ liệu mẫu, bổ sung các ràng buộc `UNIQUE` còn thiếu vào migration; dùng `ddl-auto=validate` cho mọi môi trường.
+* Thực thi `mustChangePassword` ở backend, thu hẹp CORS.
+* Ghi nhận thanh toán chuyển khoản và đối soát; hủy phiếu thu có kiểm soát.
+* Thêm kênh gửi thông báo ngoài ứng dụng.
+* Bảng audit chung cho thao tác nghiệp vụ; sao lưu và giám sát khi triển khai.
 
 ---
 
 **HẾT TÀI LIỆU**
-

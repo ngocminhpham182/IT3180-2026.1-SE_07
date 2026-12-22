@@ -1,157 +1,180 @@
-# Hướng dẫn xây dựng README cho BlueMoon
+# BlueMoon – Hệ thống quản lý chung cư
 
-## 1. Mục đích
+BlueMoon là ứng dụng web giúp Ban quản trị chung cư quản lý căn hộ, hộ gia đình, nhân khẩu và toàn bộ việc thu phí, đồng thời cho cư dân tự tra cứu công nợ, thanh toán và gửi đề nghị trực tuyến.
 
-README ở **root repository** đóng vai trò là trang giới thiệu và điểm bắt đầu cho bất kỳ ai truy cập repository BlueMoon.
+Đồ án môn IT3180 – Nhập môn Công nghệ phần mềm, kỳ 2026.1, nhóm SE_07.
 
-Người đọc cần nhanh chóng hiểu được:
+## Tổng quan
 
-- Dự án là gì?
-- Hệ thống giải quyết vấn đề gì?
-- Có những chức năng chính nào?
-- Sử dụng công nghệ gì?
-- Giao diện hệ thống ra sao?
-- Làm thế nào để cài đặt và chạy dự án?
+Việc quản lý chung cư bằng sổ sách và bảng tính rời rạc dẫn tới ba vấn đề: dữ liệu hộ khẩu và nhân khẩu khó cập nhật, công nợ từng hộ khó đối soát, và cư dân không có kênh chính thức để xem khoản phải nộp hay gửi yêu cầu.
 
-README không nên chứa toàn bộ tài liệu thiết kế, API hay hướng dẫn cài đặt quá chi tiết. Thay vào đó, hãy giới thiệu ngắn gọn và cung cấp liên kết đến các tài liệu chuyên sâu trong thư mục `docs/`.
+BlueMoon gom các nghiệp vụ đó vào một hệ thống:
 
-## 2. Cấu trúc README đề xuất
+- Một nguồn dữ liệu chung cho căn hộ, hộ gia đình, nhân khẩu và biến động cư trú.
+- Khoản thu, kỳ thu, công nợ và phiếu thu được lập và theo dõi theo từng hộ; phí hằng tháng được lập tự động vào đầu tháng.
+- Cư dân xem công nợ, lấy mã QR chuyển khoản, nhận thông báo, gửi đề nghị và góp ý.
+- Ban quản trị và cơ quan chức năng có báo cáo thu phí, vận động đóng góp và dân cư, xuất được ra Excel, PDF, Word.
 
-README nên bao gồm các phần sau:
+## Chức năng chính
 
-| # | Section | Nội dung |
-|---|---|---|
-| 1 | Project Title | Tên BlueMoon và mô tả ngắn gọn |
-| 2 | Overview | Giới thiệu bài toán, mục tiêu và đối tượng sử dụng |
-| 3 | Key Features | Các chức năng chính của hệ thống |
-| 4 | User Roles | Bốn vai trò: BQT, Kế toán, Cư dân, Cơ quan chức năng |
-| 5 | Technology Stack | Backend, frontend, database và các công nghệ liên quan |
-| 6 | System Architecture | Sơ đồ kiến trúc tổng quan của hệ thống |
-| 7 | Screenshots | Một số ảnh giao diện tiêu biểu |
-| 8 | Project Structure | Cấu trúc thư mục chính |
-| 9 | Getting Started | Điều kiện tiên quyết và hướng dẫn cài đặt, chạy dự án |
-| 10 | Documentation | Liên kết đến các tài liệu trong `docs/` |
-
-## 3. Hướng dẫn nội dung từng phần
-
-### 3.1. Project Overview
-
-Giới thiệu ngắn gọn về dự án:
-
-- BlueMoon là hệ thống quản lý chung cư.
-- Những vấn đề mà hệ thống giải quyết trong quản lý và vận hành chung cư.
-- Các đối tượng sử dụng hệ thống.
-- Mục tiêu của dự án.
-
-Không cần viết dài như phần Introduction trong tài liệu Software Requirements Specification.
-
-### 3.2. Key Features
-
-Nên chia chức năng theo các module nghiệp vụ thay vì liệt kê từng API.
-
-Các module có thể được giới thiệu như sau:
-
-- **Authentication & User Management:** Đăng nhập, phân quyền và quản lý tài khoản.
-- **Household & Resident Management:** Quản lý căn hộ, hộ gia đình và nhân khẩu.
-- **Fee & Billing Management:** Quản lý khoản thu, kỳ thu, công nợ và thanh toán.
-- **Resident Requests:** Tiếp nhận và xử lý đề nghị của cư dân.
-- **Notifications & Feedback:** Quản lý thông báo, góp ý và đánh giá.
-
-### 3.3. User Roles
-
-Giới thiệu bốn vai trò chính của hệ thống:
-
-**Ban quản trị (BQT)**
-
-Quản lý hoạt động chung cư, cư dân, khoản thu và giám sát vận hành.
-
-**Kế toán (ACCOUNTANT)**
-
-Quản lý thu phí, phiếu thu, thanh toán và theo dõi công nợ.
-
-**Cư dân (RESIDENT)**
-
-Tra cứu thông tin hộ gia đình, theo dõi công nợ, nộp phí và gửi đề nghị.
-
-**Cơ quan chức năng (AUTHORITY)**
-
-Tra cứu và giám sát thông tin theo phạm vi quyền hạn.
-
-### 3.4. Technology Stack
-
-Có thể trình bày công nghệ sử dụng bằng bảng:
-
-| Layer | Technology |
+| Phân hệ | Chức năng |
 |---|---|
-| Frontend | ReactJS, Vite |
-| Backend | Java, Spring Boot |
-| Database | PostgreSQL |
-| Database Migration | Flyway |
-| Authentication | JWT |
-| API | RESTful API |
+| Xác thực và tài khoản | Đăng nhập bằng JWT, phân quyền theo vai trò, đổi mật khẩu, quản lý và khóa tài khoản |
+| Căn hộ, hộ gia đình, nhân khẩu | Quản lý căn hộ và hộ gia đình, nhân khẩu, tạm trú – tạm vắng, lịch sử biến động, tra cứu cư trú |
+| Khoản thu và công nợ | Danh mục khoản thu, kỳ thu, lập khoản phải thu theo diện tích hoặc mức cố định, thu tiền mặt, phiếu thu, mã QR chuyển khoản, nhắc nợ |
+| Thu hộ và gửi xe | Nhập chỉ số và tiền điện, nước, internet (kể cả từ file Excel), đăng ký phương tiện và tính phí gửi xe |
+| Vận động đóng góp | Tạo đợt vận động, ghi nhận đóng góp, bàn giao và thống kê |
+| Đề nghị của cư dân | Cư dân gửi đề nghị thay đổi nhân khẩu, tạm trú – tạm vắng, sửa chữa; Ban quản trị duyệt và xử lý |
+| Thông báo và góp ý | Gửi thông báo theo hộ, tầng hoặc toàn chung cư; cư dân góp ý và đánh giá dịch vụ; Ban quản trị phản hồi |
+| Báo cáo | Tổng quan thu phí, báo cáo thu phí, thống kê vận động, báo cáo dân cư; xuất XLSX, PDF, DOCX |
 
-**Lưu ý:** Chỉ liệt kê những công nghệ thực sự được sử dụng trong codebase.
+## Vai trò người dùng
 
-### 3.5. System Architecture
+| Vai trò | Mã | Phạm vi |
+|---|---|---|
+| Ban quản trị | `BQT` | Quản lý căn hộ, hộ gia đình, nhân khẩu, tài khoản, khoản thu, vận động, thông báo; duyệt đề nghị; xem báo cáo |
+| Kế toán | `ACCOUNTANT` | Lập kỳ thu và khoản phải thu, thu tiền, lập phiếu thu, nhập khoản thu hộ, theo dõi và nhắc nợ |
+| Cư dân | `RESIDENT` | Xem thông tin hộ của mình, công nợ, thông báo; thanh toán bằng QR; gửi đề nghị và góp ý |
+| Cơ quan chức năng | `AUTHORITY` | Tra cứu cư trú và xem báo cáo dân cư, chỉ đọc |
 
-Nên có một sơ đồ kiến trúc tổng quan thể hiện cách các thành phần chính giao tiếp với nhau.
+## Công nghệ
 
-Ví dụ:
+| Tầng | Công nghệ |
+|---|---|
+| Frontend | React 18, Vite 6, React Router 7 |
+| Backend | Java 25, Spring Boot 4.1 (Web MVC, Security, Data JPA, Validation) |
+| Cơ sở dữ liệu | PostgreSQL 17 |
+| Migration | Flyway |
+| Xác thực | JWT (JJWT), mật khẩu băm bằng BCrypt |
+| API | REST, JSON |
+| Xuất báo cáo | Apache POI (Excel, Word), OpenPDF (PDF) |
+| Kiểm thử | JUnit 5, Mockito, MockMvc, Vitest, Testing Library, Playwright |
+| Đóng gói | Docker Compose, Nginx |
+
+## Kiến trúc
 
 ```text
-          Users
-            |
-            v
-     ReactJS Frontend
-            |
-         REST API
-            |
-            v
-     Spring Boot Backend
-            |
-            v
-       PostgreSQL
+                Người dùng (trình duyệt)
+                          |
+                          v
+        +-----------------------------------+
+        |  Frontend: React + Vite (SPA)     |
+        |  Nginx khi triển khai             |
+        +-----------------------------------+
+                          |
+              REST/JSON qua /api/v1
+              Authorization: Bearer <JWT>
+                          v
+        +-----------------------------------+
+        |  Backend: Spring Boot             |
+        |  Security filter (JWT, vai trò)   |
+        |  Controller -> Service -> Repo    |
+        |  Tác vụ lập phí tự động đầu tháng |
+        +-----------------------------------+
+                          |
+                   JPA / JDBC
+                          v
+        +-----------------------------------+
+        |  PostgreSQL                       |
+        |  Schema và dữ liệu mẫu do Flyway  |
+        |  tạo khi backend khởi động        |
+        +-----------------------------------+
 ```
 
-Có thể bổ sung JWT Authentication và Flyway vào sơ đồ nếu muốn thể hiện rõ hơn cơ chế xác thực và quản lý database migration.
+Thiết kế chi tiết nằm trong [Software Design Description](docs/SOFTWARE_DESIGN_DESCRIPTION.md).
 
-### 3.6. Screenshots
+## Giao diện
 
-Không cần đưa toàn bộ ảnh trong `docs/design/sprint2/screens/` vào README.
+| Tổng quan của Ban quản trị | Tổng quan của Kế toán |
+|---|---|
+| ![Dashboard Ban quản trị](docs/ux-ui_design/sprint2/screens/bqt__01-dashboard.png) | ![Dashboard Kế toán](docs/ux-ui_design/sprint2/screens/ketoan__01-dashboard.png) |
 
-Chỉ nên chọn khoảng 4–6 ảnh giao diện tiêu biểu, chẳng hạn:
+| Theo dõi công nợ | Thu tiền mặt và lập phiếu thu |
+|---|---|
+| ![Công nợ](docs/ux-ui_design/sprint2/screens/bqt__US16-cong-no.png) | ![Thu tiền mặt](docs/ux-ui_design/sprint2/screens/ketoan__US15-thu-tien-mat.png) |
 
-- Dashboard BQT.
-- Dashboard kế toán.
-- Giao diện cư dân.
-- Quản lý hộ gia đình.
-- Quản lý khoản thu.
-- Tra cứu công nợ.
+| Trang chủ của Cư dân | Công nợ của hộ |
+|---|---|
+| ![Dashboard Cư dân](docs/ux-ui_design/sprint2/screens/cudan__01-dashboard.png) | ![Công nợ của tôi](docs/ux-ui_design/sprint2/screens/cudan__US17-cong-no-cua-toi.png) |
 
-Ảnh cần có chất lượng tốt, kích thước phù hợp và thể hiện rõ chức năng của hệ thống.
+Toàn bộ ảnh màn hình: [docs/ux-ui_design/sprint2/screens/](docs/ux-ui_design/sprint2/screens/).
 
-### 3.7. Getting Started
+## Cấu trúc thư mục
 
-Đây là phần quan trọng đối với những người muốn clone repository và chạy dự án trên máy cá nhân.
+```text
+.
+├── backend/                  Spring Boot
+│   ├── src/main/java/com/example/bluemoon/
+│   │   ├── controller/       REST controller
+│   │   ├── service/          Nghiệp vụ
+│   │   ├── repository/       Truy cập dữ liệu (Spring Data JPA)
+│   │   ├── model/            Entity và enum
+│   │   ├── dto/              Request và response
+│   │   ├── security/         JWT, bộ lọc xác thực
+│   │   └── config/           Cấu hình, tác vụ định kỳ
+│   └── src/main/resources/
+│       ├── application.example.properties
+│       └── db/migration/     Script Flyway
+├── frontend/                 React + Vite
+│   ├── src/                  pages, components, api, auth, utils
+│   └── tests/                Vitest, node:test, Playwright
+├── docs/                     Tài liệu dự án
+├── compose.yaml              Docker Compose
+└── DOCKER.md                 Hướng dẫn chạy bằng Docker
+```
 
-Nên bao gồm các bước:
+## Bắt đầu
 
-1. **Prerequisites:** Giới thiệu các phần mềm cần cài đặt như Java, Node.js và PostgreSQL.
-2. **Clone Repository:** Hướng dẫn tải source code.
-3. **Database Setup:** Hướng dẫn tạo database PostgreSQL.
-4. **Environment Configuration:** Hướng dẫn cấu hình các biến môi trường.
-5. **Run Backend:** Hướng dẫn khởi chạy Spring Boot bằng Maven Wrapper.
-6. **Run Frontend:** Hướng dẫn cài dependencies và chạy ReactJS.
-7. **Access Application:** Hướng dẫn truy cập ứng dụng trên trình duyệt.
+Phần này là bản tóm tắt. Hướng dẫn đầy đủ, danh sách biến môi trường và cách xử lý lỗi thường gặp nằm trong [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md).
 
-Ví dụ lệnh chạy backend:
+### 1. Cài đặt trước
+
+- JDK 25
+- Node.js 22.12 trở lên
+- PostgreSQL 17
+
+### 2. Tải mã nguồn
+
+```bash
+git clone https://github.com/ngocminhpham182/IT3180-2026.1-SE_07.git
+cd IT3180-2026.1-SE_07
+```
+
+### 3. Tạo cơ sở dữ liệu
+
+Tạo một database trống:
+
+```sql
+CREATE DATABASE bluemoon;
+```
+
+Không cần chạy `Schema.sql` hay `insert_data.sql`. Khi backend khởi động, Flyway tự chạy migration để tạo bảng và nạp dữ liệu mẫu.
+
+### 4. Cấu hình
+
+Tạo tệp cấu hình backend từ tệp mẫu rồi đặt bốn biến môi trường (PowerShell):
+
+```powershell
+Copy-Item backend/src/main/resources/application.example.properties backend/src/main/resources/application.properties
+
+$env:DB_URL = "jdbc:postgresql://localhost:5432/bluemoon"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "<mật khẩu PostgreSQL của bạn>"
+$env:JWT_SECRET = "<chuỗi bí mật tự đặt, ít nhất 32 ký tự>"
+```
+
+### 5. Chạy backend
 
 ```powershell
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Lệnh chạy frontend:
+Backend chạy tại `http://localhost:8080`. Trên Linux và macOS dùng `./mvnw spring-boot:run`.
+
+### 6. Chạy frontend
+
+Mở một cửa sổ dòng lệnh khác:
 
 ```bash
 cd frontend
@@ -159,57 +182,21 @@ npm install
 npm run dev
 ```
 
-**Lưu ý về database:**
+### 7. Mở ứng dụng
 
-Nếu Flyway đã được cấu hình hoàn chỉnh, README cần mô tả rõ rằng Flyway tự động thực hiện migration khi backend khởi động.
+Truy cập `http://localhost:5173` và đăng nhập bằng một tài khoản mẫu. Danh sách tài khoản mẫu theo từng vai trò nằm trong [docs/database/account.json](docs/database/account.json); các tài khoản này chỉ dùng cho môi trường phát triển.
 
-Không yêu cầu người dùng chạy thủ công `Schema.sql` và `insert_data.sql` nếu Flyway đã trở thành nguồn khởi tạo database chính thức của dự án.
+## Tài liệu
 
-### 3.8. Documentation
-
-README nên cung cấp liên kết đến các tài liệu chuyên sâu hiện có trong thư mục `docs/`.
-
-| Document | Description |
+| Tài liệu | Nội dung |
 |---|---|
-| `docs/API_CONTRACT.md` | Đặc tả API |
-| `docs/Software_Requirements_Specification.md` | Đặc tả yêu cầu phần mềm |
-| `docs/database/ERD.svg` | Sơ đồ cơ sở dữ liệu |
-| `docs/database/Schema.sql` | Tham khảo cấu trúc database |
-| `docs/UML/` | Các sơ đồ UML |
-| `docs/design/sprint2/README.md` | Tài liệu thiết kế giao diện |
-
-## 4. Những nội dung không nên đưa vào README
-
-Tránh biến README thành một tài liệu báo cáo hoặc đặc tả kỹ thuật quá dài.
-
-Không nên đưa vào:
-
-- Chi tiết từng API endpoint.
-- Toàn bộ danh sách bảng database.
-- Toàn bộ Use Case và Sequence Diagram.
-- Hướng dẫn cài đặt quá chi tiết.
-- Tài khoản, mật khẩu thật hoặc thông tin kết nối database cá nhân.
-- Nhật ký làm việc từng ngày hoặc báo cáo tiến độ môn học.
-
-Những nội dung này nên được đặt trong các tài liệu chuyên biệt thuộc `docs/`.
-
-## 5. Thứ tự ưu tiên khi xây dựng README
-
-Nếu muốn README chuyên nghiệp và hữu ích cho người truy cập GitHub, nên ưu tiên theo thứ tự:
-
-1. **Overview & Features:** Giúp người đọc hiểu dự án và những gì hệ thống cung cấp.
-2. **Screenshots:** Giúp người đọc hình dung sản phẩm thực tế.
-3. **Technology Stack & Architecture:** Giúp người đọc hiểu cách hệ thống được xây dựng.
-4. **Getting Started:** Giúp người khác có thể tự cài đặt và chạy dự án.
-5. **Documentation:** Giúp người đọc tìm hiểu sâu hơn về hệ thống.
-
-## 6. Định hướng chung
-
-README nên giống một trang giới thiệu sản phẩm kết hợp với hướng dẫn khởi chạy, không phải một báo cáo đồ án.
-
-Đối với BlueMoon, cần đặc biệt chú trọng hai phần:
-
-- **Screenshots:** Thể hiện sản phẩm có giao diện và chức năng thực tế.
-- **Getting Started:** Đảm bảo người khác có thể clone repository, thiết lập môi trường và chạy dự án trên máy cá nhân.
-
-Nên hoàn thiện nội dung README trước, sau đó bổ sung ảnh giao diện và kiểm tra lại các đường dẫn tài liệu khi đã chốt cấu trúc thư mục.
+| [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) | Cài đặt môi trường, database, biến môi trường, chạy và kiểm thử |
+| [docs/SOFTWARE_REQUIREMENTS_SPEIFICATION.md](docs/SOFTWARE_REQUIREMENTS_SPEIFICATION.md) | Đặc tả yêu cầu phần mềm |
+| [docs/SOFTWARE_DESIGN_DESCRIPTION.md](docs/SOFTWARE_DESIGN_DESCRIPTION.md) | Mô tả thiết kế phần mềm |
+| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Đặc tả API |
+| [docs/database/ERD.svg](docs/database/ERD.svg) | Sơ đồ cơ sở dữ liệu |
+| [docs/database/Schema.sql](docs/database/Schema.sql) | Cấu trúc database để tham khảo |
+| [docs/UML/](docs/UML/) | User story, use case, sơ đồ lớp, hoạt động, tuần tự, triển khai |
+| [docs/ux-ui_design/sprint2/README.md](docs/ux-ui_design/sprint2/README.md) | Thiết kế giao diện |
+| [docs/testing/](docs/testing/) | Test case, kiểm thử API và báo cáo kiểm thử |
+| [DOCKER.md](DOCKER.md) | Chạy bằng Docker Compose |

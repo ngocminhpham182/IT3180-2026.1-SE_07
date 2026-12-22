@@ -96,17 +96,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         authorities
                 );
 
-        System.out.println("JWT USER: " + user.getUsername());
-
-        System.out.println("JWT AUTHORITIES: " + authorities);
-
         SecurityContextHolder.getContext()
                 .setAuthentication(authentication);
 
-        System.out.println(
-                "SECURITY CONTEXT: " +
-                        SecurityContextHolder.getContext().getAuthentication()
-        );
         
         // 6. Quan trọng: Đặt ngoài try-catch JWT
         filterChain.doFilter(request, response);

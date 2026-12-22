@@ -126,7 +126,7 @@ public class MonthlyAutoBillingService {
                 period.setGeneratedAt(Instant.now(clock));
                 period.setGeneratedBy(actor);
                 billingPeriodRepository.saveAndFlush(period);
-                log.info("Đã tự động lập {} khoản phải thu (Phí quản lý & Phí dịch vụ chung cư) cho kỳ {}.",
+                log.info("Đã tự động lập {} khoản phải thu (các khoản bắt buộc hằng tháng) cho kỳ {}.",
                         receivablesGenerated, period.getCode());
                 // US-28: lập phí gửi xe trước khi phát thông báo để số tiền trong thông báo đã gồm phí gửi xe.
                 log.info("Phí gửi xe tự động kỳ {}: {}", period.getCode(),

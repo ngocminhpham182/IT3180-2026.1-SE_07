@@ -42,7 +42,6 @@ public class FeeCategoryController {
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) String keyword
     ) {
-        System.out.println(">>> GET FEE CATEGORIES CONTROLLER");
 
         List<FeeCategoryResponse> response =
                 feeCategoryService.getAll(kind, active, keyword);

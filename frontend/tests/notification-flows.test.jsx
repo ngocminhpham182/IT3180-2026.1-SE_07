@@ -1,15 +1,8 @@
 import React from "react";
 import { expect, it } from "vitest";
-import {
-  configure,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { account, app, fail, fill, ok, page, server, writes } from "./helpers";
 
-configure({ asyncUtilTimeout: 4000 });
 const as = (...roles) => ({ ...account, roles });
 const pathOf = (url) => new URL(url).pathname.replace("/api/v1", "");
 const period = {

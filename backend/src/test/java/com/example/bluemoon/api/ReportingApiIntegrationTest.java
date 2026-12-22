@@ -53,7 +53,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.show-sql=false"
+        "spring.jpa.show-sql=false",
+        // Script Flyway viết riêng cho PostgreSQL; trên H2 schema do Hibernate tạo.
+        "spring.flyway.enabled=false",
+        "jwt.secret=test-only-jwt-secret-key-with-at-least-32-bytes"
 })
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
