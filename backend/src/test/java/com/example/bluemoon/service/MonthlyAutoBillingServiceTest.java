@@ -70,7 +70,7 @@ class MonthlyAutoBillingServiceTest {
     }
 
     @Test
-    void runForMonth_createsPeriod_generatesOnlyManagementAndServiceFees_andSendsNotices() {
+    void runForMonth_createsPeriod_generatesAllMonthlyFixedAndAreaFees_andSendsNotices() {
         FeeCategory managementFee = FeeCategory.builder()
                 .id(1L).code("FEE-QL-09").name("Phí quản lý chung cư")
                 .feeKind(FeeKind.MANDATORY).billingCycle(BillingCycle.MONTHLY)
@@ -81,10 +81,15 @@ class MonthlyAutoBillingServiceTest {
                 .feeKind(FeeKind.MANDATORY).billingCycle(BillingCycle.MONTHLY)
                 .calculationMethod(CalculationMethod.PER_AREA).unitPrice(new BigDecimal("5000"))
                 .dueDay(28).active(true).build();
-        FeeCategory parkingFee = FeeCategory.builder()
-                .id(3L).code("FEE-XE").name("Phí gửi xe ô tô")
+        FeeCategory internetFee = FeeCategory.builder()
+                .id(3L).code("FEE-INTERNET").name("Tiền Internet")
                 .feeKind(FeeKind.MANDATORY).billingCycle(BillingCycle.MONTHLY)
-                .calculationMethod(CalculationMethod.FIXED).unitPrice(new BigDecimal("1200000"))
+                .calculationMethod(CalculationMethod.MANUAL).unitPrice(BigDecimal.ZERO)
+                .dueDay(28).active(true).build();
+        FeeCategory fixedFee = FeeCategory.builder()
+                .id(5L).code("FEE-VS").name("Phí vệ sinh cố định")
+                .feeKind(FeeKind.MANDATORY).billingCycle(BillingCycle.MONTHLY)
+                .calculationMethod(CalculationMethod.FIXED).unitPrice(new BigDecimal("50000"))
                 .dueDay(28).active(true).build();
         FeeCategory oneTimeFee = FeeCategory.builder()
                 .id(4L).code("FEE-QL-OT").name("Phí quản lý chung cư đột xuất")
@@ -102,7 +107,7 @@ class MonthlyAutoBillingServiceTest {
             return bp;
         });
         when(feeCategoryRepository.search(FeeKind.MANDATORY, true, ""))
-                .thenReturn(List.of(managementFee, serviceFee, parkingFee, oneTimeFee));
+                .thenReturn(List.of(managementFee, serviceFee, internetFee, fixedFee, oneTimeFee));
         when(receivableRepository.generateReceivablesForFeeCategories(eq(50L), eq(1L), anyList()))
                 .thenReturn(40);
         when(notificationBatchRepository.findFirstByTypeAndBillingPeriod_IdOrderByIdAsc(
@@ -127,7 +132,7 @@ class MonthlyAutoBillingServiceTest {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<Long>> feeIdsCaptor = ArgumentCaptor.forClass(List.class);
         verify(receivableRepository).generateReceivablesForFeeCategories(eq(50L), eq(1L), feeIdsCaptor.capture());
-        assertEquals(List.of(1L, 2L), feeIdsCaptor.getValue());
+        assertEquals(List.of(1L, 2L, 5L), feeIdsCaptor.getValue());
 
         // Phí gửi xe phải được lập trước khi phát thông báo thu phí.
         org.mockito.InOrder order = org.mockito.Mockito.inOrder(parkingBillingService, notificationService);
@@ -167,7 +172,7 @@ class MonthlyAutoBillingServiceTest {
         FeeCategory electricityFee = FeeCategory.builder()
                 .id(5L).code("FEE-DIEN").name("Tiền điện")
                 .feeKind(FeeKind.MANDATORY).billingCycle(BillingCycle.MONTHLY)
-                .calculationMethod(CalculationMethod.FIXED).unitPrice(new BigDecimal("50000"))
+                .calculationMethod(CalculationMethod.MANUAL).unitPrice(BigDecimal.ZERO)
                 .dueDay(25).active(true).build();
 
         when(appUserRepository.findActiveByRoleCode("BQT")).thenReturn(List.of(bqtUser));

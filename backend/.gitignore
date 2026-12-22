@@ -33,4 +33,5 @@ build/
 .vscode/
 
 
-src/main/resources/application-local.properties
+# Local application configuration
+/src/main/resources/application.properties

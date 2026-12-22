@@ -1,0 +1,1 @@
+viết về cách Cài Java, Node.js, PostgreSQL; clone và chạy project, Tạo database, cấu hình Flyway, migration, dữ liệu mẫu, Danh sách biến môi trường và cách cấu hình

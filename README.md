@@ -1,224 +1,215 @@
-# BlueMoon – Hệ thống quản lý hộ gia đình và cư dân - sprint 1
+# Hướng dẫn xây dựng README cho BlueMoon
 
-Chạy toàn bộ frontend, backend và PostgreSQL bằng Docker: xem [DOCKER.md](DOCKER.md).
+## 1. Mục đích
 
-## 1. Công nghệ sử dụng
+README ở **root repository** đóng vai trò là trang giới thiệu và điểm bắt đầu cho bất kỳ ai truy cập repository BlueMoon.
 
-| Thành phần | Công nghệ |
+Người đọc cần nhanh chóng hiểu được:
+
+- Dự án là gì?
+- Hệ thống giải quyết vấn đề gì?
+- Có những chức năng chính nào?
+- Sử dụng công nghệ gì?
+- Giao diện hệ thống ra sao?
+- Làm thế nào để cài đặt và chạy dự án?
+
+README không nên chứa toàn bộ tài liệu thiết kế, API hay hướng dẫn cài đặt quá chi tiết. Thay vào đó, hãy giới thiệu ngắn gọn và cung cấp liên kết đến các tài liệu chuyên sâu trong thư mục `docs/`.
+
+## 2. Cấu trúc README đề xuất
+
+README nên bao gồm các phần sau:
+
+| # | Section | Nội dung |
+|---|---|---|
+| 1 | Project Title | Tên BlueMoon và mô tả ngắn gọn |
+| 2 | Overview | Giới thiệu bài toán, mục tiêu và đối tượng sử dụng |
+| 3 | Key Features | Các chức năng chính của hệ thống |
+| 4 | User Roles | Bốn vai trò: BQT, Kế toán, Cư dân, Cơ quan chức năng |
+| 5 | Technology Stack | Backend, frontend, database và các công nghệ liên quan |
+| 6 | System Architecture | Sơ đồ kiến trúc tổng quan của hệ thống |
+| 7 | Screenshots | Một số ảnh giao diện tiêu biểu |
+| 8 | Project Structure | Cấu trúc thư mục chính |
+| 9 | Getting Started | Điều kiện tiên quyết và hướng dẫn cài đặt, chạy dự án |
+| 10 | Documentation | Liên kết đến các tài liệu trong `docs/` |
+
+## 3. Hướng dẫn nội dung từng phần
+
+### 3.1. Project Overview
+
+Giới thiệu ngắn gọn về dự án:
+
+- BlueMoon là hệ thống quản lý chung cư.
+- Những vấn đề mà hệ thống giải quyết trong quản lý và vận hành chung cư.
+- Các đối tượng sử dụng hệ thống.
+- Mục tiêu của dự án.
+
+Không cần viết dài như phần Introduction trong tài liệu Software Requirements Specification.
+
+### 3.2. Key Features
+
+Nên chia chức năng theo các module nghiệp vụ thay vì liệt kê từng API.
+
+Các module có thể được giới thiệu như sau:
+
+- **Authentication & User Management:** Đăng nhập, phân quyền và quản lý tài khoản.
+- **Household & Resident Management:** Quản lý căn hộ, hộ gia đình và nhân khẩu.
+- **Fee & Billing Management:** Quản lý khoản thu, kỳ thu, công nợ và thanh toán.
+- **Resident Requests:** Tiếp nhận và xử lý đề nghị của cư dân.
+- **Notifications & Feedback:** Quản lý thông báo, góp ý và đánh giá.
+
+### 3.3. User Roles
+
+Giới thiệu bốn vai trò chính của hệ thống:
+
+**Ban quản trị (BQT)**
+
+Quản lý hoạt động chung cư, cư dân, khoản thu và giám sát vận hành.
+
+**Kế toán (ACCOUNTANT)**
+
+Quản lý thu phí, phiếu thu, thanh toán và theo dõi công nợ.
+
+**Cư dân (RESIDENT)**
+
+Tra cứu thông tin hộ gia đình, theo dõi công nợ, nộp phí và gửi đề nghị.
+
+**Cơ quan chức năng (AUTHORITY)**
+
+Tra cứu và giám sát thông tin theo phạm vi quyền hạn.
+
+### 3.4. Technology Stack
+
+Có thể trình bày công nghệ sử dụng bằng bảng:
+
+| Layer | Technology |
 |---|---|
-| Backend | Java, Spring Boot, Spring Data JPA, Spring Security |
-| Frontend | ReactJS, Vite, JavaScript, CSS |
-| Cơ sở dữ liệu | PostgreSQL |
-| Công cụ xây dựng Backend | Maven |
-| Quản lý thư viện Frontend | npm |
+| Frontend | ReactJS, Vite |
+| Backend | Java, Spring Boot |
+| Database | PostgreSQL |
+| Database Migration | Flyway |
+| Authentication | JWT |
+| API | RESTful API |
 
-## 2. Cấu trúc dự án
+**Lưu ý:** Chỉ liệt kê những công nghệ thực sự được sử dụng trong codebase.
 
-```text
-IT3180-SE_07/
-├── backend/
-│   ├── src/
-│   ├── pom.xml
-│   └── ...
-│
-├── frontend2/
-│   ├── src/
-│   ├── package.json
-│   ├── vite.config.js
-│   └── ...
-│
-└── README.md
-```
+### 3.5. System Architecture
 
-## 3. Yêu cầu môi trường
-
-Trước khi chạy dự án, cần cài đặt các công cụ sau:
-
-- **JDK 17 trở lên:** Môi trường chạy ứng dụng Java (sử dụng phiên bản phù hợp với cấu hình Backend).
-- **Node.js:** Khuyến nghị sử dụng phiên bản LTS.
-- **npm:** Được cài đặt kèm theo Node.js (Cài nodejs rồi thì nó sẽ cài luôn cho npm).
-- **PostgreSQL 14 trở lên:** Hệ quản trị cơ sở dữ liệu.
-- **Git:** Quản lý mã nguồn.
-
-Kiểm tra phiên bản các công cụ:
-
-```bash
-java -version
-node -v
-npm -v
-psql --version
-```
-
-## 4. Hướng dẫn chạy Backend
-
-Backend được xây dựng bằng Java và Spring Boot.
-
-### Bước 1: Tạo cơ sở dữ liệu
-
-Khởi động PostgreSQL và tạo database cho dự án:
-
-```sql
-CREATE DATABASE bluemoon;
-```
-
-### Bước 2: Cấu hình kết nối cơ sở dữ liệu
-
-Cập nhật thông tin kết nối PostgreSQL trong file cấu hình ứng dụng hoặc biến môi trường tương ứng (file backend/src/main/resources/application.properties).
+Nên có một sơ đồ kiến trúc tổng quan thể hiện cách các thành phần chính giao tiếp với nhau.
 
 Ví dụ:
 
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/bluemoon
-spring.datasource.username=your_username
-spring.datasource.password=your_password
+```text
+          Users
+            |
+            v
+     ReactJS Frontend
+            |
+         REST API
+            |
+            v
+     Spring Boot Backend
+            |
+            v
+       PostgreSQL
 ```
 
-Thay `your_username` và `your_password` bằng thông tin đăng nhập PostgreSQL trên máy cá nhân.
+Có thể bổ sung JWT Authentication và Flyway vào sơ đồ nếu muốn thể hiện rõ hơn cơ chế xác thực và quản lý database migration.
 
-**Lưu ý:** Không đưa mật khẩu hoặc thông tin nhạy cảm vào repository công khai.
+### 3.6. Screenshots
 
-### Bước 3: Khởi chạy Backend
+Không cần đưa toàn bộ ảnh trong `docs/design/sprint2/screens/` vào README.
 
-Mở Terminal tại thư mục gốc dự án và di chuyển vào thư mục Backend:
+Chỉ nên chọn khoảng 4–6 ảnh giao diện tiêu biểu, chẳng hạn:
 
-```bash
-cd backend
-```
+- Dashboard BQT.
+- Dashboard kế toán.
+- Giao diện cư dân.
+- Quản lý hộ gia đình.
+- Quản lý khoản thu.
+- Tra cứu công nợ.
 
-Nếu dự án có Maven Wrapper, chạy lệnh:
+Ảnh cần có chất lượng tốt, kích thước phù hợp và thể hiện rõ chức năng của hệ thống.
 
-**Windows:**
+### 3.7. Getting Started
+
+Đây là phần quan trọng đối với những người muốn clone repository và chạy dự án trên máy cá nhân.
+
+Nên bao gồm các bước:
+
+1. **Prerequisites:** Giới thiệu các phần mềm cần cài đặt như Java, Node.js và PostgreSQL.
+2. **Clone Repository:** Hướng dẫn tải source code.
+3. **Database Setup:** Hướng dẫn tạo database PostgreSQL.
+4. **Environment Configuration:** Hướng dẫn cấu hình các biến môi trường.
+5. **Run Backend:** Hướng dẫn khởi chạy Spring Boot bằng Maven Wrapper.
+6. **Run Frontend:** Hướng dẫn cài dependencies và chạy ReactJS.
+7. **Access Application:** Hướng dẫn truy cập ứng dụng trên trình duyệt.
+
+Ví dụ lệnh chạy backend:
 
 ```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-**Linux / macOS:**
-
-```bash
-./mvnw spring-boot:run
-```
-
-Hoặc sử dụng Maven đã cài đặt trên máy:
-
-```bash
-mvn spring-boot:run
-```
-
-Sau khi khởi chạy thành công, Backend mặc định hoạt động tại:
-
-```text
-http://localhost:8080
-```
-
-## 5. Hướng dẫn chạy Frontend
-
-Frontend được xây dựng bằng ReactJS và Vite.
-
-### Bước 1: Cài đặt thư viện
-
-Mở một Terminal mới và di chuyển vào thư mục Frontend:
-
-```bash
-cd frontend2
-```
-
-Cài đặt các thư viện cần thiết:
-
-```bash
-npm install
-```
-
-### Bước 2: Cấu hình biến môi trường
-
-Tạo file `.env` trong thư mục `frontend2`. copy đúng từ .env.example
-
-Đảm bảo tên biến môi trường khớp với cấu hình được sử dụng trong mã nguồn Frontend.
-
-### Bước 3: Khởi chạy Frontend
-
-```bash
-npm run dev
-```
-
-Sau khi khởi chạy thành công, Vite sẽ cung cấp địa chỉ truy cập ứng dụng, mặc định là:
-
-```text
-http://localhost:5173
-```
-
-Mở địa chỉ trên bằng trình duyệt để sử dụng hệ thống.
-
-## 6. Hướng dẫn chạy toàn bộ hệ thống
-
-Để hệ thống hoạt động đầy đủ, cần khởi chạy PostgreSQL, Backend và Frontend.
-
-Sử dụng hai Terminal riêng biệt:
-
-**Terminal 1 – Backend**
-
-```bash
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-**Terminal 2 – Frontend**
+Lệnh chạy frontend:
 
 ```bash
-cd frontend2
+cd frontend
 npm install
 npm run dev
 ```
 
-Đảm bảo PostgreSQL đã được khởi động và Backend kết nối thành công với cơ sở dữ liệu trước khi sử dụng Frontend.
+**Lưu ý về database:**
 
-## 7. Một số lệnh thường dùng
+Nếu Flyway đã được cấu hình hoàn chỉnh, README cần mô tả rõ rằng Flyway tự động thực hiện migration khi backend khởi động.
 
-### Backend
+Không yêu cầu người dùng chạy thủ công `Schema.sql` và `insert_data.sql` nếu Flyway đã trở thành nguồn khởi tạo database chính thức của dự án.
 
-```bash
-# Khởi chạy ứng dụng
-mvn spring-boot:run
+### 3.8. Documentation
 
-# Biên dịch và đóng gói dự án
-mvn clean package
+README nên cung cấp liên kết đến các tài liệu chuyên sâu hiện có trong thư mục `docs/`.
 
-# Chạy kiểm thử
-mvn test (chưa làm test đâu, đừng chạy cnay)
-```
+| Document | Description |
+|---|---|
+| `docs/API_CONTRACT.md` | Đặc tả API |
+| `docs/Software_Requirements_Specification.md` | Đặc tả yêu cầu phần mềm |
+| `docs/database/ERD.svg` | Sơ đồ cơ sở dữ liệu |
+| `docs/database/Schema.sql` | Tham khảo cấu trúc database |
+| `docs/UML/` | Các sơ đồ UML |
+| `docs/design/sprint2/README.md` | Tài liệu thiết kế giao diện |
 
-### Frontend
+## 4. Những nội dung không nên đưa vào README
 
-```bash
-# Cài đặt thư viện
-npm install
+Tránh biến README thành một tài liệu báo cáo hoặc đặc tả kỹ thuật quá dài.
 
-# Khởi chạy môi trường phát triển
-npm run dev
+Không nên đưa vào:
 
-# Biên dịch cho môi trường production
-npm run build
+- Chi tiết từng API endpoint.
+- Toàn bộ danh sách bảng database.
+- Toàn bộ Use Case và Sequence Diagram.
+- Hướng dẫn cài đặt quá chi tiết.
+- Tài khoản, mật khẩu thật hoặc thông tin kết nối database cá nhân.
+- Nhật ký làm việc từng ngày hoặc báo cáo tiến độ môn học.
 
-# Chạy kiểm thử
-npm test
-```
+Những nội dung này nên được đặt trong các tài liệu chuyên biệt thuộc `docs/`.
 
-## Prototype và Wireframe — Sprint 1
+## 5. Thứ tự ưu tiên khi xây dựng README
 
-Bản thiết kế Figma đã hoàn thiện cho 5 luồng đã thống nhất, sử dụng dữ liệu giả và đang chờ duyệt. Repository lưu tài liệu bàn giao; prototype chưa kết nối backend và chưa được chuyển thành mã nguồn frontend.
+Nếu muốn README chuyên nghiệp và hữu ích cho người truy cập GitHub, nên ưu tiên theo thứ tự:
 
-- [Báo cáo thiết kế chi tiết](docs/PROTOTYPE_WIREFRAME_REPORT.md)
-- [Hướng dẫn xem và duyệt 5 luồng](docs/PROTOTYPE_REVIEW_GUIDE.md)
-- [Mở file thiết kế Figma](https://www.figma.com/design/Om3u1MbUXlSfRC6l8iN4px?node-id=3-2)
-- [Chạy prototype desktop](https://www.figma.com/proto/Om3u1MbUXlSfRC6l8iN4px?node-id=3-2&starting-point-node-id=3%3A2)
-- [Chạy prototype mobile](https://www.figma.com/proto/Om3u1MbUXlSfRC6l8iN4px?node-id=11-1992&starting-point-node-id=11%3A1992)
+1. **Overview & Features:** Giúp người đọc hiểu dự án và những gì hệ thống cung cấp.
+2. **Screenshots:** Giúp người đọc hình dung sản phẩm thực tế.
+3. **Technology Stack & Architecture:** Giúp người đọc hiểu cách hệ thống được xây dựng.
+4. **Getting Started:** Giúp người khác có thể tự cài đặt và chạy dự án.
+5. **Documentation:** Giúp người đọc tìm hiểu sâu hơn về hệ thống.
 
-## 8. Một số lưu ý
+## 6. Định hướng chung
 
-- Đảm bảo PostgreSQL đang hoạt động trước khi khởi chạy Backend.
-- Kiểm tra thông tin kết nối cơ sở dữ liệu nếu Backend không thể khởi động.
-- Đảm bảo URL API của Frontend khớp với địa chỉ Backend.
-- Kiểm tra cấu hình CORS nếu Frontend không thể gửi request đến Backend.
-- Không commit các file chứa thông tin đăng nhập hoặc biến môi trường cá nhân lên GitHub.
+README nên giống một trang giới thiệu sản phẩm kết hợp với hướng dẫn khởi chạy, không phải một báo cáo đồ án.
 
----
+Đối với BlueMoon, cần đặc biệt chú trọng hai phần:
+
+- **Screenshots:** Thể hiện sản phẩm có giao diện và chức năng thực tế.
+- **Getting Started:** Đảm bảo người khác có thể clone repository, thiết lập môi trường và chạy dự án trên máy cá nhân.
+
+Nên hoàn thiện nội dung README trước, sau đó bổ sung ảnh giao diện và kiểm tra lại các đường dẫn tài liệu khi đã chốt cấu trúc thư mục.
