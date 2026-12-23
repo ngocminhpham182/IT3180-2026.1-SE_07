@@ -13,6 +13,7 @@ public record BillingPeriodResponse(
         LocalDate startDate,
         LocalDate endDate,
         BillingPeriodStatus status,
+        boolean generated,
         Instant generatedAt,
         Instant closedAt
 ) {
@@ -24,6 +25,7 @@ public record BillingPeriodResponse(
                 period.getStartDate(),
                 period.getEndDate(),
                 period.getStatus(),
+                period.getGeneratedAt() != null,
                 period.getGeneratedAt(),
                 period.getClosedAt()
         );

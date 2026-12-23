@@ -2,6 +2,7 @@ package com.example.bluemoon.repository;
 
 import com.example.bluemoon.dto.BillingPeriodSummaryResponse;
 import com.example.bluemoon.dto.FeeGenerationAggregate;
+import com.example.bluemoon.dto.ManualFeeAggregate;
 import com.example.bluemoon.dto.ReceivableDueRow;
 import com.example.bluemoon.dto.SkippedReceivableProjection;
 import com.example.bluemoon.model.BillingPeriod;
@@ -147,7 +148,7 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
     List<SkippedReceivableProjection> getSkippedReceivables();
 
     @Query(value = """
-    SELECT COUNT(DISTINCT h.id)
+    SELECT DISTINCT h.id
     FROM household h
     LEFT JOIN apartment a ON a.id = h.apartment_id
     WHERE h.status = 'ACTIVE'
@@ -176,7 +177,39 @@ public interface ReceivableRepository extends JpaRepository<Receivable, Long> {
             )
       )
     """, nativeQuery = true)
-    long countHouseholdsToGenerate();
+    List<Long> findHouseholdIdsToGenerate();
+
+    @Query("SELECT DISTINCT r.household.id FROM Receivable r WHERE r.billingPeriod.id = :billingPeriodId")
+    List<Long> findHouseholdIdsByBillingPeriodId(@Param("billingPeriodId") Long billingPeriodId);
+
+    /**
+     * Các khoản MANUAL (điện, nước, internet, gửi xe) đang áp dụng, kèm số khoản và số tiền đã có trong kỳ.
+     * Khoản chưa có số liệu vẫn được trả về với số lượng 0.
+     */
+    @Query(value = """
+    SELECT
+        f.id AS "feeCategoryId",
+        f.code AS "feeCode",
+        f.name AS "feeName",
+        COUNT(r.id) AS "receivableCount",
+        COALESCE(SUM(r.amount_due), 0) AS "totalAmount",
+        NOT EXISTS (
+            SELECT 1
+            FROM utility_rate ur
+            WHERE ur.fee_category_id = f.id
+              AND ur.input_mode = 'QUANTITY'
+              AND ur.service_type LIKE 'PARKING%'
+        ) AS "inputRequired"
+    FROM fee_category f
+    LEFT JOIN receivable r
+           ON r.fee_category_id = f.id
+          AND r.billing_period_id = :billingPeriodId
+    WHERE f.calculation_method = 'MANUAL'
+    GROUP BY f.id, f.code, f.name, f.fee_kind, f.is_active
+    HAVING (f.fee_kind = 'MANDATORY' AND f.is_active = TRUE) OR COUNT(r.id) > 0
+    ORDER BY f.id
+    """, nativeQuery = true)
+    List<ManualFeeAggregate> getManualFeeAggregates(@Param("billingPeriodId") Long billingPeriodId);
 
     @Query(value = """
     SELECT COUNT(*)

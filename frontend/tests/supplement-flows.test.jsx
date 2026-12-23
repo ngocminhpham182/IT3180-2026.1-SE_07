@@ -366,6 +366,49 @@ it("US14 previews skipped households before generating once and showing frozen p
   ).not.toBeInTheDocument();
   expect(writes(f)).toHaveLength(2);
 });
+it("US14 preview lists every fee, including those still waiting for input", async () => {
+  billing((p) =>
+    p.endsWith("/generate")
+      ? ok({
+          ...summary,
+          byFee: [
+            ...summary.byFee,
+            {
+              feeCategoryId: 3,
+              feeName: "Tiền điện",
+              receivableCount: 0,
+              totalAmount: 0,
+              inputRequired: true,
+            },
+            {
+              feeCategoryId: 6,
+              feeName: "Phí gửi xe ô tô",
+              receivableCount: 2,
+              totalAmount: 2400000,
+              inputRequired: false,
+            },
+          ],
+        })
+      : undefined,
+  );
+  app("/ky-thu/10");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Lập danh sách", exact: true }),
+  );
+  await screen.findByRole("dialog");
+  expect(screen.getByRole("row", { name: /Phí dịch vụ/ })).toBeInTheDocument();
+  expect(
+    screen.getByRole("row", { name: "Tiền điện 0 Chưa nhập số liệu" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("row", { name: /Phí gửi xe ô tô 2 2\.400\.000/ }),
+  ).toBeInTheDocument();
+  expect(
+    within(screen.getByRole("dialog")).getByRole("link", {
+      name: "Thu hộ điện nước",
+    }),
+  ).toHaveAttribute("href", "/thu-ho?ky=10");
+});
 it("US14 NO_ACTIVE_FEE gives a path to create fees", async () => {
   billing((p) => (p.endsWith("/generate") ? fail("NO_ACTIVE_FEE") : undefined));
   app("/ky-thu/10");

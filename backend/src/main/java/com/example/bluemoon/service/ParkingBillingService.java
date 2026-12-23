@@ -15,9 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * US-28: tự động đưa phí gửi xe hằng tháng vào kỳ thu.
@@ -39,7 +41,7 @@ public class ParkingBillingService {
 
     @Transactional
     public Map<String, Object> generate(Long periodId, AppUser actor) {
-        return generate(periodId, actor, false);
+        return generate(periodId, actor, false, null);
     }
 
     /**
@@ -48,10 +50,19 @@ public class ParkingBillingService {
      */
     @Transactional
     public Map<String, Object> generateLenient(Long periodId, AppUser actor) {
-        return generate(periodId, actor, true);
+        return generate(periodId, actor, true, null);
     }
 
-    private Map<String, Object> generate(Long periodId, AppUser actor, boolean lenient) {
+    /** Tính thử phần phí gửi xe mà {@link #generateLenient} sẽ lập cho kỳ, không ghi CSDL. */
+    @Transactional
+    public Preview preview(Long periodId, AppUser actor) {
+        Preview preview = new Preview();
+        generate(periodId, actor, true, preview);
+        return preview;
+    }
+
+    /** @param preview khác {@code null} thì chỉ tính và cộng kết quả vào đây, không lưu */
+    private Map<String, Object> generate(Long periodId, AppUser actor, boolean lenient, Preview preview) {
         // Kiểm tra kỳ thu tồn tại và đang mở trước, kể cả khi chưa loại xe nào có đơn giá.
         Map<String, Object> period = utilityChargeService.loadPeriod(periodId, true);
         utilityChargeService.requireOpen(period);
@@ -118,6 +129,10 @@ public class ParkingBillingService {
                     if (computed == null) {
                         continue;
                     }
+                    if (preview != null) {
+                        preview.add(Db.longValue(rate.get("feeCategoryId")), computed);
+                        continue;
+                    }
                     saved = utilityChargeService.persist(ctx, computed);
                 } catch (ApiBusinessException | AppValidationException e) {
                     if (!lenient) {
@@ -156,4 +171,34 @@ public class ParkingBillingService {
         return data;
     }
 
+    /** Phần thay đổi so với các khoản phải thu đang có của kỳ, gộp theo khoản thu. */
+    public static final class Preview {
+        private final Map<Long, Long> countByFee = new LinkedHashMap<>();
+        private final Map<Long, BigDecimal> amountByFee = new LinkedHashMap<>();
+        private final Set<Long> householdIds = new HashSet<>();
+
+        void add(Long feeCategoryId, UtilityChargeService.Computed computed) {
+            boolean hadReceivable = computed.existing != null && computed.existing.get("receivableId") != null;
+            boolean hasReceivable = computed.amount.signum() > 0;
+            BigDecimal oldAmount = hadReceivable ? Db.decimal(computed.existing.get("amount")) : BigDecimal.ZERO;
+
+            countByFee.merge(feeCategoryId, (hasReceivable ? 1L : 0L) - (hadReceivable ? 1L : 0L), Long::sum);
+            amountByFee.merge(feeCategoryId, computed.amount.subtract(oldAmount), BigDecimal::add);
+            if (hasReceivable) {
+                householdIds.add(computed.householdId);
+            }
+        }
+
+        public long count(Long feeCategoryId) {
+            return countByFee.getOrDefault(feeCategoryId, 0L);
+        }
+
+        public BigDecimal amount(Long feeCategoryId) {
+            return amountByFee.getOrDefault(feeCategoryId, BigDecimal.ZERO);
+        }
+
+        public Set<Long> householdIds() {
+            return householdIds;
+        }
+    }
 }
