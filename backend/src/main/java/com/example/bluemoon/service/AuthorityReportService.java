@@ -791,7 +791,8 @@ public class AuthorityReportService {
         movementParams.put("asOf", asOf);
         for (Map<String, Object> movement : db.list("""
                 SELECT m.resident_id AS "residentId", m.movement_type AS "movementType",
-                       m.effective_date AS "effectiveDate", m.start_date AS "startDate", m.end_date AS "endDate"
+                       m.effective_date AS "effectiveDate", m.start_date AS "startDate", m.end_date AS "endDate",
+                       m.is_initial AS "isInitial"
                 FROM resident_movement m
                 JOIN resident r ON r.id = m.resident_id
                 JOIN household h ON h.id = r.household_id
@@ -815,6 +816,11 @@ public class AuthorityReportService {
                 from = movement.get("startDate") != null
                         ? (LocalDate) movement.get("startDate")
                         : (LocalDate) movement.get("effectiveDate");
+                LocalDate end = (LocalDate) movement.get("endDate");
+                if (RESIDING.equals(status) && end != null) {
+                    // Tạm vắng / tạm trú đã hết hạn: đang cư trú trở lại từ ngày sau ngày kết thúc.
+                    from = end.plusDays(1);
+                }
             }
             resident.put("statusFrom", RESIDING.equals(status) && from == null ? resident.get("moveInDate") : from);
             if (!current) {
@@ -841,7 +847,9 @@ public class AuthorityReportService {
         return switch ((String) movement.get("movementType")) {
             case "MOVE_OUT", "DEATH" -> null;
             case "TEMPORARY_ABSENCE" -> end != null && end.isBefore(asOf) ? RESIDING : TEMPORARILY_ABSENT;
-            case "TEMPORARY_RESIDENCE" -> end != null && end.isBefore(asOf) ? null : TEMPORARY_RESIDENCE;
+            // Hết hạn tạm trú: khách (biến động ban đầu) đã rời đi, thành viên sẵn có của hộ vẫn cư trú.
+            case "TEMPORARY_RESIDENCE" -> end == null || !end.isBefore(asOf) ? TEMPORARY_RESIDENCE
+                    : Boolean.TRUE.equals(movement.get("isInitial")) ? null : RESIDING;
             default -> RESIDING;
         };
     }
