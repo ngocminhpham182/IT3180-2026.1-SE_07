@@ -39,6 +39,9 @@ function Skipped({ items = [] }) {
   );
 }
 function GenerationSummary({ value }) {
+  const waiting = value.byFee?.some(
+    (f) => f.inputRequired && f.receivableCount === 0,
+  );
   return (
     <>
       <p>
@@ -60,12 +63,25 @@ function GenerationSummary({ value }) {
               <tr key={f.feeCategoryId}>
                 <td>{f.feeName}</td>
                 <td>{f.receivableCount}</td>
-                <td>{money(f.totalAmount)}</td>
+                <td>
+                  {f.inputRequired && f.receivableCount === 0
+                    ? "Chưa nhập số liệu"
+                    : money(f.totalAmount)}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {waiting && (
+        <p>
+          Khoản chưa nhập số liệu sẽ được cộng vào kỳ khi nhập tại trang{" "}
+          <Link to={`/thu-ho?ky=${value.billingPeriodId}`}>
+            Thu hộ điện nước
+          </Link>
+          .
+        </p>
+      )}
       <p>
         {value.inactiveHouseholdCount || 0} hộ ngừng hoạt động không được đưa
         vào danh sách.

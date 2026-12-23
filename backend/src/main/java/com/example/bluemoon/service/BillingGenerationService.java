@@ -4,6 +4,7 @@ package com.example.bluemoon.service;
 import com.example.bluemoon.dto.BillingGenerationResponse;
 import com.example.bluemoon.dto.FeeGenerationAggregate;
 import com.example.bluemoon.dto.FeeGenerationSummary;
+import com.example.bluemoon.dto.ManualFeeAggregate;
 import com.example.bluemoon.dto.SkippedReceivable;
 import com.example.bluemoon.exception.*;
 import com.example.bluemoon.model.AppUser;
@@ -17,7 +18,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -86,66 +90,77 @@ public class BillingGenerationService {
             throw new NothingToGenerateException(skipped);
         }
 
-        long householdCount =
-                receivableRepository.countHouseholdsToGenerate();
+        Set<Long> householdIds = new HashSet<>(
+                receivableRepository.findHouseholdIdsToGenerate());
 
         long inactiveHouseholdCount =
                 receivableRepository.countInactiveHouseholds();
 
-        BigDecimal totalAmount = aggregates.stream()
-                .map(FeeGenerationAggregate::getTotalAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        List<FeeGenerationSummary> byFee = aggregates.stream()
-                .map(item -> new FeeGenerationSummary(
-                        item.getFeeCategoryId(),
-                        item.getFeeCode(),
-                        item.getFeeName(),
-                        item.getReceivableCount(),
-                        item.getTotalAmount()
-                ))
-                .toList();
-
-        // 8. Dry run: chỉ trả kết quả tính toán
+        // 8. Dry run: chỉ tính thử phí gửi xe, không ghi dữ liệu.
+        //    Generate thật: INSERT hàng loạt rồi lập phí gửi xe cho các hộ có xe ACTIVE.
+        ParkingBillingService.Preview parking = null;
         if (dryRun) {
-            return new BillingGenerationResponse(
+            parking = parkingBillingService.preview(period.getId(), currentUser);
+            householdIds.addAll(parking.householdIds());
+        } else {
+            int insertedCount = receivableRepository.generateReceivables(
                     period.getId(),
-                    true,
-                    generatedCount,
-                    householdCount,
-                    totalAmount,
-                    byFee,
-                    skipped,
-                    inactiveHouseholdCount
+                    currentUser.getId()
             );
+
+            // Đảm bảo số lượng INSERT khớp với số đã tính
+            if (insertedCount != generatedCount) {
+                throw new IllegalStateException(
+                        "Số receivable được lập không khớp với kết quả tính toán"
+                );
+            }
+
+            period.setGeneratedAt(Instant.now());
+            period.setGeneratedBy(currentUser);
+
+            billingPeriodRepository.save(period);
+            parkingBillingService.generateLenient(period.getId(), currentUser);
         }
+        householdIds.addAll(
+                receivableRepository.findHouseholdIdsByBillingPeriodId(period.getId()));
 
-        // 9. Generate thật: INSERT hàng loạt
-        int insertedCount = receivableRepository.generateReceivables(
-                period.getId(),
-                currentUser.getId()
-        );
-
-        // Đảm bảo số lượng INSERT khớp với số đã tính
-        if (insertedCount != generatedCount) {
-            throw new IllegalStateException(
-                    "Số receivable được lập không khớp với kết quả tính toán"
-            );
+        // 9. Tổng hợp mọi khoản thu của kỳ: khoản tự tính, phí gửi xe và khoản thu hộ (điện, nước, internet)
+        List<FeeGenerationSummary> byFee = new ArrayList<>();
+        for (FeeGenerationAggregate item : aggregates) {
+            byFee.add(new FeeGenerationSummary(
+                    item.getFeeCategoryId(),
+                    item.getFeeCode(),
+                    item.getFeeName(),
+                    item.getReceivableCount(),
+                    item.getTotalAmount(),
+                    false
+            ));
         }
-
-        // 10. Đánh dấu kỳ đã được lập và tự động lập phí gửi xe cho các hộ có xe ACTIVE
-        period.setGeneratedAt(Instant.now());
-        period.setGeneratedBy(currentUser);
-
-        billingPeriodRepository.save(period);
-        parkingBillingService.generateLenient(period.getId(), currentUser);
+        for (ManualFeeAggregate item : receivableRepository.getManualFeeAggregates(period.getId())) {
+            long count = item.getReceivableCount();
+            BigDecimal amount = item.getTotalAmount();
+            if (parking != null) {
+                count += parking.count(item.getFeeCategoryId());
+                amount = amount.add(parking.amount(item.getFeeCategoryId()));
+            }
+            byFee.add(new FeeGenerationSummary(
+                    item.getFeeCategoryId(),
+                    item.getFeeCode(),
+                    item.getFeeName(),
+                    count,
+                    amount,
+                    Boolean.TRUE.equals(item.getInputRequired())
+            ));
+        }
 
         return new BillingGenerationResponse(
                 period.getId(),
-                false,
-                generatedCount,
-                householdCount,
-                totalAmount,
+                dryRun,
+                byFee.stream().mapToLong(FeeGenerationSummary::receivableCount).sum(),
+                householdIds.size(),
+                byFee.stream()
+                        .map(FeeGenerationSummary::totalAmount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add),
                 byFee,
                 skipped,
                 inactiveHouseholdCount
