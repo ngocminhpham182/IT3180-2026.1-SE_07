@@ -186,7 +186,7 @@ As a kế toán, I want to tự động lập danh sách các khoản phải thu
 | AC2 | Thất bại | Không tạo trùng | Kỳ thu đó đã được lập danh sách. | Kế toán lập lại. | Hệ thống cảnh báo và không tạo bản ghi trùng. | Đáp ứng |
 | AC3 | Không đủ điều kiện | Chưa có khoản thu hiệu lực | Chưa có khoản thu bắt buộc nào đang hiệu lực. | Kế toán nhấn “Lập danh sách”. | Hệ thống không lập và báo cần tạo khoản thu trước. | Đáp ứng |
 | AC4 | Hệ thống | Tính đúng từng hộ | Danh sách tháng đã lập. | Kế toán mở chi tiết một hộ. | Số tiền của hộ đúng theo diện tích và đơn giá của kỳ, đơn giá áp dụng được lưu kèm. | Đáp ứng |
-| AC5 | Hệ thống | Tự lập kỳ hằng tháng | Đã có khoản thu “Phí quản lý chung cư”/“Phí dịch vụ chung cư” đang áp dụng, chu kỳ hằng tháng. | Đến 00:00 ngày 1 hằng tháng (giờ Việt Nam). | Hệ thống tự tạo kỳ PERIOD-yyyyMM (nếu chưa có), lập khoản phải thu cho hai khoản phí này và phát thông báo thu phí một lần. | Đáp ứng |
+| AC5 | Hệ thống | Tự lập kỳ hằng tháng | Danh mục khoản thu (bảng fee_category) có ít nhất một khoản bắt buộc đang áp dụng, chu kỳ hằng tháng. | Đến 00:00 ngày 1 hằng tháng (giờ Việt Nam). | Hệ thống tự tạo kỳ PERIOD-yyyyMM (nếu chưa có), lập khoản phải thu cho mọi khoản thu đó trong fee_category (tính theo diện tích hoặc mức cố định), lập phí gửi xe cho hộ có xe và phát thông báo thu phí một lần. | Đáp ứng |
 
 ### US-15 · F03.4 · Must · Hoàn thành
 

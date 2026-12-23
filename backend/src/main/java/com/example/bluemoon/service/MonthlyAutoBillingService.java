@@ -10,6 +10,7 @@ import com.example.bluemoon.model.BillingPeriod;
 import com.example.bluemoon.model.FeeCategory;
 import com.example.bluemoon.model.enums.BillingCycle;
 import com.example.bluemoon.model.enums.BillingPeriodStatus;
+import com.example.bluemoon.model.enums.CalculationMethod;
 import com.example.bluemoon.model.enums.FeeKind;
 import com.example.bluemoon.model.enums.NotificationType;
 import com.example.bluemoon.repository.AppUserRepository;
@@ -32,8 +33,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Tự động lập kỳ thu định kỳ đầu tháng (chỉ gồm Phí quản lý chung cư và Phí dịch vụ chung cư)
- * và phát thông báo thu phí tới từng cư dân trong các hộ gia đình đang hoạt động.
+ * Tự động lập kỳ thu định kỳ đầu tháng cho toàn bộ các khoản phí bắt buộc hàng tháng
+ * (tính theo diện tích/cố định + phí gửi xe cho hộ có xe) và phát thông báo thu phí tới từng hộ.
  */
 @Slf4j
 @Service
@@ -41,7 +42,7 @@ import java.util.Optional;
 public class MonthlyAutoBillingService {
 
     private static final String AUTO_NOTICE_MESSAGE =
-            "Thông báo thu phí định kỳ đầu tháng (gồm Phí quản lý chung cư và Phí dịch vụ chung cư).";
+            "Thông báo thu phí định kỳ đầu tháng cho các khoản phí bắt buộc hàng tháng.";
 
     private final BillingPeriodRepository billingPeriodRepository;
     private final FeeCategoryRepository feeCategoryRepository;
@@ -105,11 +106,11 @@ public class MonthlyAutoBillingService {
             List<FeeCategory> targetFees = feeCategoryRepository.search(FeeKind.MANDATORY, true, "")
                     .stream()
                     .filter(f -> f.getBillingCycle() == BillingCycle.MONTHLY)
-                    .filter(MonthlyAutoBillingService::isApartmentManagementOrServiceFee)
+                    .filter(MonthlyAutoBillingService::isAutoGeneratableFixedOrAreaFee)
                     .toList();
 
             if (targetFees.isEmpty()) {
-                log.warn("Không tìm thấy khoản thu Phí quản lý chung cư hoặc Phí dịch vụ chung cư đang hoạt động để lập kỳ {}.",
+                log.warn("Không tìm thấy khoản thu bắt buộc hàng tháng đang hoạt động để lập kỳ {}.",
                         period.getCode());
                 return new AutoBillingResult(period.getId(), period.getCode(), periodCreated, 0, false);
             }
@@ -125,7 +126,7 @@ public class MonthlyAutoBillingService {
                 period.setGeneratedAt(Instant.now(clock));
                 period.setGeneratedBy(actor);
                 billingPeriodRepository.saveAndFlush(period);
-                log.info("Đã tự động lập {} khoản phải thu (Phí quản lý & Phí dịch vụ chung cư) cho kỳ {}.",
+                log.info("Đã tự động lập {} khoản phải thu (các khoản bắt buộc hằng tháng) cho kỳ {}.",
                         receivablesGenerated, period.getCode());
                 // US-28: lập phí gửi xe trước khi phát thông báo để số tiền trong thông báo đã gồm phí gửi xe.
                 log.info("Phí gửi xe tự động kỳ {}: {}", period.getCode(),
@@ -167,20 +168,15 @@ public class MonthlyAutoBillingService {
     }
 
     /**
-     * Chỉ chọn đúng 2 loại phí bắt buộc định kỳ theo yêu cầu:
-     * Phí quản lý chung cư và Phí dịch vụ chung cư.
+     * Chọn tất cả các khoản phí bắt buộc hàng tháng tính theo diện tích hoặc cố định.
+     * Các khoản MANUAL (điện, nước, internet, gửi xe) được lập qua module thu hộ / gửi xe.
      */
-    static boolean isApartmentManagementOrServiceFee(FeeCategory fee) {
+    static boolean isAutoGeneratableFixedOrAreaFee(FeeCategory fee) {
         if (fee == null) {
             return false;
         }
-        String normalizedName = normalize(fee.getName());
-        if (normalizedName.contains("phi quan ly chung cu")
-                || normalizedName.contains("phi dich vu chung cu")) {
-            return true;
-        }
-        String code = fee.getCode() == null ? "" : fee.getCode().trim().toUpperCase(Locale.ROOT);
-        return code.startsWith("FEE-QL") || code.startsWith("FEE-DV");
+        return fee.getCalculationMethod() == CalculationMethod.PER_AREA
+                || fee.getCalculationMethod() == CalculationMethod.FIXED;
     }
 
     private AppUser resolveSystemActor() {

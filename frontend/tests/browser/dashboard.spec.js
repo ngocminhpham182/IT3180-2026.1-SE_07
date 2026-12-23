@@ -74,14 +74,22 @@ test("dashboard: real UI preview, role permissions, failure and empty states", a
         user: account,
       },
       "/me": account,
-      "/residents": list([], 2485),
-      "/households": list([], 842),
+      "/apartments": list([], 842),
+      "/authority/reports/dashboard": {
+        totalResidents: 2485,
+        byResidencyStatus: {
+          RESIDING: 2400,
+          TEMPORARY_RESIDENCE: 60,
+          TEMPORARILY_ABSENT: 25,
+        },
+      },
       "/resident-requests": list(
         mode === "empty" ? [] : requests,
         mode === "empty" ? 0 : 12,
       ),
       "/notifications/batches": list(mode === "empty" ? [] : notices),
       "/dashboard/fee-overview": overview,
+      "/dashboard/top-debtors": [],
       "/dashboard/fee-statistics": {
         items:
           mode === "empty"
@@ -104,7 +112,11 @@ test("dashboard: real UI preview, role permissions, failure and empty states", a
   await page.locator("#password").fill("preview-password");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator(".dash-stat-value").first()).toContainText("2.485");
+  // Thẻ đầu là "Tổng số căn hộ", thẻ thứ hai là "Tổng số cư dân".
+  const stats = page.locator(".dash-stat");
+  await expect(stats.nth(0)).toContainText("Tổng số căn hộ");
+  await expect(stats.nth(0).locator(".dash-stat-value")).toContainText("842");
+  await expect(stats.nth(1).locator(".dash-stat-value")).toContainText("2.485");
   await expect(
     page.getByText("Nguyễn Minh Anh", { exact: true }),
   ).toBeVisible();
@@ -113,11 +125,7 @@ test("dashboard: real UI preview, role permissions, failure and empty states", a
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    const note = document.querySelector(".dash-footnote > span:last-child");
-    note.textContent = "Bản xem trước · Dữ liệu minh họa";
-  });
+  await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: `artifacts/dashboard-${testInfo.project.name}.png`,
     fullPage: true,
@@ -145,12 +153,12 @@ test("dashboard: real UI preview, role permissions, failure and empty states", a
   await expect(page.getByRole("alert")).toContainText(
     "Một số số liệu chưa tải được",
   );
-  await expect(
-    page.locator(".dash-stat").nth(2).locator(".dash-stat-value"),
-  ).toContainText("—");
+  // "Tỷ lệ thu phí" lấy từ fee-overview nên phải hiện gạch ngang khi API này lỗi.
+  await expect(stats.nth(5)).toContainText("Tỷ lệ thu phí");
+  await expect(stats.nth(5).locator(".dash-stat-value")).toContainText("—");
   mode = "empty";
   await page.getByRole("button", { name: "Tải lại dashboard" }).click();
-  await expect(page.getByText("Không có đề nghị chờ duyệt.")).toBeVisible();
+  await expect(page.getByText("Không có yêu cầu nào.")).toBeVisible();
   await expect(
     page.getByText("Chưa có số liệu thu phí trong năm."),
   ).toBeVisible();
@@ -163,7 +171,7 @@ test("dashboard: real UI preview, role permissions, failure and empty states", a
   await page.locator("#password").fill("preview-password");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Tổng kết thu phí" }),
+    page.getByRole("heading", { name: "Danh sách công nợ cần chú ý" }),
   ).toBeVisible();
   expect(paths).not.toContain("/resident-requests");
   expect(errors).toEqual([]);

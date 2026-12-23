@@ -9,7 +9,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Lịch chạy tự động lúc 00:00 ngày mùng 1 hàng tháng (giờ Việt Nam) để lập kỳ thu
- * (Phí quản lý chung cư và Phí dịch vụ chung cư) và phát thông báo thu phí tới cư dân.
+ * cho mọi khoản thu bắt buộc hằng tháng đang áp dụng trong fee_category, lập phí gửi xe
+ * và phát thông báo thu phí tới cư dân.
  */
 @Slf4j
 @Component

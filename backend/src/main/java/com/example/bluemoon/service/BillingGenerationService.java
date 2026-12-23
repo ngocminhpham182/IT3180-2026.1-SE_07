@@ -25,6 +25,7 @@ public class BillingGenerationService {
 
     private final BillingPeriodRepository billingPeriodRepository;
     private final ReceivableRepository receivableRepository;
+    private final ParkingBillingService parkingBillingService;
 
     @Transactional
     public BillingGenerationResponse generate(
@@ -132,11 +133,12 @@ public class BillingGenerationService {
             );
         }
 
-        // 10. Đánh dấu kỳ đã được lập
+        // 10. Đánh dấu kỳ đã được lập và tự động lập phí gửi xe cho các hộ có xe ACTIVE
         period.setGeneratedAt(Instant.now());
         period.setGeneratedBy(currentUser);
 
         billingPeriodRepository.save(period);
+        parkingBillingService.generateLenient(period.getId(), currentUser);
 
         return new BillingGenerationResponse(
                 period.getId(),

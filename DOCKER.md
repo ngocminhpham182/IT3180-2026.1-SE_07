@@ -18,20 +18,22 @@ docker compose ps
 Mở http://localhost:3000. Nếu cổng này bận, đổi `WEB_PORT` trong `.env`.
 Trên Linux/macOS dùng `cp .env.example .env`. Không ghi đè `.env` đã có cấu hình của bạn.
 
-Khi `DEMO_ENABLED=true` và chưa có user, hộ hoặc cư dân, backend tạo:
+Khi backend khởi động lần đầu, Flyway chạy `backend/src/main/resources/db/migration/` để tạo schema
+và nạp dữ liệu mẫu (42 căn hộ, 26 hộ, 77 nhân khẩu, kỳ thu 12/2026 và tài khoản cho bốn vai trò):
 
 | Tên đăng nhập | Vai trò |
 | --- | --- |
-| `bqt01` | Ban quản trị |
-| `ketoan01` | Kế toán |
-| `cudan01` | Cư dân, liên kết chủ hộ DEMO001 / căn A101 |
-| `coquan01` | Cơ quan chức năng |
+| `haian`, `quyet` | Ban quản trị |
+| `mailan`, `hoangnam` | Kế toán |
+| `vanan`, `tranbinh`, `qvinh`, `dungbui`, `vandung`, `phgia` | Cư dân |
+| `vanthang` | Cơ quan chức năng |
 
-Mật khẩu chung là `DEMO_PASSWORD` trong `.env` (ví dụ mặc định: `BlueMoonDemo2026!`).
-Seeder chạy trong transaction, mã hóa mật khẩu và không ghi đè dữ liệu đã có.
-Thay đổi `DEMO_PASSWORD` sau lần khởi tạo không đổi mật khẩu tài khoản đã tồn tại.
-Demo chỉ tạo một hộ, một cư dân và bốn tài khoản; số thu phí trên dashboard ban đầu có thể bằng 0.
+Mật khẩu của các tài khoản mẫu nằm trong `docs/database/account.json`. Chỉ dùng cho demo local.
 Các thao tác trên UI dùng API và PostgreSQL thật, không dùng mock.
+
+`DEMO_ENABLED` và `DEMO_PASSWORD` thuộc bộ tạo dữ liệu demo cũ (`bqt01`, `ketoan01`, `cudan01`, `coquan01`).
+Bộ này chỉ chạy khi database chưa có tài khoản, căn hộ, hộ hay cư dân nào; vì migration đã nạp dữ liệu mẫu
+nên nó không còn tạo gì. Có thể để `DEMO_ENABLED=false`.
 
 ## Development frontend
 
@@ -39,7 +41,7 @@ Các thao tác trên UI dùng API và PostgreSQL thật, không dùng mock.
 docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait --wait-timeout 300
 ```
 
-Vẫn mở http://localhost:3000. Sửa `frontend2/src`, `public` hoặc `index.html` sẽ hot reload.
+Vẫn mở http://localhost:3000. Sửa `frontend/src`, `public` hoặc `index.html` sẽ hot reload.
 Dependencies nằm trong image Linux, không dùng `node_modules` của Windows.
 Sau khi sửa package.json/package-lock.json, chạy lại lệnh build phía trên.
 Backend vẫn chạy JAR; sửa Java thì build lại service:
@@ -59,7 +61,7 @@ Muốn về bản FE đã build: `docker compose up -d --build --force-recreate 
 - Database: PostgreSQL 17, named volume `bluemoon_postgres_data` mặc định. Compose không mở cổng database ở bản demo thường.
 - Healthcheck chờ PostgreSQL sẵn sàng, backend hoàn tất startup và truy vấn được database, rồi mới chạy frontend.
 - `/health` chỉ trả `UP`/`DOWN`, không trả thông tin kết nối. `/healthz` kiểm tra Nginx.
-- Schema hiện dùng Hibernate `update` và các initializer của repo. Đây là cấu hình local/demo; triển khai thật cần migration có phiên bản và kiểm thử nâng cấp.
+- Schema và dữ liệu mẫu do Flyway tạo (`V1__initial_database_setup.sql`; `beforeMigrate.sql` tạo hàm `f_unaccent` trước khi migrate). Profile `docker` còn bật Hibernate `update` và các initializer của repo để bổ sung phần thiếu. Thay đổi schema mới phải viết thành migration có phiên bản.
 
 ```powershell
 docker compose logs --tail=100 backend
@@ -74,9 +76,9 @@ chỉ dùng nếu chủ động muốn tạo lại demo từ đầu.
 ## Kiểm tra sau khi khởi động
 
 1. Ba service đều healthy trong `docker compose ps`.
-2. Đăng nhập `bqt01`, xem Trang chủ; tải lại `/ho-so` không bị 404.
+2. Đăng nhập `haian`, xem Trang chủ; tải lại `/ho-so` không bị 404.
 3. Chuyển dark mode, tải lại trang và kiểm tra lựa chọn vẫn được giữ.
-4. Đăng nhập `cudan01` và kiểm tra hộ A101.
+4. Đăng nhập `vanan` và kiểm tra hộ ở căn 207.
 5. Tạo dữ liệu qua UI, chạy `docker compose down` rồi `up -d`; dữ liệu vẫn còn.
 
 `.env`, cấu hình local, build output, ảnh kiểm thử và node_modules không được đóng vào image.

@@ -25,9 +25,13 @@ public class DatabaseSequenceSynchronizer implements ApplicationRunner {
                     seq text;
                 BEGIN
                     FOR tbl IN 
-                        SELECT table_name 
-                        FROM information_schema.tables 
-                        WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+                        SELECT t.table_name
+                        FROM information_schema.tables t
+                        JOIN information_schema.columns c
+                          ON c.table_schema = t.table_schema
+                         AND c.table_name = t.table_name
+                         AND c.column_name = 'id'
+                        WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
                     LOOP
                         seq := pg_get_serial_sequence(tbl, 'id');
                         IF seq IS NOT NULL THEN

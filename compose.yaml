@@ -36,7 +36,7 @@ services:
     restart: unless-stopped
   frontend:
     build:
-      context: ./frontend2
+      context: ./frontend
       target: production
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:80"

@@ -392,7 +392,7 @@ As a kế toán, I want to tự động lập danh sách các khoản phải thu
 | AC2 | Không tạo trùng | Kỳ thu đó đã được lập danh sách. | Kế toán lập lại. | Hệ thống cảnh báo và không tạo bản ghi trùng. | Đáp ứng |
 | AC3 | Chưa có khoản thu hiệu lực | Chưa có khoản thu bắt buộc nào đang hiệu lực. | Kế toán nhấn “Lập danh sách”. | Hệ thống không lập và báo cần tạo khoản thu trước. | Đáp ứng |
 | AC4 | Tính đúng từng hộ | Danh sách tháng đã lập. | Kế toán mở chi tiết một hộ. | Số tiền của hộ đúng theo diện tích và đơn giá của kỳ, đơn giá áp dụng được lưu kèm. | Đáp ứng |
-| AC5 | Tự lập kỳ hằng tháng | Đã có khoản thu “Phí quản lý chung cư”/“Phí dịch vụ chung cư” đang áp dụng, chu kỳ hằng tháng. | Đến 00:00 ngày 1 hằng tháng (giờ Việt Nam). | Hệ thống tự tạo kỳ PERIOD-yyyyMM (nếu chưa có), lập khoản phải thu cho hai khoản phí này và phát thông báo thu phí một lần. | Đáp ứng |
+| AC5 | Tự lập kỳ hằng tháng | Danh mục khoản thu (bảng fee_category) có ít nhất một khoản bắt buộc đang áp dụng, chu kỳ hằng tháng. | Đến 00:00 ngày 1 hằng tháng (giờ Việt Nam). | Hệ thống tự tạo kỳ PERIOD-yyyyMM (nếu chưa có), lập khoản phải thu cho mọi khoản thu đó trong fee_category (tính theo diện tích hoặc mức cố định), lập phí gửi xe cho hộ có xe và phát thông báo thu phí một lần. | Đáp ứng |
 
 ### US-15 – Hoàn thành
 
@@ -704,7 +704,7 @@ As a cơ quan chức năng hoặc ban quản trị, I want to xem và xuất bá
 
 ## 3.7 Tác vụ tự động
 
-- Ngày 1 hằng tháng lúc 00:00 (giờ Việt Nam), hệ thống tự tạo kỳ thu `PERIOD-yyyyMM` nếu chưa có, lập khoản phải thu cho các khoản bắt buộc, hằng tháng, đang áp dụng có tên "Phí quản lý chung cư" / "Phí dịch vụ chung cư" (hoặc mã FEE-QL*, FEE-DV*), rồi gửi thông báo thu phí một lần (US-14 AC5, AD 9.37, SD 10.37).
+- Ngày 1 hằng tháng lúc 00:00 (giờ Việt Nam), hệ thống tự tạo kỳ thu `PERIOD-yyyyMM` nếu chưa có, lập khoản phải thu cho mọi khoản thu trong danh mục khoản thu (bảng `fee_category`) thuộc loại bắt buộc, chu kỳ hằng tháng, đang áp dụng và tính được tự động (theo diện tích hoặc mức cố định), không giới hạn ở phí quản lý và phí dịch vụ; sau đó lập phí gửi xe cho các hộ có xe, rồi gửi thông báo thu phí một lần (US-14 AC5, AD 9.37, SD 10.37).
 
 ## 3.8 Đặc tả use case
 ### Danh mục use case
@@ -794,7 +794,7 @@ As a cơ quan chức năng hoặc ban quản trị, I want to xem và xuất bá
 **Quy tắc nghiệp vụ, ghi chú**
 
 - Backend không lưu phiên (STATELESS). Vai trò được đọc lại từ DB ở mỗi request nên khóa / đổi vai trò có hiệu lực ngay.
-- Chưa có khóa tài khoản sau nhiều lần sai (NFR-07, xem mục khoảng trống).
+- Hệ thống không có chức năng khóa tài khoản khi đăng nhập sai nhiều lần (NFR-07 đã loại khỏi phạm vi).
 
 #### UC02 – Đăng xuất
 
@@ -1338,7 +1338,7 @@ As a cơ quan chức năng hoặc ban quản trị, I want to xem và xuất bá
 
 - 2a. Kỳ CLOSED: 422 PERIOD_CLOSED. Đã lập: 409 ALREADY_GENERATED.
 - 2b. Không có khoản thu active: 422 NO_ACTIVE_FEE. Không sinh được khoản nào: 422 NOTHING_TO_GENERATE.
-- Luồng tự động: 00:00 ngày 1 hằng tháng, bộ lập lịch tạo kỳ PERIOD-yyyyMM (nếu chưa có), sinh receivable cho phí quản lý / dịch vụ chung cư và gửi thông báo thu phí một lần.
+- Luồng tự động: 00:00 ngày 1 hằng tháng, bộ lập lịch tạo kỳ PERIOD-yyyyMM (nếu chưa có), sinh receivable cho mọi khoản thu bắt buộc, hằng tháng, đang áp dụng trong fee_category (tính theo diện tích hoặc mức cố định), lập phí gửi xe và gửi thông báo thu phí một lần.
 
 #### UC20 – Thu tiền mặt
 
@@ -2181,7 +2181,7 @@ Danh sách đã chuẩn hóa từ hai sheet NFR trên Drive (bỏ các dòng cò
 | NFR-04 | Khả năng mở rộng | Giữ hiệu năng khi số hộ, cư dân tăng gấp đôi. | Chưa đo |
 | NFR-05 | Bảo mật | Mật khẩu băm BCrypt, không lưu văn bản thô. | Đáp ứng |
 | NFR-06 | Bảo mật | Chỉ người đã đăng nhập mới dùng được chức năng; mỗi vai trò chỉ thấy và thao tác đúng quyền (RBAC); cư dân chỉ xem dữ liệu hộ mình; cơ quan chức năng chỉ xem. | Đáp ứng |
-| NFR-07 | Bảo mật | Khóa tài khoản tạm thời khi đăng nhập sai nhiều lần (đề xuất 5 lần/15 phút). | Chưa đáp ứng |
+| NFR-07 | Bảo mật | Đã loại khỏi phạm vi (22/12/2026): hệ thống không có chức năng khóa tài khoản tạm thời khi đăng nhập sai nhiều lần. | Không áp dụng |
 | NFR-08 | Truy vết | Ghi log mọi lần cơ quan chức năng truy cập, xuất dữ liệu cư dân (ai, lúc nào, xem gì). | Đáp ứng (tra cứu US-07, báo cáo mức PERSONAL và mọi lượt xuất file đều ghi report_access_log; lượt xem báo cáo mức tổng hợp không ghi) |
 | NFR-09 | Truy vết | Ghi log thao tác thêm, sửa, xóa dữ liệu quan trọng (hộ, nhân khẩu, khoản thu, phiếu thu). | Một phần (lưu người tạo/thời điểm; chưa có bảng audit chung) |
 | NFR-10 | Pháp lý | Tuân thủ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân; dữ liệu cư dân chỉ cung cấp cho cơ quan có thẩm quyền. | Đáp ứng một phần (RBAC + log báo cáo và tra cứu) |

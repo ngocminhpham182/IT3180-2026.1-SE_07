@@ -89,7 +89,7 @@
 **Quy tắc nghiệp vụ, ghi chú**
 
 - Backend không lưu phiên (STATELESS). Vai trò được đọc lại từ DB ở mỗi request nên khóa / đổi vai trò có hiệu lực ngay.
-- Chưa có khóa tài khoản sau nhiều lần sai (NFR-07, xem mục khoảng trống).
+- Hệ thống không có chức năng khóa tài khoản khi đăng nhập sai nhiều lần (NFR-07 đã loại khỏi phạm vi).
 
 ### UC02 – Đăng xuất
 
@@ -633,7 +633,7 @@
 
 - 2a. Kỳ CLOSED: 422 PERIOD_CLOSED. Đã lập: 409 ALREADY_GENERATED.
 - 2b. Không có khoản thu active: 422 NO_ACTIVE_FEE. Không sinh được khoản nào: 422 NOTHING_TO_GENERATE.
-- Luồng tự động: 00:00 ngày 1 hằng tháng, bộ lập lịch tạo kỳ PERIOD-yyyyMM (nếu chưa có), sinh receivable cho phí quản lý / dịch vụ chung cư và gửi thông báo thu phí một lần.
+- Luồng tự động: 00:00 ngày 1 hằng tháng, bộ lập lịch tạo kỳ PERIOD-yyyyMM (nếu chưa có), sinh receivable cho mọi khoản thu bắt buộc, hằng tháng, đang áp dụng trong fee_category (tính theo diện tích hoặc mức cố định), lập phí gửi xe và gửi thông báo thu phí một lần.
 
 ### UC20 – Thu tiền mặt
 

@@ -1,224 +1,202 @@
-# BlueMoon – Hệ thống quản lý hộ gia đình và cư dân - sprint 1
+# BlueMoon – Hệ thống quản lý chung cư
 
-Chạy toàn bộ frontend, backend và PostgreSQL bằng Docker: xem [DOCKER.md](DOCKER.md).
+BlueMoon là ứng dụng web giúp Ban quản trị chung cư quản lý căn hộ, hộ gia đình, nhân khẩu và toàn bộ việc thu phí, đồng thời cho cư dân tự tra cứu công nợ, thanh toán và gửi đề nghị trực tuyến.
 
-## 1. Công nghệ sử dụng
+Đồ án môn IT3180 – Nhập môn Công nghệ phần mềm, kỳ 2026.1, nhóm SE_07.
 
-| Thành phần | Công nghệ |
+## Tổng quan
+
+Việc quản lý chung cư bằng sổ sách và bảng tính rời rạc dẫn tới ba vấn đề: dữ liệu hộ khẩu và nhân khẩu khó cập nhật, công nợ từng hộ khó đối soát, và cư dân không có kênh chính thức để xem khoản phải nộp hay gửi yêu cầu.
+
+BlueMoon gom các nghiệp vụ đó vào một hệ thống:
+
+- Một nguồn dữ liệu chung cho căn hộ, hộ gia đình, nhân khẩu và biến động cư trú.
+- Khoản thu, kỳ thu, công nợ và phiếu thu được lập và theo dõi theo từng hộ; phí hằng tháng được lập tự động vào đầu tháng.
+- Cư dân xem công nợ, lấy mã QR chuyển khoản, nhận thông báo, gửi đề nghị và góp ý.
+- Ban quản trị và cơ quan chức năng có báo cáo thu phí, vận động đóng góp và dân cư, xuất được ra Excel, PDF, Word.
+
+## Chức năng chính
+
+| Phân hệ | Chức năng |
 |---|---|
-| Backend | Java, Spring Boot, Spring Data JPA, Spring Security |
-| Frontend | ReactJS, Vite, JavaScript, CSS |
-| Cơ sở dữ liệu | PostgreSQL |
-| Công cụ xây dựng Backend | Maven |
-| Quản lý thư viện Frontend | npm |
+| Xác thực và tài khoản | Đăng nhập bằng JWT, phân quyền theo vai trò, đổi mật khẩu, quản lý và khóa tài khoản |
+| Căn hộ, hộ gia đình, nhân khẩu | Quản lý căn hộ và hộ gia đình, nhân khẩu, tạm trú – tạm vắng, lịch sử biến động, tra cứu cư trú |
+| Khoản thu và công nợ | Danh mục khoản thu, kỳ thu, lập khoản phải thu theo diện tích hoặc mức cố định, thu tiền mặt, phiếu thu, mã QR chuyển khoản, nhắc nợ |
+| Thu hộ và gửi xe | Nhập chỉ số và tiền điện, nước, internet (kể cả từ file Excel), đăng ký phương tiện và tính phí gửi xe |
+| Vận động đóng góp | Tạo đợt vận động, ghi nhận đóng góp, bàn giao và thống kê |
+| Đề nghị của cư dân | Cư dân gửi đề nghị thay đổi nhân khẩu, tạm trú – tạm vắng, sửa chữa; Ban quản trị duyệt và xử lý |
+| Thông báo và góp ý | Gửi thông báo theo hộ, tầng hoặc toàn chung cư; cư dân góp ý và đánh giá dịch vụ; Ban quản trị phản hồi |
+| Báo cáo | Tổng quan thu phí, báo cáo thu phí, thống kê vận động, báo cáo dân cư; xuất XLSX, PDF, DOCX |
 
-## 2. Cấu trúc dự án
+## Vai trò người dùng
+
+| Vai trò | Mã | Phạm vi |
+|---|---|---|
+| Ban quản trị | `BQT` | Quản lý căn hộ, hộ gia đình, nhân khẩu, tài khoản, khoản thu, vận động, thông báo; duyệt đề nghị; xem báo cáo |
+| Kế toán | `ACCOUNTANT` | Lập kỳ thu và khoản phải thu, thu tiền, lập phiếu thu, nhập khoản thu hộ, theo dõi và nhắc nợ |
+| Cư dân | `RESIDENT` | Xem thông tin hộ của mình, công nợ, thông báo; thanh toán bằng QR; gửi đề nghị và góp ý |
+| Cơ quan chức năng | `AUTHORITY` | Tra cứu cư trú và xem báo cáo dân cư, chỉ đọc |
+
+## Công nghệ
+
+| Tầng | Công nghệ |
+|---|---|
+| Frontend | React 18, Vite 6, React Router 7 |
+| Backend | Java 25, Spring Boot 4.1 (Web MVC, Security, Data JPA, Validation) |
+| Cơ sở dữ liệu | PostgreSQL 17 |
+| Migration | Flyway |
+| Xác thực | JWT (JJWT), mật khẩu băm bằng BCrypt |
+| API | REST, JSON |
+| Xuất báo cáo | Apache POI (Excel, Word), OpenPDF (PDF) |
+| Kiểm thử | JUnit 5, Mockito, MockMvc, Vitest, Testing Library, Playwright |
+| Đóng gói | Docker Compose, Nginx |
+
+## Kiến trúc
 
 ```text
-IT3180-SE_07/
-├── backend/
-│   ├── src/
-│   ├── pom.xml
-│   └── ...
-│
-├── frontend2/
-│   ├── src/
-│   ├── package.json
-│   ├── vite.config.js
-│   └── ...
-│
-└── README.md
+                Người dùng (trình duyệt)
+                          |
+                          v
+        +-----------------------------------+
+        |  Frontend: React + Vite (SPA)     |
+        |  Nginx khi triển khai             |
+        +-----------------------------------+
+                          |
+              REST/JSON qua /api/v1
+              Authorization: Bearer <JWT>
+                          v
+        +-----------------------------------+
+        |  Backend: Spring Boot             |
+        |  Security filter (JWT, vai trò)   |
+        |  Controller -> Service -> Repo    |
+        |  Tác vụ lập phí tự động đầu tháng |
+        +-----------------------------------+
+                          |
+                   JPA / JDBC
+                          v
+        +-----------------------------------+
+        |  PostgreSQL                       |
+        |  Schema và dữ liệu mẫu do Flyway  |
+        |  tạo khi backend khởi động        |
+        +-----------------------------------+
 ```
 
-## 3. Yêu cầu môi trường
+Thiết kế chi tiết nằm trong [Software Design Description](docs/SOFTWARE_DESIGN_DESCRIPTION.md).
 
-Trước khi chạy dự án, cần cài đặt các công cụ sau:
+## Giao diện
 
-- **JDK 17 trở lên:** Môi trường chạy ứng dụng Java (sử dụng phiên bản phù hợp với cấu hình Backend).
-- **Node.js:** Khuyến nghị sử dụng phiên bản LTS.
-- **npm:** Được cài đặt kèm theo Node.js (Cài nodejs rồi thì nó sẽ cài luôn cho npm).
-- **PostgreSQL 14 trở lên:** Hệ quản trị cơ sở dữ liệu.
-- **Git:** Quản lý mã nguồn.
+| Tổng quan của Ban quản trị | Tổng quan của Kế toán |
+|---|---|
+| ![Dashboard Ban quản trị](docs/ux-ui_design/sprint2/screens/bqt__01-dashboard.png) | ![Dashboard Kế toán](docs/ux-ui_design/sprint2/screens/ketoan__01-dashboard.png) |
 
-Kiểm tra phiên bản các công cụ:
+| Theo dõi công nợ | Thu tiền mặt và lập phiếu thu |
+|---|---|
+| ![Công nợ](docs/ux-ui_design/sprint2/screens/bqt__US16-cong-no.png) | ![Thu tiền mặt](docs/ux-ui_design/sprint2/screens/ketoan__US15-thu-tien-mat.png) |
+
+| Trang chủ của Cư dân | Công nợ của hộ |
+|---|---|
+| ![Dashboard Cư dân](docs/ux-ui_design/sprint2/screens/cudan__01-dashboard.png) | ![Công nợ của tôi](docs/ux-ui_design/sprint2/screens/cudan__US17-cong-no-cua-toi.png) |
+
+Toàn bộ ảnh màn hình: [docs/ux-ui_design/sprint2/screens/](docs/ux-ui_design/sprint2/screens/).
+
+## Cấu trúc thư mục
+
+```text
+.
+├── backend/                  Spring Boot
+│   ├── src/main/java/com/example/bluemoon/
+│   │   ├── controller/       REST controller
+│   │   ├── service/          Nghiệp vụ
+│   │   ├── repository/       Truy cập dữ liệu (Spring Data JPA)
+│   │   ├── model/            Entity và enum
+│   │   ├── dto/              Request và response
+│   │   ├── security/         JWT, bộ lọc xác thực
+│   │   └── config/           Cấu hình, tác vụ định kỳ
+│   └── src/main/resources/
+│       ├── application.example.properties
+│       └── db/migration/     Script Flyway
+├── frontend/                 React + Vite
+│   ├── src/                  pages, components, api, auth, utils
+│   └── tests/                Vitest, node:test, Playwright
+├── docs/                     Tài liệu dự án
+├── compose.yaml              Docker Compose
+└── DOCKER.md                 Hướng dẫn chạy bằng Docker
+```
+
+## Bắt đầu
+
+Phần này là bản tóm tắt. Hướng dẫn đầy đủ, danh sách biến môi trường và cách xử lý lỗi thường gặp nằm trong [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md).
+
+### 1. Cài đặt trước
+
+- JDK 25
+- Node.js 22.12 trở lên
+- PostgreSQL 17
+
+### 2. Tải mã nguồn
 
 ```bash
-java -version
-node -v
-npm -v
-psql --version
+git clone https://github.com/ngocminhpham182/IT3180-2026.1-SE_07.git
+cd IT3180-2026.1-SE_07
 ```
 
-## 4. Hướng dẫn chạy Backend
+### 3. Tạo cơ sở dữ liệu
 
-Backend được xây dựng bằng Java và Spring Boot.
-
-### Bước 1: Tạo cơ sở dữ liệu
-
-Khởi động PostgreSQL và tạo database cho dự án:
+Tạo một database trống:
 
 ```sql
 CREATE DATABASE bluemoon;
 ```
 
-### Bước 2: Cấu hình kết nối cơ sở dữ liệu
+Không cần chạy `Schema.sql` hay `insert_data.sql`. Khi backend khởi động, Flyway tự chạy migration để tạo bảng và nạp dữ liệu mẫu.
 
-Cập nhật thông tin kết nối PostgreSQL trong file cấu hình ứng dụng hoặc biến môi trường tương ứng (file backend/src/main/resources/application.properties).
+### 4. Cấu hình
 
-Ví dụ:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/bluemoon
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-```
-
-Thay `your_username` và `your_password` bằng thông tin đăng nhập PostgreSQL trên máy cá nhân.
-
-**Lưu ý:** Không đưa mật khẩu hoặc thông tin nhạy cảm vào repository công khai.
-
-### Bước 3: Khởi chạy Backend
-
-Mở Terminal tại thư mục gốc dự án và di chuyển vào thư mục Backend:
-
-```bash
-cd backend
-```
-
-Nếu dự án có Maven Wrapper, chạy lệnh:
-
-**Windows:**
+Tạo tệp cấu hình backend từ tệp mẫu rồi đặt bốn biến môi trường (PowerShell):
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+Copy-Item backend/src/main/resources/application.example.properties backend/src/main/resources/application.properties
+
+$env:DB_URL = "jdbc:postgresql://localhost:5432/bluemoon"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "<mật khẩu PostgreSQL của bạn>"
+$env:JWT_SECRET = "<chuỗi bí mật tự đặt, ít nhất 32 ký tự>"
 ```
 
-**Linux / macOS:**
+### 5. Chạy backend
 
-```bash
-./mvnw spring-boot:run
-```
-
-Hoặc sử dụng Maven đã cài đặt trên máy:
-
-```bash
-mvn spring-boot:run
-```
-
-Sau khi khởi chạy thành công, Backend mặc định hoạt động tại:
-
-```text
-http://localhost:8080
-```
-
-## 5. Hướng dẫn chạy Frontend
-
-Frontend được xây dựng bằng ReactJS và Vite.
-
-### Bước 1: Cài đặt thư viện
-
-Mở một Terminal mới và di chuyển vào thư mục Frontend:
-
-```bash
-cd frontend2
-```
-
-Cài đặt các thư viện cần thiết:
-
-```bash
-npm install
-```
-
-### Bước 2: Cấu hình biến môi trường
-
-Tạo file `.env` trong thư mục `frontend2`. copy đúng từ .env.example
-
-Đảm bảo tên biến môi trường khớp với cấu hình được sử dụng trong mã nguồn Frontend.
-
-### Bước 3: Khởi chạy Frontend
-
-```bash
-npm run dev
-```
-
-Sau khi khởi chạy thành công, Vite sẽ cung cấp địa chỉ truy cập ứng dụng, mặc định là:
-
-```text
-http://localhost:5173
-```
-
-Mở địa chỉ trên bằng trình duyệt để sử dụng hệ thống.
-
-## 6. Hướng dẫn chạy toàn bộ hệ thống
-
-Để hệ thống hoạt động đầy đủ, cần khởi chạy PostgreSQL, Backend và Frontend.
-
-Sử dụng hai Terminal riêng biệt:
-
-**Terminal 1 – Backend**
-
-```bash
+```powershell
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-**Terminal 2 – Frontend**
+Backend chạy tại `http://localhost:8080`. Trên Linux và macOS dùng `./mvnw spring-boot:run`.
+
+### 6. Chạy frontend
+
+Mở một cửa sổ dòng lệnh khác:
 
 ```bash
-cd frontend2
+cd frontend
 npm install
 npm run dev
 ```
 
-Đảm bảo PostgreSQL đã được khởi động và Backend kết nối thành công với cơ sở dữ liệu trước khi sử dụng Frontend.
+### 7. Mở ứng dụng
 
-## 7. Một số lệnh thường dùng
+Truy cập `http://localhost:5173` và đăng nhập bằng một tài khoản mẫu. Danh sách tài khoản mẫu theo từng vai trò nằm trong [docs/database/account.json](docs/database/account.json); các tài khoản này chỉ dùng cho môi trường phát triển.
 
-### Backend
+## Tài liệu
 
-```bash
-# Khởi chạy ứng dụng
-mvn spring-boot:run
-
-# Biên dịch và đóng gói dự án
-mvn clean package
-
-# Chạy kiểm thử
-mvn test (chưa làm test đâu, đừng chạy cnay)
-```
-
-### Frontend
-
-```bash
-# Cài đặt thư viện
-npm install
-
-# Khởi chạy môi trường phát triển
-npm run dev
-
-# Biên dịch cho môi trường production
-npm run build
-
-# Chạy kiểm thử
-npm test
-```
-
-## Prototype và Wireframe — Sprint 1
-
-Bản thiết kế Figma đã hoàn thiện cho 5 luồng đã thống nhất, sử dụng dữ liệu giả và đang chờ duyệt. Repository lưu tài liệu bàn giao; prototype chưa kết nối backend và chưa được chuyển thành mã nguồn frontend.
-
-- [Báo cáo thiết kế chi tiết](docs/PROTOTYPE_WIREFRAME_REPORT.md)
-- [Hướng dẫn xem và duyệt 5 luồng](docs/PROTOTYPE_REVIEW_GUIDE.md)
-- [Mở file thiết kế Figma](https://www.figma.com/design/Om3u1MbUXlSfRC6l8iN4px?node-id=3-2)
-- [Chạy prototype desktop](https://www.figma.com/proto/Om3u1MbUXlSfRC6l8iN4px?node-id=3-2&starting-point-node-id=3%3A2)
-- [Chạy prototype mobile](https://www.figma.com/proto/Om3u1MbUXlSfRC6l8iN4px?node-id=11-1992&starting-point-node-id=11%3A1992)
-
-## 8. Một số lưu ý
-
-- Đảm bảo PostgreSQL đang hoạt động trước khi khởi chạy Backend.
-- Kiểm tra thông tin kết nối cơ sở dữ liệu nếu Backend không thể khởi động.
-- Đảm bảo URL API của Frontend khớp với địa chỉ Backend.
-- Kiểm tra cấu hình CORS nếu Frontend không thể gửi request đến Backend.
-- Không commit các file chứa thông tin đăng nhập hoặc biến môi trường cá nhân lên GitHub.
-
----
+| Tài liệu | Nội dung |
+|---|---|
+| [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) | Cài đặt môi trường, database, biến môi trường, chạy và kiểm thử |
+| [docs/SOFTWARE_REQUIREMENTS_SPEIFICATION.md](docs/SOFTWARE_REQUIREMENTS_SPEIFICATION.md) | Đặc tả yêu cầu phần mềm |
+| [docs/SOFTWARE_DESIGN_DESCRIPTION.md](docs/SOFTWARE_DESIGN_DESCRIPTION.md) | Mô tả thiết kế phần mềm |
+| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Đặc tả API |
+| [docs/database/ERD.svg](docs/database/ERD.svg) | Sơ đồ cơ sở dữ liệu |
+| [docs/database/Schema.sql](docs/database/Schema.sql) | Cấu trúc database để tham khảo |
+| [docs/UML/](docs/UML/) | User story, use case, sơ đồ lớp, hoạt động, tuần tự, triển khai |
+| [docs/ux-ui_design/sprint2/README.md](docs/ux-ui_design/sprint2/README.md) | Thiết kế giao diện |
+| [docs/testing/](docs/testing/) | Test case, kiểm thử API và báo cáo kiểm thử |
+| [DOCKER.md](DOCKER.md) | Chạy bằng Docker Compose |

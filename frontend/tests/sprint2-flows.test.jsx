@@ -1,16 +1,8 @@
 import React from "react";
 import { expect, it } from "vitest";
-import {
-  configure,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { account, app, fail, fill, ok, page, server, writes } from "./helpers";
 
-// Các luồng nhiều bước dễ vượt 1s mặc định khi cả bộ test chạy song song.
-configure({ asyncUtilTimeout: 4000 });
 const as = (...roles) => ({ ...account, roles });
 const debt = (overrides = {}) => ({
   householdId: 1,

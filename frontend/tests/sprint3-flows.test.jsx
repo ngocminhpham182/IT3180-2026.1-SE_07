@@ -1,16 +1,9 @@
 import React from "react";
 import { beforeEach, expect, it, vi } from "vitest";
-import {
-  configure,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { account, app, fail, ok, page, server, writes } from "./helpers";
 import { ApiError, download, parseFilename, upload } from "../src/api/http";
 
-configure({ asyncUtilTimeout: 4000 });
 // Nhận nhãn (chuỗi/regex) hoặc chính phần tử input.
 const fill = (target, value) =>
   fireEvent.change(
