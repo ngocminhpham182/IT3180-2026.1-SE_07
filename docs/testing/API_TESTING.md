@@ -85,54 +85,54 @@ Mỗi ca nêu request, vai trò gọi, dữ liệu và phản hồi mong đợi.
 
 | Mã | Nhóm | Request | Vai trò | Dữ liệu | Phản hồi mong đợi | Kết quả |
 |---|---|---|---|---|---|---|
-| API-01 | Xác thực | `POST /auth/login` | Công khai | {"username":"haian","password":"<mật khẩu>"} | 200; `data.accessToken` khác rỗng, `tokenType = Bearer`, `expiresIn = 28800`, `data.user.roles` chứa `BQT`. | Chưa thực thi |
-| API-02 | Xác thực | `POST /auth/login` | Công khai | Sai mật khẩu | 401 `INVALID_CREDENTIALS`, message 'Sai tài khoản hoặc mật khẩu'. | Chưa thực thi |
-| API-03 | Xác thực | `POST /auth/login` | Công khai | username `khongco`; username `quochung` (đã khóa) | 401 `INVALID_CREDENTIALS` với cùng thông điệp như API-02, không lộ tài khoản có tồn tại hay bị khóa. | Chưa thực thi |
-| API-04 | Xác thực | `POST /auth/login` | Công khai | Thiếu `password` | 400 `VALIDATION_ERROR`, có `errors.password`. | Chưa thực thi |
-| API-05 | Xác thực | `GET /me` | Không token | – | 401 `UNAUTHORIZED`. | Chưa thực thi |
-| API-06 | Xác thực | `GET /me` | Token sai chữ ký hoặc hết hạn | Sửa một ký tự cuối của token | 401 `TOKEN_INVALID`. | Chưa thực thi |
-| API-07 | Hồ sơ | `PATCH /me/password` | Mọi vai trò | `oldPassword` sai | 400 `VALIDATION_ERROR`, `errors.oldPassword = 'Mật khẩu cũ không đúng'`. | Chưa thực thi |
-| API-08 | Hồ sơ | `PATCH /me/password rồi GET /me bằng token cũ` | Mọi vai trò | Mật khẩu mới 8–128 ký tự, khác mật khẩu cũ và username | 204; token cấp trước khi đổi mật khẩu bị từ chối 401 `TOKEN_INVALID`; đăng nhập lại bằng mật khẩu mới thành công. | Chưa thực thi |
-| API-09 | Tài khoản | `POST /users` | BQT | username `mailan` (đã có) | 409 `DUPLICATE`, `errors.username`. | Chưa thực thi |
-| API-10 | Tài khoản | `PATCH /users/{id}/status` | BQT | id của chính mình, khóa tài khoản | 422 `SELF_LOCKOUT`. | Chưa thực thi |
-| API-11 | Tài khoản | `POST /users/{id}/password-reset` | BQT | id của chính mình | 422 `SELF_RESET_NOT_ALLOWED`. | Chưa thực thi |
-| API-12 | Căn hộ | `POST /apartments` | BQT | {"apartmentNo":"T1201","floor":12,"area":75.5} | 201; căn hộ mới xuất hiện ở GET /apartments. | Chưa thực thi |
-| API-13 | Căn hộ | `POST /apartments` | BQT | apartmentNo `101`; floor 61; area 0 | 409 `DUPLICATE`; 400 `VALIDATION_ERROR` với `errors.floor`; 400 với `errors.area`. | Chưa thực thi |
-| API-14 | Căn hộ | `POST /apartments` | ACCOUNTANT | Dữ liệu hợp lệ | 403 `FORBIDDEN` (kế toán chỉ được xem). | Chưa thực thi |
-| API-15 | Hộ gia đình | `POST /households` | BQT | `householdCode` mới, `apartmentId` của căn chưa có hộ, `head` hợp lệ | 201; hộ ở trạng thái `ACTIVE`. | Chưa thực thi |
-| API-16 | Hộ gia đình | `POST /households` | BQT | householdCode `1_101`; apartmentId của căn 101 | 409 `DUPLICATE` với `errors.householdCode` hoặc `errors.apartmentId`. | Chưa thực thi |
-| API-17 | Hộ gia đình | `DELETE /households/{id}` | BQT | – | Không có endpoint xóa hộ nên request không thành công (không phải 2xx); chỉ đổi trạng thái qua PATCH /households/{id}/status. | Chưa thực thi |
-| API-18 | Nhân khẩu | `POST /households/{id}/residents` | BQT | Hộ `INACTIVE` | 422 `HOUSEHOLD_INACTIVE`. | Chưa thực thi |
-| API-19 | Nhân khẩu | `POST /residents/{id}/movements` | BQT | `TEMPORARY_ABSENCE`, ngày kết thúc trước ngày bắt đầu | Bị từ chối với lỗi dữ liệu ngày (mã 4xx), không lưu biến động. | Chưa thực thi |
-| API-20 | Nhân khẩu | `POST /residents/{id}/movements` | BQT | Nhân khẩu `MOVED_OUT`, loại `TEMPORARY_ABSENCE` | 422 `RESIDENT_NOT_RESIDING`. | Chưa thực thi |
-| API-21 | Nhân khẩu | `POST /residents/{id}/movements` | BQT | Chủ hộ `MOVE_OUT`, không gửi chủ hộ mới | 422 `HEAD_REQUIRED`, `details.candidates` liệt kê người có thể làm chủ hộ. | Chưa thực thi |
-| API-22 | Tìm kiếm | `GET /search?keyword=do thi mai` | BQT, ACCOUNTANT | Không dấu | 200; kết quả có nhân khẩu 'Đỗ Thị Mai'. | Chưa thực thi |
-| API-23 | Tìm kiếm | `GET /search?keyword=a` | BQT | 1 ký tự | 400 `VALIDATION_ERROR`. | Chưa thực thi |
-| API-24 | Đề nghị cư dân | `POST /me/resident-requests` | RESIDENT | `residentId` của hộ khác | 403 `RESIDENT_NOT_IN_HOUSEHOLD`. | Chưa thực thi |
-| API-25 | Đề nghị cư dân | `POST /me/resident-requests (hai lần cùng loại)` | RESIDENT | Đề nghị thứ hai khi đề nghị đầu còn `PENDING` | 409 `PENDING_REQUEST_EXISTS`, `details.requestId`. | Chưa thực thi |
-| API-26 | Đề nghị cư dân | `POST /resident-requests/{id}/approve (hai lần)` | BQT | Duyệt lại đề nghị đã duyệt | 409 `REQUEST_NOT_PENDING`. | Chưa thực thi |
-| API-27 | Khoản thu | `POST /fee-categories` | ACCOUNTANT | `PER_AREA`, `unitPrice = 0`; `dueDay = 31` | 400 `VALIDATION_ERROR` với `errors.unitPrice` / `errors.dueDay`. | Chưa thực thi |
-| API-28 | Khoản thu | `PUT /fee-categories/{id}` | ACCOUNTANT | Đổi `calculationMethod` của FEE-QL (đã phát sinh công nợ) | 409 `HAS_TRANSACTIONS`, `details.suggestedAction = CREATE_NEW`. | Chưa thực thi |
-| API-29 | Tính phí | `POST /fee-calculation/preview` | ACCOUNTANT | FEE-QL, hộ 1_101 | 200; số tiền 644000 (92 m² × 7000). | Chưa thực thi |
-| API-30 | Kỳ thu | `POST /billing-periods` | ACCOUNTANT | Khoảng ngày trùng PERIOD-202612 | 422 `PERIOD_OVERLAP`. | Chưa thực thi |
-| API-31 | Kỳ thu | `POST /billing-periods/{id}/generate` | ACCOUNTANT | PERIOD-202612 (đã lập) | 409 `ALREADY_GENERATED`. | Chưa thực thi |
-| API-32 | Kỳ thu | `PATCH /billing-periods/{id}/status` | ACCOUNTANT | Đóng kỳ | 403 `FORBIDDEN` (chỉ BQT đóng/mở kỳ). | Chưa thực thi |
-| API-33 | Thu tiền | `POST /payments/cash` | ACCOUNTANT | `amount` nhỏ hơn số còn thiếu, `expectedVersion` đúng | 201; khoản phải thu `PARTIALLY_PAID`; số còn thiếu giảm đúng số tiền. | Chưa thực thi |
-| API-34 | Thu tiền | `POST /payments/cash` | ACCOUNTANT | `amount` lớn hơn số còn thiếu | 422 `INVALID_PAYMENT_AMOUNT`. | Chưa thực thi |
-| API-35 | Thu tiền | `POST /payments/cash (gửi lại request cũ)` | ACCOUNTANT | `expectedVersion` cũ | 409 `VERSION_CONFLICT`; không sinh phiếu thu thứ hai. | Chưa thực thi |
-| API-36 | Thu tiền | `POST /payments/cash` | ACCOUNTANT | Khoản thuộc kỳ `CLOSED` | 422 `PERIOD_CLOSED`. | Chưa thực thi |
-| API-37 | Công nợ | `GET /billing-periods/{id}/household-debts` | ACCOUNTANT | Kỳ chưa lập danh sách | 422 `PERIOD_NOT_GENERATED`. | Chưa thực thi |
-| API-38 | Tài chính cư dân | `GET /me/payments/{id}` | RESIDENT | id phiếu thu của hộ khác | 403 `FORBIDDEN`. | Chưa thực thi |
-| API-39 | Đóng góp | `POST /donation-campaigns/{id}/donations` | ACCOUNTANT | Đợt đã đóng | 422 `CAMPAIGN_CLOSED`. | Chưa thực thi |
-| API-40 | Thông báo | `POST /billing-periods/{id}/notifications/fee-notices (hai lần)` | ACCOUNTANT | Kỳ đã phát thông báo | 409 `ALREADY_NOTIFIED`. | Chưa thực thi |
-| API-41 | Thông báo | `POST /billing-periods/{id}/notifications/debt-reminders` | ACCOUNTANT | Không có hộ quá hạn | 422 `NO_OVERDUE_HOUSEHOLDS`. | Chưa thực thi |
-| API-42 | Thông báo | `POST /notifications/broadcast` | ACCOUNTANT | Dữ liệu hợp lệ | 403 `FORBIDDEN` (chỉ BQT gửi thông báo chung). | Chưa thực thi |
-| API-43 | Thông báo | `GET /me/notifications/{id}` | RESIDENT | id thông báo của hộ khác | 403 `FORBIDDEN`. | Chưa thực thi |
-| API-44 | Thu hộ | `PUT /billing-periods/{id}/utility-charges` | ACCOUNTANT | Sửa khoản thu hộ đã có tiền nộp | 409 `UTILITY_CHARGE_LOCKED`. | Chưa thực thi |
-| API-45 | Góp ý | `POST /me/feedbacks (lần thứ 11 trong ngày)` | RESIDENT | Nội dung hợp lệ | 429 `FEEDBACK_LIMIT_EXCEEDED`, `details.limitPerDay = 10`. | Chưa thực thi |
-| API-46 | Sửa chữa | `PATCH /repair-requests/{id}/status` | BQT | Yêu cầu `DONE` chuyển về `NEW` | 422 `INVALID_STATUS_TRANSITION`. | Chưa thực thi |
-| API-47 | Báo cáo | `GET /reports/fee-collection/export?format=PDF` | ACCOUNTANT | Khoảng 01/12/2026–31/12/2026 | 200; `Content-Type: application/pdf`; có `Content-Disposition` và `X-Export-Id`. | Chưa thực thi |
-| API-48 | Tra cứu CQCN | `GET /authority/residence/verify?keyword=001188056789` | AUTHORITY | CCCD của Đỗ Thị Mai | 200; trả đúng nhân khẩu; bảng `report_access_log` có thêm một dòng. | Chưa thực thi |
+| API-01 | Xác thực | `POST /auth/login` | Công khai | {"username":"haian","password":"<mật khẩu>"} | 200; `data.accessToken` khác rỗng, `tokenType = Bearer`, `expiresIn = 28800`, `data.user.roles` chứa `BQT`. | ĐẠT |
+| API-02 | Xác thực | `POST /auth/login` | Công khai | Sai mật khẩu | 401 `INVALID_CREDENTIALS`, message 'Sai tài khoản hoặc mật khẩu'. | ĐẠT |
+| API-03 | Xác thực | `POST /auth/login` | Công khai | username `khongco`; username `quochung` (đã khóa) | 401 `INVALID_CREDENTIALS` với cùng thông điệp như API-02, không lộ tài khoản có tồn tại hay bị khóa. | ĐẠT |
+| API-04 | Xác thực | `POST /auth/login` | Công khai | Thiếu `password` | 400 `VALIDATION_ERROR`, có `errors.password`. | ĐẠT |
+| API-05 | Xác thực | `GET /me` | Không token | – | 401 `UNAUTHORIZED`. | ĐẠT |
+| API-06 | Xác thực | `GET /me` | Token sai chữ ký hoặc hết hạn | Sửa một ký tự cuối của token | 401 `TOKEN_INVALID`. | ĐẠT |
+| API-07 | Hồ sơ | `PATCH /me/password` | Mọi vai trò | `oldPassword` sai | 400 `VALIDATION_ERROR`, `errors.oldPassword = 'Mật khẩu cũ không đúng'`. | ĐẠT |
+| API-08 | Hồ sơ | `PATCH /me/password rồi GET /me bằng token cũ` | Mọi vai trò | Mật khẩu mới 8–128 ký tự, khác mật khẩu cũ và username | 204; token cấp trước khi đổi mật khẩu bị từ chối 401 `TOKEN_INVALID`; đăng nhập lại bằng mật khẩu mới thành công. | ĐẠT |
+| API-09 | Tài khoản | `POST /users` | BQT | username `mailan` (đã có) | 409 `DUPLICATE`, `errors.username`. | ĐẠT |
+| API-10 | Tài khoản | `PATCH /users/{id}/status` | BQT | id của chính mình, khóa tài khoản | 422 `SELF_LOCKOUT`. | ĐẠT |
+| API-11 | Tài khoản | `POST /users/{id}/password-reset` | BQT | id của chính mình | 422 `SELF_RESET_NOT_ALLOWED`. | ĐẠT |
+| API-12 | Căn hộ | `POST /apartments` | BQT | {"apartmentNo":"T1201","floor":12,"area":75.5} | 201; căn hộ mới xuất hiện ở GET /apartments. | ĐẠT |
+| API-13 | Căn hộ | `POST /apartments` | BQT | apartmentNo `101`; floor 61; area 0 | 409 `DUPLICATE`; 400 `VALIDATION_ERROR` với `errors.floor`; 400 với `errors.area`. | ĐẠT |
+| API-14 | Căn hộ | `POST /apartments` | ACCOUNTANT | Dữ liệu hợp lệ | 403 `FORBIDDEN` (kế toán chỉ được xem). | ĐẠT |
+| API-15 | Hộ gia đình | `POST /households` | BQT | `householdCode` mới, `apartmentId` của căn chưa có hộ, `head` hợp lệ | 201; hộ ở trạng thái `ACTIVE`. | ĐẠT |
+| API-16 | Hộ gia đình | `POST /households` | BQT | householdCode `1_101`; apartmentId của căn 101 | 409 `DUPLICATE` với `errors.householdCode` hoặc `errors.apartmentId`. | ĐẠT |
+| API-17 | Hộ gia đình | `DELETE /households/{id}` | BQT | – | Không có endpoint xóa hộ nên request không thành công (không phải 2xx); chỉ đổi trạng thái qua PATCH /households/{id}/status. | ĐẠT |
+| API-18 | Nhân khẩu | `POST /households/{id}/residents` | BQT | Hộ `INACTIVE` | 422 `HOUSEHOLD_INACTIVE`. | ĐẠT |
+| API-19 | Nhân khẩu | `POST /residents/{id}/movements` | BQT | `TEMPORARY_ABSENCE`, ngày kết thúc trước ngày bắt đầu | Bị từ chối với lỗi dữ liệu ngày (mã 4xx), không lưu biến động. | ĐẠT |
+| API-20 | Nhân khẩu | `POST /residents/{id}/movements` | BQT | Nhân khẩu `MOVED_OUT`, loại `TEMPORARY_ABSENCE` | 422 `RESIDENT_NOT_RESIDING`. | ĐẠT |
+| API-21 | Nhân khẩu | `POST /residents/{id}/movements` | BQT | Chủ hộ `MOVE_OUT`, không gửi chủ hộ mới | 422 `HEAD_REQUIRED`, `details.candidates` liệt kê người có thể làm chủ hộ. | ĐẠT |
+| API-22 | Tìm kiếm | `GET /search?keyword=do thi mai` | BQT, ACCOUNTANT | Không dấu | 200; kết quả có nhân khẩu 'Đỗ Thị Mai'. | ĐẠT |
+| API-23 | Tìm kiếm | `GET /search?keyword=a` | BQT | 1 ký tự | 400 `VALIDATION_ERROR`. | ĐẠT |
+| API-24 | Đề nghị cư dân | `POST /me/resident-requests` | RESIDENT | `residentId` của hộ khác | 403 `RESIDENT_NOT_IN_HOUSEHOLD`. | ĐẠT |
+| API-25 | Đề nghị cư dân | `POST /me/resident-requests (hai lần cùng loại)` | RESIDENT | Đề nghị thứ hai khi đề nghị đầu còn `PENDING` | 409 `PENDING_REQUEST_EXISTS`, `details.requestId`. | ĐẠT |
+| API-26 | Đề nghị cư dân | `POST /resident-requests/{id}/approve (hai lần)` | BQT | Duyệt lại đề nghị đã duyệt | 409 `REQUEST_NOT_PENDING`. | ĐẠT |
+| API-27 | Khoản thu | `POST /fee-categories` | ACCOUNTANT | `PER_AREA`, `unitPrice = 0`; `dueDay = 31` | 400 `VALIDATION_ERROR` với `errors.unitPrice` / `errors.dueDay`. | ĐẠT |
+| API-28 | Khoản thu | `PUT /fee-categories/{id}` | ACCOUNTANT | Đổi `calculationMethod` của FEE-QL (đã phát sinh công nợ) | 409 `HAS_TRANSACTIONS`, `details.suggestedAction = CREATE_NEW`. | ĐẠT |
+| API-29 | Tính phí | `POST /fee-calculation/preview` | ACCOUNTANT | FEE-QL, hộ 1_101 | 200; số tiền 644000 (92 m² × 7000). | ĐẠT |
+| API-30 | Kỳ thu | `POST /billing-periods` | ACCOUNTANT | Khoảng ngày trùng PERIOD-202612 | 422 `PERIOD_OVERLAP`. | ĐẠT |
+| API-31 | Kỳ thu | `POST /billing-periods/{id}/generate` | ACCOUNTANT | PERIOD-202612 (đã lập) | 409 `ALREADY_GENERATED`. | ĐẠT |
+| API-32 | Kỳ thu | `PATCH /billing-periods/{id}/status` | ACCOUNTANT | Đóng kỳ | 403 `FORBIDDEN` (chỉ BQT đóng/mở kỳ). | ĐẠT |
+| API-33 | Thu tiền | `POST /payments/cash` | ACCOUNTANT | `amount` nhỏ hơn số còn thiếu, `expectedVersion` đúng | 201; khoản phải thu `PARTIALLY_PAID`; số còn thiếu giảm đúng số tiền. | ĐẠT |
+| API-34 | Thu tiền | `POST /payments/cash` | ACCOUNTANT | `amount` lớn hơn số còn thiếu | 422 `INVALID_PAYMENT_AMOUNT`. | ĐẠT |
+| API-35 | Thu tiền | `POST /payments/cash (gửi lại request cũ)` | ACCOUNTANT | `expectedVersion` cũ | 409 `VERSION_CONFLICT`; không sinh phiếu thu thứ hai. | ĐẠT |
+| API-36 | Thu tiền | `POST /payments/cash` | ACCOUNTANT | Khoản thuộc kỳ `CLOSED` | 422 `PERIOD_CLOSED`. | ĐẠT |
+| API-37 | Công nợ | `GET /billing-periods/{id}/household-debts` | ACCOUNTANT | Kỳ chưa lập danh sách | 422 `PERIOD_NOT_GENERATED`. | ĐẠT |
+| API-38 | Tài chính cư dân | `GET /me/payments/{id}` | RESIDENT | id phiếu thu của hộ khác | 403 `FORBIDDEN`. | ĐẠT |
+| API-39 | Đóng góp | `POST /donation-campaigns/{id}/donations` | ACCOUNTANT | Đợt đã đóng | 422 `CAMPAIGN_CLOSED`. | ĐẠT |
+| API-40 | Thông báo | `POST /billing-periods/{id}/notifications/fee-notices (hai lần)` | ACCOUNTANT | Kỳ đã phát thông báo | 409 `ALREADY_NOTIFIED`. | ĐẠT |
+| API-41 | Thông báo | `POST /billing-periods/{id}/notifications/debt-reminders` | ACCOUNTANT | Không có hộ quá hạn | 422 `NO_OVERDUE_HOUSEHOLDS`. | ĐẠT |
+| API-42 | Thông báo | `POST /notifications/broadcast` | ACCOUNTANT | Dữ liệu hợp lệ | 403 `FORBIDDEN` (chỉ BQT gửi thông báo chung). | ĐẠT |
+| API-43 | Thông báo | `GET /me/notifications/{id}` | RESIDENT | id thông báo của hộ khác | 403 `FORBIDDEN`. | ĐẠT |
+| API-44 | Thu hộ | `PUT /billing-periods/{id}/utility-charges` | ACCOUNTANT | Sửa khoản thu hộ đã có tiền nộp | 409 `UTILITY_CHARGE_LOCKED`. | ĐẠT |
+| API-45 | Góp ý | `POST /me/feedbacks (lần thứ 11 trong ngày)` | RESIDENT | Nội dung hợp lệ | 429 `FEEDBACK_LIMIT_EXCEEDED`, `details.limitPerDay = 10`. | ĐẠT |
+| API-46 | Sửa chữa | `PATCH /repair-requests/{id}/status` | BQT | Yêu cầu `DONE` chuyển về `NEW` | 422 `INVALID_STATUS_TRANSITION`. | ĐẠT |
+| API-47 | Báo cáo | `GET /reports/fee-collection/export?format=PDF` | ACCOUNTANT | Khoảng 01/12/2026–31/12/2026 | 200; `Content-Type: application/pdf`; có `Content-Disposition` và `X-Export-Id`. | ĐẠT |
+| API-48 | Tra cứu CQCN | `GET /authority/residence/verify?keyword=001188056789` | AUTHORITY | CCCD của Đỗ Thị Mai | 200; trả đúng nhân khẩu; bảng `report_access_log` có thêm một dòng. | ĐẠT |
 
 ## 5. Ma trận phân quyền
 

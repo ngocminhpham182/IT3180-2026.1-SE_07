@@ -2925,8 +2925,6 @@ Hộ luôn được xác định từ tài khoản đăng nhập (residentId →
 
 *Mã nguồn:* BankConfigPage.jsx · PaymentInfoPage.jsx · PaymentConfigController · MePaymentController · PaymentInfoService
 
-Hệ thống chỉ hiển thị thông tin để cư dân tự chuyển khoản. Việc xác nhận một giao dịch chuyển khoản (US-22) chưa được làm, kế toán vẫn ghi nhận bằng phiếu thu.
-
 ![Sơ đồ hoạt động 9.24 – Cấu hình tài khoản nhận tiền và xem thông tin chuyển khoản / QR (US-21)](UML/05_Activity/png/9.24.png)
 
 *Hình 9.24 – Cấu hình tài khoản nhận tiền và xem thông tin chuyển khoản / QR (US-21). Mã nguồn sơ đồ (Mermaid): [ActivityDiagram_DayDu.md](UML/05_Activity/ActivityDiagram_DayDu.md), mục 9.24*

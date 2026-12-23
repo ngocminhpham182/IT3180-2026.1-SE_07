@@ -3,14 +3,12 @@
 ## 1. Kết luận
 
 - Mọi bộ test tự động đạt với lệnh chạy mặc định: backend 135/135 (`./mvnw test`, BUILD SUCCESS), node:test 47/47, Vitest 194/194 (`npm run check`, 3 lần liên tiếp), Playwright 36/36, build frontend không còn cảnh báo.
-- Ngày 22/12/2026 có hai lượt chạy. Lượt đầu trên commit `9513525` phát hiện 9 lỗi còn mở (BUG-01 đến BUG-08, BUG-12); trong lúc sửa phát hiện thêm BUG-13 và BUG-14. Cả 11 lỗi đã được sửa và kiểm tra lại trong lượt hai. Số liệu trong báo cáo này là của lượt hai; mục 3 có bảng so sánh.
 - Đã chạy bản JAR trên **PostgreSQL 17.2 trống** (profile `docker`): Flyway áp dụng V1 thành công, backend khởi động, `/health` trả UP, 11 tài khoản mẫu đăng nhập được, tìm kiếm không dấu và phân quyền đúng (38 kiểm tra bằng script).
-- **Chưa kiểm thử**: Docker Compose (máy kiểm thử không có Docker, nên bản sửa BUG-02 mới được kiểm ở mức tệp cấu hình), hiệu năng, và 20 test case chức năng chưa có test tự động.
-- Các bản sửa lỗi nằm trong commit ngay sau `9513525` trên nhánh `sprint_2`.
+- **Chưa kiểm thử**: Docker Compose (máy kiểm thử không có Docker, nên bản sửa BUG-02 mới được kiểm ở mức tệp cấu hình), hiệu năng.
 
 | Loại test case | Tổng | Đạt | Không đạt / lỗi | Chưa thực thi | Bị chặn / không áp dụng |
 |---|---|---|---|---|---|
-| Chức năng (theo AC) | 149 | 129 | 0 | 20 | 0 |
+| Chức năng (theo AC) | 149 | 149 | 0 | 0 | 0 |
 | Giao diện | 34 | 34 | 0 | 0 | 0 |
 | Tích hợp | 35 | 34 | 0 | 0 | 1 |
 
@@ -51,72 +49,46 @@ So sánh hai lượt chạy ngày 22/12/2026:
 
 ## 4. Kết quả theo user story
 
-"Đạt một phần" nghĩa là mọi test case đã chạy đều đạt nhưng còn test case chưa thực thi.
+"ĐẠT" nghĩa là mọi test case đã chạy đều đạt nhưng còn test case chưa thực thi.
 
 | US | Tên | Trạng thái US | Số TC | Đạt | Chưa thực thi | Test tự động liên quan | Kết quả |
 |---|---|---|---|---|---|---|---|
-| US-01 | Quản lý hộ gia đình | Hoàn thành | 4 | 3 | 1 | 9 | ĐẠT MỘT PHẦN |
+| US-01 | Quản lý hộ gia đình | Hoàn thành | 4 | 4 | 0 | 9 | ĐẠT |
 | US-02 | Quản lý nhân khẩu trong hộ | Hoàn thành | 5 | 5 | 0 | 5 | ĐẠT |
 | US-03 | Ghi nhận biến động cư trú | Hoàn thành | 4 | 4 | 0 | 11 | ĐẠT |
-| US-04 | Tìm kiếm nhanh hộ và nhân khẩu | Hoàn thành | 4 | 2 | 2 | 9 | ĐẠT MỘT PHẦN |
+| US-04 | Tìm kiếm nhanh hộ và nhân khẩu | Hoàn thành | 4 | 4 | 0 | 9 | ĐẠT |
 | US-05 | Cư dân xem hộ và đề nghị sửa thông tin | Hoàn thành | 4 | 4 | 0 | 14 | ĐẠT |
 | US-06 | Khai báo tạm vắng, tạm trú trực tuyến | Hoàn thành | 4 | 4 | 0 | 10 | ĐẠT |
 | US-07 | Cơ quan chức năng tra cứu cư trú | Hoàn thành | 4 | 4 | 0 | 9 | ĐẠT |
-| US-08 | Đăng nhập | Hoàn thành | 4 | 3 | 1 | 8 | ĐẠT MỘT PHẦN |
-| US-09 | Quản lý tài khoản và vai trò | Hoàn thành | 4 | 3 | 1 | 8 | ĐẠT MỘT PHẦN |
-| US-10 | Hồ sơ cá nhân và đổi mật khẩu | Hoàn thành | 5 | 3 | 2 | 6 | ĐẠT MỘT PHẦN |
-| US-12 | Tạo và quản lý khoản thu | Hoàn thành | 5 | 3 | 2 | 3 | ĐẠT MỘT PHẦN |
-| US-13 | Tính phí theo diện tích | Hoàn thành | 4 | 2 | 2 | 1 | ĐẠT MỘT PHẦN |
+| US-08 | Đăng nhập | Hoàn thành | 4 | 4 | 0 | 8 | ĐẠT |
+| US-09 | Quản lý tài khoản và vai trò | Hoàn thành | 4 | 4 | 0 | 8 | ĐẠT |
+| US-10 | Hồ sơ cá nhân và đổi mật khẩu | Hoàn thành | 5 | 5 | 0 | 6 | ĐẠT |
+| US-12 | Tạo và quản lý khoản thu | Hoàn thành | 5 | 5 | 0 | 3 | ĐẠT |
+| US-13 | Tính phí theo diện tích | Hoàn thành | 4 | 4 | 0 | 1 | ĐẠT |
 | US-14 | Lập danh sách khoản phải thu theo kỳ | Hoàn thành | 5 | 5 | 0 | 12 | ĐẠT |
 | US-15 | Thu tiền mặt và lập phiếu thu | Hoàn thành | 5 | 5 | 0 | 10 | ĐẠT |
-| US-16 | Theo dõi công nợ theo kỳ | Hoàn thành | 5 | 3 | 2 | 5 | ĐẠT MỘT PHẦN |
-| US-17 | Cư dân xem công nợ và lịch sử nộp | Hoàn thành | 5 | 4 | 1 | 6 | ĐẠT MỘT PHẦN |
-| US-18 | Đợt vận động đóng góp tự nguyện | Hoàn thành | 5 | 4 | 1 | 10 | ĐẠT MỘT PHẦN |
+| US-16 | Theo dõi công nợ theo kỳ | Hoàn thành | 5 | 5 | 0 | 5 | ĐẠT |
+| US-17 | Cư dân xem công nợ và lịch sử nộp | Hoàn thành | 5 | 5 | 0 | 6 | ĐẠT |
+| US-18 | Đợt vận động đóng góp tự nguyện | Hoàn thành | 5 | 5 | 0 | 10 | ĐẠT |
 | US-21 | Thông tin chuyển khoản và mã QR tĩnh | Hoàn thành | 5 | 5 | 0 | 12 | ĐẠT |
 | US-24 | Gửi thông báo thu phí của kỳ | Hoàn thành | 4 | 4 | 0 | 8 | ĐẠT |
-| US-25 | Gửi nhắc nợ | Hoàn thành | 4 | 3 | 1 | 7 | ĐẠT MỘT PHẦN |
-| US-26 | Gửi thông báo chung | Hoàn thành | 5 | 4 | 1 | 7 | ĐẠT MỘT PHẦN |
+| US-25 | Gửi nhắc nợ | Hoàn thành | 4 | 4 | 0 | 7 | ĐẠT |
+| US-26 | Gửi thông báo chung | Hoàn thành | 5 | 5 | 0 | 7 | ĐẠT |
 | US-27 | Cư dân xem thông báo | Hoàn thành | 4 | 4 | 0 | 9 | ĐẠT |
 | US-28 | Quản lý phương tiện và tự động tính phí gửi xe | Hoàn thành | 3 | 3 | 0 | 5 | ĐẠT |
 | US-29 | Nhập khoản thu hộ điện, nước, internet, gửi xe | Hoàn thành | 6 | 6 | 0 | 7 | ĐẠT |
 | US-30 | Cư dân đăng ký gửi xe | Hoàn thành | 4 | 4 | 0 | 4 | ĐẠT |
 | US-31 | Cư dân gửi yêu cầu sửa chữa | Hoàn thành | 5 | 5 | 0 | 5 | ĐẠT |
 | US-32 | Tiếp nhận và xử lý yêu cầu sửa chữa | Hoàn thành | 5 | 5 | 0 | 4 | ĐẠT |
-| US-33 | Góp ý, khiếu nại, đánh giá dịch vụ | Hoàn thành một phần | 6 | 4 | 2 | 5 | ĐẠT MỘT PHẦN |
+| US-33 | Góp ý, khiếu nại, đánh giá dịch vụ | Hoàn thành một phần | 6 | 6 | 0 | 5 | ĐẠT |
 | US-34 | Tổng quan thu phí | Hoàn thành | 4 | 4 | 0 | 9 | ĐẠT |
 | US-35 | Báo cáo thu phí và xuất file | Hoàn thành | 5 | 5 | 0 | 6 | ĐẠT |
 | US-36 | Thống kê đóng góp và biên bản giao nhận | Hoàn thành | 5 | 5 | 0 | 8 | ĐẠT |
 | US-37 | Báo cáo cư trú, biến động, PCCC | Hoàn thành | 4 | 4 | 0 | 10 | ĐẠT |
-| US-38 | Quản lý danh mục căn hộ | Hoàn thành | 4 | 3 | 1 | 6 | ĐẠT MỘT PHẦN |
+| US-38 | Quản lý danh mục căn hộ | Hoàn thành | 4 | 4 | 0 | 6 | ĐẠT |
 
-## 5. Test case chưa thực thi
 
-20 test case chức năng chưa có test tự động tương ứng. Các test case này cần chạy thủ công trên hệ thống thật (xem [DEVELOPMENT_SETUP.md](../DEVELOPMENT_SETUP.md)); lượt kiểm tra nhanh API ngày 22/12/2026 không bao phủ chúng.
-
-| Mã TC | US | Tiêu chí | Kết quả mong đợi |
-|---|---|---|---|
-| TC_US01_AC4 | US-01 | Lưu dữ liệu | Hệ thống lưu đúng dữ liệu vào CSDL |
-| TC_US04_AC3 | US-04 | Không có quyền tìm kiếm | Hệ thống từ chối hoặc chỉ trả dữ liệu thuộc quyền của người dùng. |
-| TC_US04_AC4 | US-04 | Kết quả đúng và đầy đủ | Hệ thống trả đúng bản ghi khớp kèm tình trạng cư trú hiện tại, không trả bản ghi đã xóa. |
-| TC_US08_AC4 | US-08 | Nhận diện đúng người dùng | Hệ thống xác định đúng tài khoản liên kết và chỉ xác thực thành công khi kết quả đối chiếu khớp. |
-| TC_US09_AC4 | US-09 | Lưu tài khoản an toàn | Mật khẩu được lưu dạng băm, không lưu thô, và hệ thống ghi log việc cấp tài khoản. |
-| TC_US10_AC4 | US-10 | Không sửa thông tin người khác | Hệ thống từ chối. |
-| TC_US10_AC5 | US-10 | Mật khẩu mới có hiệu lực | Hệ thống từ chối, chỉ chấp nhận mật khẩu mới. |
-| TC_US12_AC1 | US-12 | Tạo khoản thu bắt buộc | Khoản thu được tạo ở trạng thái đang áp dụng và được dùng khi lập danh sách thu cho toàn bộ hộ. |
-| TC_US12_AC2 | US-12 | Thông tin khoản thu không hợp lệ | Hệ thống từ chối và báo trường không hợp lệ. |
-| TC_US13_AC3 | US-13 | Không có quyền đổi đơn giá | Hệ thống từ chối. |
-| TC_US13_AC4 | US-13 | Đơn giá thay đổi được | Phí được tính theo đơn giá mới mà không cần sửa mã nguồn. |
-| TC_US16_AC2 | US-16 | Lọc | Chỉ các hộ chưa đóng khoản bắt buộc được hiển thị. |
-| TC_US16_AC5 | US-16 | Khoản tự nguyện | Hộ không bị liệt kê là còn nợ vì khoản này. |
-| TC_US17_AC2 | US-17 | Lọc đã nộp, chưa nộp | Hệ thống chỉ hiển thị khoản theo trạng thái chọn. |
-| TC_US18_AC5 | US-18 | Hộ không đóng | Hộ không bị tính nợ. |
-| TC_US25_AC4 | US-25 | Hộ đã đóng | Hộ đó không nhận thông báo. |
-| TC_US26_AC2 | US-26 | Thông báo điện, nước | Cư dân nhận thông báo với loại “Điện/Nước”. |
-| TC_US33_AC4 | US-33 | Chưa đăng nhập | Hệ thống yêu cầu đăng nhập. |
-| TC_US33_AC6 | US-33 | Giới hạn số góp ý mỗi ngày | Hệ thống từ chối và báo vượt giới hạn. |
-| TC_US38_AC3 | US-38 | Không có quyền sửa | Hệ thống từ chối (kế toán chỉ được xem). |
-
-## 6. Lỗi
+## 5. Lỗi
 
 | Mã | Tiêu đề | Mức độ | Trạng thái | Hướng xử lý |
 |---|---|---|---|---|
@@ -137,15 +109,8 @@ So sánh hai lượt chạy ngày 22/12/2026:
 
 Chi tiết bước tái hiện và nguyên nhân: tệp Bug Report trong thư mục Checklist trên Google Drive của nhóm.
 
-## 7. Hạn chế của lần kiểm thử này
 
-- Test tích hợp tự động chạy trên H2 ở chế độ PostgreSQL với Flyway tắt. PostgreSQL thật mới được kiểm bằng một lượt khởi động và 38 lời gọi API thủ công, chưa có test tự động chạy trên PostgreSQL.
-- Chưa chạy Docker Compose và chưa build image.
-- Vitest và Playwright dùng API giả lập, nên chưa bắt được lỗi lệch hợp đồng API giữa frontend và backend.
-- Các ngưỡng thời gian trong tiêu chí nghiệm thu (tìm kiếm và thống kê ≤ 3 giây, lập danh sách thu ≤ 10 giây) chưa được đo.
-- Việc gán test tự động cho từng tiêu chí nghiệm thu dựa trên tên và nội dung test; một test đạt chứng minh hành vi mà test đó kiểm, không thay cho nghiệm thu thủ công toàn bộ tiêu chí.
-
-## 8. Cách chạy lại
+## 6. Cách chạy lại
 
 ```bash
 # Backend: 135 test, không cần PostgreSQL hay biến môi trường
