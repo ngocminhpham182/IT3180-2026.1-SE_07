@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +24,18 @@ public interface ResidentRepository extends JpaRepository<Resident, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM Resident r WHERE r.id = :id AND r.deletedAt IS NULL")
     Optional<Resident> findByIdForUpdate(@Param("id") Long id);
+
+    /** Nhân khẩu có khai báo tạm vắng / tạm trú đã hết hạn; khóa dòng để không đè lên biến động đang ghi. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT r FROM Resident r
+            WHERE r.deletedAt IS NULL
+              AND r.status IN (com.example.bluemoon.model.enums.ResidencyStatus.TEMPORARILY_ABSENT,
+                               com.example.bluemoon.model.enums.ResidencyStatus.TEMPORARY_RESIDENCE)
+              AND r.statusUntil < :today
+            ORDER BY r.id
+            """)
+    List<Resident> findExpiredForUpdate(@Param("today") LocalDate today);
 
     boolean existsByIdentityNumberAndDeletedAtIsNullAndIdNot(
             String identityNumber,

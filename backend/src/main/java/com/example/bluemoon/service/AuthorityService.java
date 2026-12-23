@@ -217,7 +217,10 @@ public class AuthorityService {
                 ))
                 .orElse(null);
 
-        int residentCount = activeResidents.size();
+        int residentCount = (int) activeResidents.stream()
+                .filter(r -> r.getStatus() != ResidencyStatus.MOVED_OUT
+                        && r.getStatus() != ResidencyStatus.DECEASED)
+                .count();
         int presentCount = (int) activeResidents.stream()
                 .filter(r -> r.getStatus() == ResidencyStatus.RESIDING
                         || r.getStatus() == ResidencyStatus.TEMPORARY_RESIDENCE)

@@ -93,6 +93,10 @@ public class ResidentService {
             resident.setStatus(ResidencyStatus.TEMPORARY_RESIDENCE);
             resident.setStatusUntil(request.endDate());
             resident.setMoveInDate(request.startDate());
+            // Khai báo bù cho thời hạn đã qua: không để khách ở trạng thái tạm trú
+            if (resident.isStatusExpired(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")))) {
+                resident.endExpiredStatus(true);
+            }
         } else {
             resident.setStatus(ResidencyStatus.RESIDING);
             resident.setMoveInDate(entryDate);
@@ -143,13 +147,7 @@ public class ResidentService {
     }
 
     private ResidentResponse toResidentResponse(Resident resident) {
-        boolean statusExpired = false;
-        if ((resident.getStatus() == ResidencyStatus.TEMPORARILY_ABSENT
-                || resident.getStatus() == ResidencyStatus.TEMPORARY_RESIDENCE)
-                && resident.getStatusUntil() != null) {
-            LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
-            statusExpired = resident.getStatusUntil().isBefore(today);
-        }
+        boolean statusExpired = resident.isStatusExpired(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")));
 
         Household household = resident.getHousehold();
         String householdCode = household != null ? household.getHouseholdCode() : null;
@@ -692,6 +690,11 @@ public class ResidentService {
                 resident.setStatus(ResidencyStatus.RESIDING);
                 resident.setStatusUntil(null);
             }
+        }
+
+        // Khai báo bù cho thời hạn đã qua: chỉ lưu lịch sử, nhân khẩu vẫn đang cư trú
+        if (resident.isStatusExpired(today)) {
+            resident.endExpiredStatus(false);
         }
 
         Resident savedResident = residentRepository.saveAndFlush(resident);

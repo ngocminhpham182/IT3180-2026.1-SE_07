@@ -3,6 +3,7 @@ package com.example.bluemoon.api;
 import com.example.bluemoon.config.TimeConfig;
 import com.example.bluemoon.model.AppUser;
 import com.example.bluemoon.repository.AppUserRepository;
+import com.example.bluemoon.service.ResidencyExpiryService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -68,6 +69,8 @@ class ReportingApiIntegrationTest {
     private JdbcTemplate jdbc;
     @Autowired
     private AppUserRepository users;
+    @Autowired
+    private ResidencyExpiryService residencyExpiry;
 
     private MockMvc mvc;
     private final LocalDate today = LocalDate.now(TimeConfig.BUSINESS_ZONE);
@@ -596,6 +599,70 @@ class ReportingApiIntegrationTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/authority/reports/dashboard").with(as("resident"))).andExpect(status().isForbidden());
         mvc.perform(get("/authority/reports/dashboard").with(as("accountant"))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Order(45)
+    void us03_us06_expiredTemporaryStatusesAreEndedEverywhere() throws Exception {
+        long absent = temporary("Vắng Hết Hạn", "TEMPORARILY_ABSENT", "TEMPORARY_ABSENCE", today.minusDays(1), false);
+        long guest = temporary("Khách Hết Hạn", "TEMPORARY_RESIDENCE", "TEMPORARY_RESIDENCE", today.minusDays(1), true);
+        long member = temporary("Thành Viên Hết Hạn", "TEMPORARY_RESIDENCE", "TEMPORARY_RESIDENCE",
+                today.minusDays(1), false);
+        long lastDay = temporary("Khách Ngày Cuối", "TEMPORARY_RESIDENCE", "TEMPORARY_RESIDENCE", today, true);
+        try {
+            assertThat(residencyExpiry.endExpiredStatuses()).isEqualTo(3);
+            assertThat(residencyExpiry.endExpiredStatuses()).isZero();
+
+            for (long id : List.of(absent, member)) {
+                mvc.perform(get("/residents/" + id).with(as("bqt")))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.data.residencyStatus").value("RESIDING"))
+                        .andExpect(jsonPath("$.data.statusUntil", nullValue()))
+                        .andExpect(jsonPath("$.data.statusExpired").value(false));
+            }
+            mvc.perform(get("/residents/" + guest).with(as("bqt")))
+                    .andExpect(jsonPath("$.data.residencyStatus").value("MOVED_OUT"))
+                    .andExpect(jsonPath("$.data.moveOutDate").value(today.minusDays(1).toString()));
+            mvc.perform(get("/residents/" + lastDay).with(as("bqt")))
+                    .andExpect(jsonPath("$.data.residencyStatus").value("TEMPORARY_RESIDENCE"));
+
+            // Danh sách, số người của hộ và thống kê cùng theo trạng thái mới (hộ 1 có sẵn 2 người).
+            mvc.perform(get("/households/" + household1 + "/residents").with(as("bqt")))
+                    .andExpect(jsonPath("$.data", hasSize(5)));
+            mvc.perform(get("/authority/residence/verify").param("keyword", "H001")
+                            .param("searchType", "HOUSEHOLD_CODE").with(as("authority")))
+                    .andExpect(jsonPath("$.data.households[0].residentCount").value(5))
+                    .andExpect(jsonPath("$.data.households[0].presentCount").value(5));
+            mvc.perform(get("/authority/reports/dashboard").with(as("authority")))
+                    .andExpect(jsonPath("$.data.byResidencyStatus.RESIDING").value(4))
+                    .andExpect(jsonPath("$.data.byResidencyStatus.TEMPORARY_RESIDENCE").value(1))
+                    .andExpect(jsonPath("$.data.byResidencyStatus.TEMPORARILY_ABSENT").value(1));
+
+            // Báo cáo lùi về ngày cuối của thời hạn vẫn thấy đúng tình trạng lúc đó.
+            mvc.perform(get("/authority/reports/residence").param("householdId", String.valueOf(household1))
+                            .param("asOfDate", today.minusDays(1).toString()).with(as("authority")))
+                    .andExpect(jsonPath("$.data.summary.byResidencyStatus.TEMPORARY_RESIDENCE").value(3))
+                    .andExpect(jsonPath("$.data.summary.byResidencyStatus.TEMPORARILY_ABSENT").value(1));
+        } finally {
+            for (long id : List.of(absent, guest, member, lastDay)) {
+                jdbc.update("DELETE FROM resident_movement WHERE resident_id = ?", id);
+                jdbc.update("DELETE FROM resident WHERE id = ?", id);
+            }
+        }
+    }
+
+    private long temporary(String name, String status, String movementType, LocalDate until, boolean initial) {
+        resident(household1, name, today.minusYears(30), false, status, null);
+        long id = id("SELECT id FROM resident WHERE full_name = '" + name + "'");
+        LocalDate start = today.minusDays(10);
+        jdbc.update("UPDATE resident SET status_until = ?, move_in_date = ? WHERE id = ?",
+                until, initial ? start : today.minusYears(2), id);
+        jdbc.update("""
+                INSERT INTO resident_movement (resident_id, movement_type, new_household_id, effective_date,
+                                               start_date, end_date, recorded_by, recorded_at, is_initial)
+                SELECT ?, ?, ?, ?, ?, ?, u.id, CURRENT_TIMESTAMP, ? FROM app_user u WHERE u.username = 'bqt'
+                """, id, movementType, household1, start, start, until, initial);
+        return id;
     }
 
     // =====================================================================

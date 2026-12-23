@@ -118,6 +118,28 @@ class ResidentServiceMovementTest {
     }
 
     @Test
+    @DisplayName("[US-03] Khai báo bù tạm vắng đã qua thời hạn -> lưu lịch sử, nhân khẩu vẫn RESIDING")
+    void recordMovement_temporaryAbsenceAlreadyEnded_staysResiding() {
+        LocalDate startDate = LocalDate.now().minusDays(20);
+        LocalDate endDate = LocalDate.now().minusDays(10);
+        CreateMovementRequest request = new CreateMovementRequest(
+                MovementType.TEMPORARY_ABSENCE, null, startDate, endDate, null, null, null, null);
+
+        when(residentRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(sampleResident));
+        when(residentMovementRepository.findFirstByResident_IdOrderByEffectiveDateDescRecordedAtDescIdDesc(5L))
+                .thenReturn(Optional.empty());
+        when(residentRepository.saveAndFlush(any(Resident.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(residentMovementRepository.save(any(ResidentMovement.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        RecordMovementResponse response = residentService.recordMovement(5L, request, currentUser);
+
+        assertEquals(ResidencyStatus.RESIDING, response.resident().residencyStatus());
+        assertNull(response.resident().statusUntil());
+        assertEquals(endDate, response.movement().endDate());
+    }
+
+    @Test
     @DisplayName("[US-03 AC2] endDate < startDate -> ném AppValidationException có errors.endDate")
     void recordMovement_endDateBeforeStartDate_throwsException() {
         LocalDate startDate = LocalDate.now().minusDays(1);

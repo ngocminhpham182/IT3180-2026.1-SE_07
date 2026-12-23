@@ -187,6 +187,8 @@ Các thuộc tính tùy chọn, đặt trong `application.properties`:
 | `jwt.expiration-seconds` | `28800` | Thời hạn token, tính bằng giây (8 giờ) |
 | `bluemoon.auto-billing.enabled` | `true` | Bật tác vụ lập phí tự động |
 | `bluemoon.auto-billing.cron` | `0 0 0 1 * *` | Lịch chạy: 0 giờ ngày 1 hằng tháng |
+| `bluemoon.residency-expiry.enabled` | `true` | Tự cập nhật tình trạng cư trú khi tạm vắng, tạm trú hết hạn |
+| `bluemoon.residency-expiry.cron` | `0 0 * * * *` | Lịch kiểm tra hết hạn: đầu mỗi giờ (ngoài lần chạy khi khởi động) |
 | `bluemoon.feedback.limit-per-day` | `10` | Số góp ý tối đa mỗi tài khoản mỗi ngày |
 | `bluemoon.report.max-export-rows` | `20000` | Số dòng tối đa khi xuất báo cáo |
 | `spring.servlet.multipart.max-file-size` | `5MB` | Dung lượng tối đa của một tệp tải lên |

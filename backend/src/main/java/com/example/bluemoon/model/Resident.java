@@ -77,6 +77,30 @@ public class Resident {
     @Builder.Default
     private List<ResidentMovement> movements = new ArrayList<>();
 
+    /** Tạm vắng / tạm trú đã hết thời hạn: ngày kết thúc vẫn còn hiệu lực, từ ngày hôm sau mới là hết hạn. */
+    public boolean isStatusExpired(LocalDate today) {
+        return (status == ResidencyStatus.TEMPORARILY_ABSENT || status == ResidencyStatus.TEMPORARY_RESIDENCE)
+                && statusUntil != null
+                && statusUntil.isBefore(today);
+    }
+
+    /**
+     * Kết thúc khai báo đã hết hạn: đưa nhân khẩu về tình trạng trước khi khai báo.
+     * Khách tạm trú (chỉ có mặt nhờ khai báo tạm trú) thành đã chuyển đi, ngày rời là ngày cuối của thời hạn;
+     * các trường hợp còn lại (tạm vắng, thành viên sẵn có của hộ khai tạm trú) trở về đang cư trú.
+     *
+     * @param guest nhân khẩu được tạo ra từ chính khai báo tạm trú này
+     */
+    public void endExpiredStatus(boolean guest) {
+        if (guest && status == ResidencyStatus.TEMPORARY_RESIDENCE) {
+            status = ResidencyStatus.MOVED_OUT;
+            moveOutDate = statusUntil;
+        } else {
+            status = ResidencyStatus.RESIDING;
+        }
+        statusUntil = null;
+    }
+
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
